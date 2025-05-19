@@ -71,7 +71,9 @@
 </div>
 
 <script>
-  const API_BASE_URL = 'https://brahminfoods.in';
+  const API_BASE_URL = window.location.origin.includes("localhost")
+    ? "http://localhost:10000"
+    : window.location.origin;
 
   const loginSection = document.getElementById('login-section');
   const ordersSection = document.getElementById('orders-section');
@@ -134,7 +136,7 @@
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/orders`, { credentials: 'include' });
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders`, { credentials: 'include',cache: 'no-store' } );
       if (!res.ok) throw new Error('Failed to fetch orders');
       const orders = await res.json();
       renderOrders(orders);

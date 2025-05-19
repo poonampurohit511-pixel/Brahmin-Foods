@@ -54,6 +54,7 @@ router.get('/orders', (req, res) => {
       console.error('❌ Error fetching orders:', err.message);
       return res.status(500).json({ error: 'Failed to retrieve orders' });
     }
+    res.setHeader('Cache-control', 'no-store');
 
     const modifiedResults = results.map(order => {
       let parsedItems = [];

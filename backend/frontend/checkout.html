@@ -934,6 +934,12 @@
     const result = await response.json();
     
     showToast("Order Placed Successfully!");
+    // ✅ Save order data to localStorage for confirmation page
+localStorage.setItem("lastOrder", JSON.stringify({
+  ...orderData,
+  orderId: result.orderId
+}));
+
     localStorage.removeItem("brahminFoodsCart");
     
     // Redirect to confirmation page with order ID
