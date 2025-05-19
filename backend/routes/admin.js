@@ -69,7 +69,7 @@ router.get('/orders', (req, res) => {
 
       const formattedItems = parsedItems.map(item => ({
         id: item.id,
-        name: item.name,
+        name: item.name === 'object' ? item.name.en || 'unnamed' : item.name,
         price: item.price,
         quantity: item.quantity,
         weight: item.weight || 'N/A'
