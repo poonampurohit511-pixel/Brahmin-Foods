@@ -71,9 +71,7 @@
 </div>
 
 <script>
-  const API_BASE_URL = window.location.origin.includes("localhost")
-    ? "http://localhost:10000"
-    : window.location.origin;
+  const API_BASE_URL = 'https://brahminfoods.in';
 
   const loginSection = document.getElementById('login-section');
   const ordersSection = document.getElementById('orders-section');
@@ -143,7 +141,7 @@
       noOrders.classList.toggle('hidden', orders.length !== 0);
     } catch (err) {
       showError("Failed to load orders.");
-      logout();
+      //logout();
     } finally {
       setLoading(false);
     }
