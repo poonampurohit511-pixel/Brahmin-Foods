@@ -42,7 +42,7 @@ router.post('/logout', (req, res) => {
 });
 
 // 📦 Get All Orders (Admin only)
-router.get('/orders', (req, res) => {
+router.get('/orders', async (req, res) => {
   if (!req.session.isAdmin) {
     return res.status(403).json({ error: 'Unauthorized' });
   }

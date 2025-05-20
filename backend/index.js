@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
+const cookieParser = require('cookie-parser'); // ✅ Added
 const cors = require('cors');
 const morgan = require('morgan');
 
@@ -16,7 +17,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
-// ✅ Session store
+// ✅ Session store using MySQL
 const sessionStore = new MySQLStore({
   clearExpired: true,
   checkExpirationInterval: 900000,
@@ -60,6 +61,7 @@ app.options('*', cors(corsOptions));
 
 // ✅ Middleware
 app.set('trust proxy', 1);
+app.use(cookieParser()); // ✅ Required for session cookies
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan(NODE_ENV === 'development' ? 'dev' : 'combined'));
@@ -86,7 +88,7 @@ app.use('/api/orders', ordersRouter);
 // ✅ Static frontend
 app.use(express.static(path.join(__dirname, './frontend')));
 
-// ✅ Health check
+// ✅ Health check route
 app.get('/health', (req, res) => {
   db.query('SELECT 1 AS test', (err) => {
     if (err) return res.status(500).json({ status: '🔴 DB connection failed' });
