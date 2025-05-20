@@ -73,7 +73,7 @@ app.use(morgan(NODE_ENV === 'development' ? 'dev' : 'combined'));
 
 app.use(session({
   name: 'sid',
-  secret: process.env.SESSION_SECRET || 'keyboard_cat_replace_with_strong_secret',
+  secret: process.env.SESSION_SECRET || 'strong_secret_here',
   store: sessionStore,
   resave: false,
   saveUninitialized: false,
@@ -82,31 +82,10 @@ app.use(session({
     httpOnly: true,
     secure: NODE_ENV === 'production',
     sameSite: NODE_ENV === 'production' ? 'none' : 'lax',
-    maxAge: 1000 * 60 * 60 // 1 hour
+    maxAge: 1000 * 60 * 60 * 24, // 24 hours
+    domain: NODE_ENV === 'production' ? '.brahminfoods.in' : undefined
   }
 }));
-
-// ✅ Razorpay order creation route
-// app.post('/api/create-order', async (req, res) => {
-//   const { amount } = req.body;
-
-//   if (!amount || typeof amount !== 'number') {
-//     return res.status(400).json({ error: 'Invalid amount' });
-//   }
-
-//   try {
-//     const order = await razorpay.orders.create({
-//       amount: amount * 100, // convert ₹ to paise
-//       currency: 'INR',
-//       receipt: `receipt_${Date.now()}`,
-//     });
-
-//     res.json(order);
-//   } catch (err) {
-//     console.error('❌ Razorpay order error:', err);
-//     res.status(500).json({ error: 'Failed to create Razorpay order' });
-//   }
-// });
 
 // ✅ Routes
 app.use('/api/admin', adminRouter);
@@ -122,7 +101,8 @@ app.get('/health', (req, res) => {
     res.json({
       status: '🟢 OK',
       timestamp: new Date().toISOString(),
-      environment: NODE_ENV
+      environment: NODE_ENV,
+      razorpay: !!razorpay.key_id ? '🟢 Connected' : '🔴 Disconnected'
     });
   });
 });
@@ -147,4 +127,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running in ${NODE_ENV} mode on port ${PORT}`);
   console.log(`🔗 MySQL: ${process.env.DB_HOST}`);
+  console.log(`💳 Razorpay: ${razorpay.key_id ? 'Configured' : 'Not configured'}`);
 });

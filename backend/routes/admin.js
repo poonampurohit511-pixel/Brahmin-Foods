@@ -7,6 +7,13 @@ const db = require('../db');
 const ADMIN_USERNAME = 'admin';
 const ADMIN_PASSWORD_HASH = '$2b$12$JZl9Acv6F9vu9HsbRYxrk.kAHqx87zeO3igEBRyMdcQqs4Lp5t.Ge';
 
+// Session verification middleware
+router.use((req, res, next) => {
+  if (req.path === '/login' || req.path === '/logout') return next();
+  if (!req.session.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  next();
+});
+
 // 🔐 Login Route
 router.post('/login', async (req, res) => {
   try {
@@ -21,6 +28,7 @@ router.post('/login', async (req, res) => {
     }
 
     req.session.isAdmin = true;
+    req.session.adminUsername = username;
     console.log('✅ Admin login successful, session ID:', req.sessionID);
     res.json({ message: 'Login successful', isAdmin: true });
   } catch (error) {
@@ -43,11 +51,25 @@ router.post('/logout', (req, res) => {
 
 // 📦 Get All Orders (Admin only)
 router.get('/orders', async (req, res) => {
-  if (!req.session.isAdmin) {
-    return res.status(403).json({ error: 'Unauthorized' });
-  }
-
-  const query = 'SELECT * FROM orders ORDER BY created_at DESC';
+  const query = `
+    SELECT 
+      id,
+      customer_name,
+      phone,
+      address,
+      items,
+      subtotal,
+      shipping,
+      total_price,
+      weight,
+      status,
+      payment_method,
+      delivery_type,
+      created_at,
+      updated_at
+    FROM orders 
+    ORDER BY created_at DESC
+  `;
 
   db.query(query, (err, results) => {
     if (err) {
@@ -87,10 +109,6 @@ router.get('/orders', async (req, res) => {
 
 // ✅ Get Single Order by ID (Admin only)
 router.get('/orders/:id', (req, res) => {
-  if (!req.session.isAdmin) {
-    return res.status(403).json({ error: 'Unauthorized' });
-  }
-
   const orderId = req.params.id;
 
   db.query('SELECT * FROM orders WHERE id = ?', [orderId], (err, results) => {
@@ -116,10 +134,6 @@ router.get('/orders/:id', (req, res) => {
 
 // ✅ Edit/Update an order (Admin only)
 router.put('/orders/:id', (req, res) => {
-  if (!req.session.isAdmin) {
-    return res.status(403).json({ error: 'Unauthorized' });
-  }
-
   const orderId = req.params.id;
   const { items, total_price, address, status, weight } = req.body;
 
@@ -132,30 +146,29 @@ router.put('/orders/:id', (req, res) => {
 
   const updateQuery = `
     UPDATE orders 
-    SET items = ?, total_price = ?, address = ?, status = ?, weight = ? 
+    SET items = ?, total_price = ?, address = ?, status = ?, weight = ?, updated_at = NOW()
     WHERE id = ?
   `;
 
-  db.query(updateQuery, [serializedItems, total_price, address, status || 'Processing', weight || 0, orderId], (err, result) => {
-    if (err) {
-      console.error('❌ Error updating order:', err.message);
-      return res.status(500).json({ error: 'Failed to update order' });
-    }
+  db.query(updateQuery, 
+    [serializedItems, total_price, address, status || 'Processing', weight || 0, orderId], 
+    (err, result) => {
+      if (err) {
+        console.error('❌ Error updating order:', err.message);
+        return res.status(500).json({ error: 'Failed to update order' });
+      }
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: 'Order not found' });
-    }
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ error: 'Order not found' });
+      }
 
-    res.json({ message: '✅ Order updated successfully' });
-  });
+      res.json({ message: '✅ Order updated successfully' });
+    }
+  );
 });
 
 // ✅ Delete an order by ID (Admin route)
 router.delete('/orders/:id', (req, res) => {
-  if (!req.session.isAdmin) {
-    return res.status(403).json({ error: 'Unauthorized' });
-  }
-
   const orderId = req.params.id;
 
   db.query('DELETE FROM orders WHERE id = ?', [orderId], (err, result) => {
@@ -174,10 +187,10 @@ router.delete('/orders/:id', (req, res) => {
 
 // 🧭 Dashboard Test Route
 router.get('/dashboard', (req, res) => {
-  if (req.session.isAdmin) {
-    return res.json({ message: 'Welcome to the admin dashboard!' });
-  }
-  res.status(403).json({ error: 'Access denied' });
+  res.json({ 
+    message: 'Welcome to the admin dashboard!',
+    user: req.session.adminUsername
+  });
 });
 
 module.exports = router;

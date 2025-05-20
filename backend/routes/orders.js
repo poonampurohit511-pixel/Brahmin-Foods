@@ -30,7 +30,7 @@ const validateOrderData = (data) => {
 // =====================
 router.post('/create-order', async (req, res) => {
   try {
-    const { amount, order_id, weight, deliveryType} = req.body;
+    const { amount, order_id } = req.body;
 
     if (!amount || isNaN(amount)) {
       return res.status(400).json({ error: 'Amount is required and must be a number' });
@@ -51,6 +51,10 @@ router.post('/create-order', async (req, res) => {
 
     const order = await razorpay.orders.create(options);
     
+    if (!order || !order.id) {
+      throw new Error('Razorpay order creation failed');
+    }
+
     // Update order with Razorpay order ID
     await db.query('UPDATE orders SET razorpay_order_id = ? WHERE id = ?', [order.id, order_id]);
 
@@ -64,7 +68,7 @@ router.post('/create-order', async (req, res) => {
     console.error("❌ Razorpay order creation error:", error);
     return res.status(500).json({ 
       error: "Failed to create Razorpay order",
-      details: error.message || 'Unknown error'
+      details: error.error?.description || error.message
     });
   }
 });
@@ -96,6 +100,7 @@ router.post('/verify-payment', async (req, res) => {
        SET payment_status = 'completed',
            razorpay_payment_id = ?,
            razorpay_signature = ?,
+           status = 'Processing',
            updated_at = NOW()
        WHERE id = ?`,
       [razorpay_payment_id, razorpay_signature, order_id]
@@ -126,7 +131,8 @@ router.post('/', async (req, res) => {
       total,
       customerInfo,
       deliveryType,
-      paymentMethod
+      paymentMethod,
+      weight
     } = req.body;
 
     const validationError = validateOrderData(req.body);
@@ -157,8 +163,9 @@ router.post('/', async (req, res) => {
         weight,
         delivery_type,
         payment_method,
-        payment_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        payment_status,
+        status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     const values = [
@@ -169,10 +176,11 @@ router.post('/', async (req, res) => {
       safeParseFloat(subtotal),
       safeParseFloat(shipping),
       safeParseFloat(total),
-      safeParseFloat(req.body.weight, 1),
+      safeParseFloat(weight, 1),
       deliveryType || 'guntur',
       paymentMethod || 'Online',
-      'pending' // Initial payment status
+      'pending', // Initial payment status
+      'Processing' // Initial order status
     ];
 
     const [result] = await db.promise().query(sql, values);
@@ -287,7 +295,7 @@ router.put('/:id/status', async (req, res) => {
 
     const [result] = await db.promise().query(
       `UPDATE orders 
-       SET order_status = ?, 
+       SET status = ?, 
            updated_at = NOW() 
        WHERE id = ?`,
       [status, orderId]
