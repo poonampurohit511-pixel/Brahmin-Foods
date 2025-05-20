@@ -888,7 +888,7 @@
 
       try {
         // Call backend API to create order and get payment info
-        const response = await fetch('/api/create_order', {
+        const response = await fetch('/api/orders/create-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(orderData)
