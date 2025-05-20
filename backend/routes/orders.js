@@ -31,9 +31,15 @@ router.post('/create-order', async (req, res) => {
     receipt: `receipt_order_${Date.now()}`
   };
 
-  try {
+    try {
     const order = await razorpay.orders.create(options);
-    return res.json(order);
+    return res.json({
+      success: true,
+      order_id: order.id,
+      razorpay_order_id: order.id,
+      amount: order.amount,
+      currency: order.currency
+    });
   } catch (error) {
     console.error("❌ Razorpay order creation error:", error);
     return res.status(500).json({ error: "Failed to create Razorpay order" });
