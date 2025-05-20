@@ -30,7 +30,7 @@ const validateOrderData = (data) => {
 // =====================
 router.post('/create-order', async (req, res) => {
   try {
-    const { amount, order_id } = req.body;
+    const { amount, order_id, weight, deliveryType} = req.body;
 
     if (!amount || isNaN(amount)) {
       return res.status(400).json({ error: 'Amount is required and must be a number' });
