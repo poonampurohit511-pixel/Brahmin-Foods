@@ -247,9 +247,8 @@
       });
   
       // Format payment method for display
-      const paymentMethod = order.paymentMethod === 'cod' ? 'Cash on Delivery' : 
-                           order.paymentMethod === 'online' ? 'Online Payment' : 
-                           order.paymentMethod || 'Cash on Delivery';
+      const paymentMethod = order.paymentMethod === 'online' ? 'Online Payment':
+                            order.paymentMethod || 'Online ';
   
       // Update the order details in the UI
       document.getElementById('order-date').textContent = formattedOrderDate;
