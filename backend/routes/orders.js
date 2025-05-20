@@ -64,7 +64,7 @@ router.post('/', (req, res) => {
     parseFloat(total),
     parseFloat(req.body.weight) || 0,
     deliveryType || 'guntur',
-    paymentMethod || 'COD'
+    paymentMethod || 'Online'
   ];
 
   db.query(sql, values, (err, result) => {
