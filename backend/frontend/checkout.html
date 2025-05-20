@@ -736,23 +736,27 @@
       this.innerHTML = '<span class="loading-spinner"></span> Processing...';
 
       try {
-        const [razorpayRes, orderRes] = await Promise.all([
-          fetch('/api/orders/create-order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amount: total })
-          }),
-          fetch('/api/orders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(orderData)
-          })
-        ]);
+        // 1. Create order in your DB
+const orderRes = await fetch('/api/orders', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(orderData)
+});
+if (!orderRes.ok) throw new Error("Failed to create order");
+const orderResult = await orderRes.json();
 
-        if (!razorpayRes.ok || !orderRes.ok) throw new Error("Error processing order");
+// 2. Now create Razorpay order with that orderId
+const razorpayRes = await fetch('/api/orders/create-order', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    amount: total,
+    order_id: orderResult.orderId   // ✅ required by backend
+  })
+});
+if (!razorpayRes.ok) throw new Error("Failed to create payment order");
+const razorpayData = await razorpayRes.json();
 
-        const razorpayData = await razorpayRes.json();
-        const orderResult = await orderRes.json();
 
         const rzp = new Razorpay({
           key: "rzp_test_YP1W1m7jB25Idk",

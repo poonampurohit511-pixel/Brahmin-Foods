@@ -87,26 +87,26 @@ app.use(session({
 }));
 
 // ✅ Razorpay order creation route
-app.post('/api/create-order', async (req, res) => {
-  const { amount } = req.body;
+// app.post('/api/create-order', async (req, res) => {
+//   const { amount } = req.body;
 
-  if (!amount || typeof amount !== 'number') {
-    return res.status(400).json({ error: 'Invalid amount' });
-  }
+//   if (!amount || typeof amount !== 'number') {
+//     return res.status(400).json({ error: 'Invalid amount' });
+//   }
 
-  try {
-    const order = await razorpay.orders.create({
-      amount: amount * 100, // convert ₹ to paise
-      currency: 'INR',
-      receipt: `receipt_${Date.now()}`,
-    });
+//   try {
+//     const order = await razorpay.orders.create({
+//       amount: amount * 100, // convert ₹ to paise
+//       currency: 'INR',
+//       receipt: `receipt_${Date.now()}`,
+//     });
 
-    res.json(order);
-  } catch (err) {
-    console.error('❌ Razorpay order error:', err);
-    res.status(500).json({ error: 'Failed to create Razorpay order' });
-  }
-});
+//     res.json(order);
+//   } catch (err) {
+//     console.error('❌ Razorpay order error:', err);
+//     res.status(500).json({ error: 'Failed to create Razorpay order' });
+//   }
+// });
 
 // ✅ Routes
 app.use('/api/admin', adminRouter);
