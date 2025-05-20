@@ -1,6 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
+const Razorpay = require('razorpay');
+
+// Initialize Razorpay instance with your keys (replace with env variables in production)
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID || "rzp_test_YP1W1m7jB25Idk",
+  key_secret: process.env.RAZORPAY_KEY_SECRET || "p12WKFWqLhuw5IEHu5avKgsx"
+});
 
 // Helper: Safely parse float with fallback
 const safeParseFloat = (value, fallback = 0) => {
@@ -8,7 +15,34 @@ const safeParseFloat = (value, fallback = 0) => {
   return isNaN(num) ? fallback : num;
 };
 
-// ✅ Place a new order
+// =====================
+// Razorpay order creation
+// =====================
+router.post('/create-order', async (req, res) => {
+  const { amount } = req.body;
+
+  if (!amount || isNaN(amount)) {
+    return res.status(400).json({ error: 'Amount is required and must be a number' });
+  }
+
+  const options = {
+    amount: Math.round(amount * 100), // convert rupees to paise
+    currency: "INR",
+    receipt: `receipt_order_${Date.now()}`
+  };
+
+  try {
+    const order = await razorpay.orders.create(options);
+    return res.json(order);
+  } catch (error) {
+    console.error("❌ Razorpay order creation error:", error);
+    return res.status(500).json({ error: "Failed to create Razorpay order" });
+  }
+});
+
+// =====================
+// Place a new order in DB
+// =====================
 router.post('/', (req, res) => {
   const {
     items,
@@ -24,7 +58,7 @@ router.post('/', (req, res) => {
     return res.status(400).json({ error: 'Required fields are missing' });
   }
 
-  // ✅ Properly handle stringified or object-based items
+  // Properly handle stringified or object-based items
   let serializedItems;
   try {
     if (typeof items === 'string') {
@@ -81,7 +115,9 @@ router.post('/', (req, res) => {
   });
 });
 
-// ✅ Get all orders (Admin only)
+// =====================
+// Get all orders (Admin only)
+// =====================
 router.get('/', (req, res) => {
   if (!req.session.isAdmin) {
     return res.status(403).json({ error: 'Unauthorized' });
@@ -120,7 +156,9 @@ router.get('/', (req, res) => {
   });
 });
 
-// ✅ Delete an order
+// =====================
+// Delete an order (Admin only)
+// =====================
 router.delete('/:id', (req, res) => {
   if (!req.session.isAdmin) {
     return res.status(403).json({ error: 'Unauthorized' });

@@ -1,10 +1,13 @@
+require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
-const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const morgan = require('morgan');
-const path = require('path');
+const Razorpay = require('razorpay');
+
+// ✅ Use shared MySQL pool from db.js
 const db = require('./db');
 
 const adminRouter = require('./routes/admin');
@@ -14,7 +17,13 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
-// Session store configuration
+// ✅ Razorpay instance
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET
+});
+
+// ✅ Session store
 const sessionStore = new MySQLStore({
   clearExpired: true,
   checkExpirationInterval: 900000,
@@ -30,14 +39,14 @@ const sessionStore = new MySQLStore({
   }
 }, db);
 
-// Updated CORS configuration
+// ✅ CORS setup
 const allowedOrigins = [
   'http://localhost:8080',
   'http://127.0.0.1:8080',
   'https://www.brahminfoods.in',
-  'https://brahminfoods.in',
   'https://brahminfoods-website.onrender.com',
-  'https://brahminfoods-website-production.up.railway.app'
+  'https://brahminfoods-website-production.up.railway.app',
+  'https://brahminfoods.in'
 ];
 
 const corsOptions = {
@@ -50,41 +59,63 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
-  exposedHeaders: ['Set-Cookie']
+  allowedHeaders: ['Content-Type', 'Authorization']
 };
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 
-// Updated session configuration
-app.use(session({
-  key: 'sid',
-  secret: process.env.SESSION_SECRET || 'your-secret-key',
-  store: sessionStore,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    secure: NODE_ENV === 'production',
-    sameSite: 'none',
-    maxAge: 24 * 60 * 60 * 1000 // 24 hours
-  }
-}));
-
-app.use(cookieParser());
+// ✅ Middleware
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan(NODE_ENV === 'development' ? 'dev' : 'combined'));
 
-// Routes
+app.use(session({
+  name: 'sid',
+  secret: process.env.SESSION_SECRET || 'keyboard_cat_replace_with_strong_secret',
+  store: sessionStore,
+  resave: false,
+  saveUninitialized: false,
+  proxy: true,
+  cookie: {
+    httpOnly: true,
+    secure: NODE_ENV === 'production',
+    sameSite: NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 1000 * 60 * 60 // 1 hour
+  }
+}));
+
+// ✅ Razorpay order creation route
+app.post('/api/create-order', async (req, res) => {
+  const { amount } = req.body;
+
+  if (!amount || typeof amount !== 'number') {
+    return res.status(400).json({ error: 'Invalid amount' });
+  }
+
+  try {
+    const order = await razorpay.orders.create({
+      amount: amount * 100, // convert ₹ to paise
+      currency: 'INR',
+      receipt: `receipt_${Date.now()}`,
+    });
+
+    res.json(order);
+  } catch (err) {
+    console.error('❌ Razorpay order error:', err);
+    res.status(500).json({ error: 'Failed to create Razorpay order' });
+  }
+});
+
+// ✅ Routes
 app.use('/api/admin', adminRouter);
 app.use('/api/orders', ordersRouter);
 
-// Static frontend
+// ✅ Static frontend
 app.use(express.static(path.join(__dirname, './frontend')));
 
-// Health check route
+// ✅ Health check
 app.get('/health', (req, res) => {
   db.query('SELECT 1 AS test', (err) => {
     if (err) return res.status(500).json({ status: '🔴 DB connection failed' });
@@ -96,22 +127,23 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Homepage
+// ✅ Homepage
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, './frontend/menu.html'));
 });
 
-// 404 handler
+// ✅ 404 handler
 app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, './frontend/404.html'));
 });
 
-// Global error handler
+// ✅ Global error handler
 app.use((err, req, res, next) => {
   console.error('❌ Server error:', err.stack);
   res.status(500).json({ error: 'Internal server error' });
 });
 
+// ✅ Start server
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running in ${NODE_ENV} mode on port ${PORT}`);
   console.log(`🔗 MySQL: ${process.env.DB_HOST}`);
