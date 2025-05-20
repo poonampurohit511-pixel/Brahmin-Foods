@@ -781,6 +781,13 @@
     }
   }
 
+  function resetOrderButton() {
+    isProcessingOrder = false;
+    const btn = document.getElementById('place-order-btn');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-shopping-bag mr-2"></i> Place Order';
+  }
+
   // Document ready setup
   document.addEventListener('DOMContentLoaded', function () {
     // Redirect if cart empty
@@ -842,10 +849,9 @@
       const shippingCost = currentShippingCost;
       const paymentMethod = "online"; // fixed
 
-      // Combine cart items again before sending
+      // Combine cart items
       const combinedCart = cart.reduce((acc, item) => {
         if (!item || typeof item !== 'object') return acc;
-
         const existing = acc.find(i => i.id === item.id && i.weight === item.weight);
         if (existing) {
           existing.quantity += item.quantity || 1;
@@ -867,52 +873,65 @@
 
       // Prepare order data payload
       const orderData = {
-        name: document.getElementById('full-name').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        address: document.getElementById('address').value.trim(),
-        city: cityValue.trim(),
-        state: stateValue.trim(),
-        pincode: document.getElementById('pincode').value.trim(),
-        delivery_type: document.getElementById('delivery-type').value,
-        payment_method: paymentMethod,
-        cart: combinedCart,
-        subtotal,
-        shipping_cost: shippingCost,
-        total,
-        weight_kg: weight
+        items: combinedCart,
+        subtotal: subtotal,
+        shipping: shippingCost,
+        total: total,
+        weight: weight,
+        customerInfo: {
+          name: document.getElementById('full-name').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          address: [
+            document.getElementById('address').value.trim(),
+            document.getElementById('city').value.trim(),
+            stateValue.trim(),
+            document.getElementById('pincode').value.trim(),
+            document.getElementById('landmark').value.trim() || ''
+          ].join(', ')
+        },
+        deliveryType: document.getElementById('delivery-type').value,
+        paymentMethod: paymentMethod
       };
 
       isProcessingOrder = true;
       this.disabled = true;
-      this.textContent = "Processing...";
+      this.innerHTML = '<span class="loading-spinner"></span> Processing...';
 
       try {
-        // Call backend API to create order and get payment info
-        const response = await fetch('/api/orders/create-order', {
+        // First create the Razorpay order
+        const razorpayResponse = await fetch('/api/orders/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: total })
+        });
+
+        if (!razorpayResponse.ok) {
+          throw new Error('Failed to create payment order');
+        }
+
+        const razorpayData = await razorpayResponse.json();
+
+        // Then place the actual order in your database
+        const orderResponse = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(orderData)
         });
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || 'Failed to create order');
+        if (!orderResponse.ok) {
+          throw new Error('Failed to create order');
         }
 
-        const result = await response.json();
-
-        if (!result.order_id || !result.razorpay_order_id) {
-          throw new Error("Invalid response from server");
-        }
+        const orderResult = await orderResponse.json();
 
         // Razorpay payment integration
         const options = {
-          key: "rzp_test_YP1W1m7jB25Idk", // Your Razorpay test key
-          amount: total * 100, // in paise
+          key: "rzp_test_YP1W1m7jB25Idk",
+          amount: total * 100,
           currency: "INR",
           name: "Brahmin Foods",
           description: "Order Payment",
-          order_id: result.razorpay_order_id,
+          order_id: razorpayData.razorpay_order_id,
           handler: async function (paymentResponse) {
             try {
               // Confirm payment at backend
@@ -920,45 +939,38 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  order_id: result.order_id,
+                  order_id: orderResult.orderId,
                   razorpay_payment_id: paymentResponse.razorpay_payment_id,
                   razorpay_order_id: paymentResponse.razorpay_order_id,
                   razorpay_signature: paymentResponse.razorpay_signature
                 })
               });
 
-              if (!confirmResponse.ok) {
-                const errData = await confirmResponse.json();
-                throw new Error(errData.message || "Payment confirmation failed");
-              }
+              if (!confirmResponse.ok) throw new Error("Payment confirmation failed");
 
               showToast("Order placed successfully!");
               localStorage.removeItem("brahminFoodsCart");
 
               setTimeout(() => {
-                window.location.href = "order_success.html?order_id=" + encodeURIComponent(result.order_id);
+                window.location.href = "order_success.html?order_id=" + encodeURIComponent(orderResult.orderId);
               }, 1500);
 
             } catch (err) {
               showToast("Payment confirmation failed. Contact support.", true);
               console.error(err);
-              isProcessingOrder = false;
-              document.getElementById('place-order-btn').disabled = false;
-              document.getElementById('place-order-btn').textContent = "Place Order";
+              resetOrderButton();
             }
           },
           modal: {
             ondismiss: function () {
-              isProcessingOrder = false;
-              document.getElementById('place-order-btn').disabled = false;
-              document.getElementById('place-order-btn').textContent = "Place Order";
+              resetOrderButton();
               showToast("Payment cancelled", true);
             }
           },
           prefill: {
-            name: orderData.name,
-            contact: orderData.phone,
-            email: "" // Optionally add if available
+            name: orderData.customerInfo.name,
+            contact: orderData.customerInfo.phone,
+            email: ""
           },
           theme: {
             color: "#3399cc"
@@ -971,9 +983,7 @@
       } catch (error) {
         console.error("Order processing error:", error);
         showToast(error.message || "Error processing order. Try again.", true);
-        isProcessingOrder = false;
-        this.disabled = false;
-        this.textContent = "Place Order";
+        resetOrderButton();
       }
     });
 
