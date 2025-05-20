@@ -520,190 +520,128 @@
     <span class="toast-message">Order placed successfully!</span>
   </div>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
-  let cart = [];
-  let currentShippingCost = 0;
-  let isProcessingOrder = false;
+    let cart = [];
+    let currentShippingCost = 0;
+    let isProcessingOrder = false;
 
-  // Load cart from localStorage safely
-  try {
-    const cartData = localStorage.getItem("brahminFoodsCart");
-    cart = Array.isArray(JSON.parse(cartData)) ? JSON.parse(cartData) : [];
-  } catch {
-    cart = [];
-    console.error("Cart data is corrupted or missing.");
-  }
+    // Utility function to get element by ID
+    function el(id) {
+      return document.getElementById(id);
+    }
 
-  function calculateTotalWeight() {
+    // Load cart from localStorage safely
     try {
-      const totalGrams = cart.reduce((sum, item) => {
-        const weight = Number(item?.weight) || 1000;
-        const quantity = Number(item?.quantity) || 1;
-        return sum + weight * quantity;
-      }, 0);
-      return Math.max(1, Math.ceil(totalGrams / 1000));
+      const cartData = localStorage.getItem("brahminFoodsCart");
+      cart = Array.isArray(JSON.parse(cartData)) ? JSON.parse(cartData) : [];
     } catch {
-      return 1;
-    }
-  }
-
-  function calculateShippingCost(state, city) {
-    try {
-      const weight = calculateTotalWeight();
-      const st = state?.toLowerCase() || "";
-      const ct = city?.toLowerCase() || "";
-
-      if (ct.includes("guntur") && st.includes("andhra pradesh")) return Math.max(50, 50 * weight);
-      if (st.includes("andhra pradesh") || st.includes("telangana")) return 80 * weight;
-      return 150 * weight;
-    } catch {
-      return 0;
-    }
-  }
-
-  function validateForm() {
-    const getEl = id => document.getElementById(id);
-    const validations = [
-      { el: getEl('full-name'), error: getEl('name-error'), test: v => !!v.trim() },
-      { el: getEl('phone'), error: getEl('phone-error'), test: v => /^[0-9]{10}$/.test(v) },
-      { el: getEl('address'), error: getEl('address-error'), test: v => !!v.trim() },
-      { el: getEl('city'), error: getEl('city-error'), test: v => !!v.trim() },
-      { el: getEl('pincode'), error: getEl('pincode-error'), test: v => /^[0-9]{6}$/.test(v) }
-    ];
-
-    let isValid = validations.every(({ el, error, test }) => {
-      const valid = test(el.value);
-      el.classList.toggle('error', !valid);
-      error.style.display = valid ? 'none' : 'block';
-      return valid;
-    });
-
-    const state = getEl('state');
-    const stateError = getEl('state-error');
-    if (!state.value) {
-      state.classList.add('error');
-      stateError.style.display = 'block';
-      isValid = false;
-    } else {
-      state.classList.remove('error');
-      stateError.style.display = 'none';
+      cart = [];
+      console.error("Cart data is corrupted or missing.");
     }
 
-    if (state.value === 'Other') {
-      const other = getEl('other-state');
-      const error = getEl('other-state-error');
-      if (!other.value.trim()) {
-        other.classList.add('error');
-        error.style.display = 'block';
+    function calculateTotalWeight() {
+      try {
+        const totalGrams = cart.reduce((sum, item) => {
+          const weight = Number(item?.weight) || 1000;
+          const quantity = Number(item?.quantity) || 1;
+          return sum + weight * quantity;
+        }, 0);
+        return Math.max(1, Math.ceil(totalGrams / 1000));
+      } catch {
+        return 1;
+      }
+    }
+
+    function calculateShippingCost(state, city) {
+      try {
+        const weight = calculateTotalWeight();
+        const st = state?.toLowerCase() || "";
+        const ct = city?.toLowerCase() || "";
+
+        if (ct.includes("guntur") && st.includes("andhra pradesh")) return Math.max(50, 50 * weight);
+        if (st.includes("andhra pradesh") || st.includes("telangana")) return 80 * weight;
+        return 150 * weight;
+      } catch {
+        return 0;
+      }
+    }
+
+    function validateForm() {
+      const validations = [
+        { el: el('full-name'), error: el('name-error'), test: v => !!v.trim() },
+        { el: el('phone'), error: el('phone-error'), test: v => /^[0-9]{10}$/.test(v) },
+        { el: el('address'), error: el('address-error'), test: v => !!v.trim() },
+        { el: el('city'), error: el('city-error'), test: v => !!v.trim() },
+        { el: el('pincode'), error: el('pincode-error'), test: v => /^[0-9]{6}$/.test(v) }
+      ];
+
+      let isValid = validations.every(({ el, error, test }) => {
+        const valid = test(el.value);
+        el.classList.toggle('error', !valid);
+        error.style.display = valid ? 'none' : 'block';
+        return valid;
+      });
+
+      const state = el('state');
+      const stateError = el('state-error');
+      if (!state.value) {
+        state.classList.add('error');
+        stateError.style.display = 'block';
         isValid = false;
       } else {
-        other.classList.remove('error');
-        error.style.display = 'none';
+        state.classList.remove('error');
+        stateError.style.display = 'none';
       }
-    }
 
-    if (getEl('delivery-type')?.value === "courier") {
-      if (!getEl('agree-courier')?.checked) {
-        showToast("Please agree to pay courier charges", true);
-        isValid = false;
+      if (state.value === 'Other') {
+        const other = el('other-state');
+        const error = el('other-state-error');
+        if (!other.value.trim()) {
+          other.classList.add('error');
+          error.style.display = 'block';
+          isValid = false;
+        } else {
+          other.classList.remove('error');
+          error.style.display = 'none';
+        }
       }
+
+      if (el('delivery-type')?.value === "courier") {
+        if (!el('agree-courier')?.checked) {
+          showToast("Please agree to pay courier charges", true);
+          isValid = false;
+        }
+      }
+
+      return isValid;
     }
 
-    return isValid;
-  }
+    function showToast(message, isError = false) {
+      const toast = el('toast');
+      const icon = toast.querySelector('.toast-icon');
+      const msg = toast.querySelector('.toast-message');
 
-  function showToast(message, isError = false) {
-    const toast = document.getElementById('toast');
-    const icon = toast.querySelector('.toast-icon');
-    const msg = toast.querySelector('.toast-message');
+      toast.classList.toggle('error', isError);
+      msg.textContent = message;
+      icon.innerHTML = `<i class="fas fa-${isError ? 'exclamation' : 'check'}-circle"></i>`;
+      toast.classList.add('show');
 
-    toast.classList.toggle('error', isError);
-    msg.textContent = message;
-    icon.innerHTML = `<i class="fas fa-${isError ? 'exclamation' : 'check'}-circle"></i>`;
-    toast.classList.add('show');
-
-    setTimeout(() => toast.classList.remove('show'), 3000);
-  }
-
-  function updateOrderSummary() {
-    const el = id => document.getElementById(id);
-    const stateVal = el('state').value === 'Other' ? el('other-state')?.value : el('state').value;
-    const cityVal = el('city')?.value;
-
-    if (!cart?.length) {
-      el('order-items').innerHTML = '<div class="text-center py-4">Your cart is empty</div>';
-      el('order-subtotal').textContent = '₹0';
-      el('order-shipping').textContent = '₹0';
-      el('order-weight').textContent = '0 kg';
-      el('order-total').textContent = '₹0';
-      return;
+      setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    const combinedCart = cart.reduce((acc, item) => {
-      const existing = acc.find(i => i.id === item.id && i.weight === item.weight);
-      if (existing) existing.quantity += item.quantity || 1;
-      else acc.push({ ...item, quantity: item.quantity || 1 });
-      return acc;
-    }, []);
+    function updateOrderSummary() {
+      const stateVal = el('state').value === 'Other' ? el('other-state')?.value : el('state').value;
+      const cityVal = el('city')?.value;
 
-    el('order-items').innerHTML = combinedCart.map(item =>
-      `<div class="order-summary-item">
-        <span class="font-medium">${item.name?.en || item.name} x ${item.quantity}</span>
-        <span class="font-medium">₹${(item.price * item.quantity).toLocaleString('en-IN')}</span>
-      </div>`).join('');
-
-    const subtotal = combinedCart.reduce((s, i) => s + (i.price * i.quantity), 0);
-    const weight = calculateTotalWeight();
-    currentShippingCost = (stateVal && cityVal) ? calculateShippingCost(stateVal, cityVal) : 0;
-    const total = subtotal + currentShippingCost;
-
-    el('order-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
-    el('order-shipping').textContent = `₹${currentShippingCost.toLocaleString('en-IN')}`;
-    el('order-weight').textContent = `${weight} kg`;
-    el('order-total').textContent = `₹${total.toLocaleString('en-IN')}`;
-  }
-
-  function resetOrderButton() {
-    const btn = document.getElementById('place-order-btn');
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-shopping-bag mr-2"></i> Place Order';
-    isProcessingOrder = false;
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!cart?.length) {
-      showToast("Your cart is empty. Redirecting to menu...", true);
-      setTimeout(() => window.location.href = 'menu.html', 2000);
-      return;
-    }
-
-    const el = id => document.getElementById(id);
-    el('state')?.addEventListener('change', function () {
-      el('other-state-container')?.classList.toggle('hidden', this.value !== 'Other');
-      updateOrderSummary();
-    });
-
-    ['city', 'other-state', 'pincode'].forEach(id => el(id)?.addEventListener('input', updateOrderSummary));
-
-    el('delivery-type')?.addEventListener('change', function () {
-      el('courier-fields')?.classList.toggle('hidden', this.value !== 'courier');
-      updateOrderSummary();
-    });
-
-    el('phone')?.addEventListener('input', function () {
-      this.value = this.value.replace(/\D/g, '').slice(0, 10);
-    });
-
-    el('pincode')?.addEventListener('input', function () {
-      this.value = this.value.replace(/\D/g, '').slice(0, 6);
-    });
-
-    el('place-order-btn')?.addEventListener('click', async function () {
-      if (isProcessingOrder) return;
-      if (!validateForm()) return showToast("Please fill all required fields correctly", true);
-
-      const getVal = id => el(id)?.value?.trim() || "";
-      const stateVal = el('state').value === 'Other' ? getVal('other-state') : el('state').value;
+      if (!cart?.length) {
+        el('order-items').innerHTML = '<div class="text-center py-4">Your cart is empty</div>';
+        el('order-subtotal').textContent = '₹0';
+        el('order-shipping').textContent = '₹0';
+        el('order-weight').textContent = '0 kg';
+        el('order-total').textContent = '₹0';
+        return;
+      }
 
       const combinedCart = cart.reduce((acc, item) => {
         const existing = acc.find(i => i.id === item.id && i.weight === item.weight);
@@ -712,105 +650,184 @@
         return acc;
       }, []);
 
+      el('order-items').innerHTML = combinedCart.map(item =>
+        `<div class="order-summary-item">
+          <span class="font-medium">${item.name?.en || item.name} x ${item.quantity}</span>
+          <span class="font-medium">₹${(item.price * item.quantity).toLocaleString('en-IN')}</span>
+        </div>`).join('');
+
       const subtotal = combinedCart.reduce((s, i) => s + (i.price * i.quantity), 0);
       const weight = calculateTotalWeight();
+      currentShippingCost = (stateVal && cityVal) ? calculateShippingCost(stateVal, cityVal) : 0;
       const total = subtotal + currentShippingCost;
 
-      const orderData = {
-        items: combinedCart,
-        subtotal,
-        shipping: currentShippingCost,
-        total,
-        weight,
-        deliveryType: getVal('delivery-type'),
-        paymentMethod: 'online',
-        customerInfo: {
-          name: getVal('full-name'),
-          phone: getVal('phone'),
-          address: [getVal('address'), getVal('city'), stateVal, getVal('pincode'), getVal('landmark')].join(', ')
-        }
-      };
+      el('order-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      el('order-shipping').textContent = `₹${currentShippingCost.toLocaleString('en-IN')}`;
+      el('order-weight').textContent = `${weight} kg`;
+      el('order-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+    }
 
-      isProcessingOrder = true;
-      this.disabled = true;
-      this.innerHTML = '<span class="loading-spinner"></span> Processing...';
+    function resetOrderButton() {
+      const btn = el('place-order-btn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-shopping-bag mr-2"></i> Place Order';
+      isProcessingOrder = false;
+    }
 
-      try {
-        // 1. Create order in your DB
-const orderRes = await fetch('/api/orders', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(orderData)
-});
-if (!orderRes.ok) throw new Error("Failed to create order");
-const orderResult = await orderRes.json();
-
-// 2. Now create Razorpay order with that orderId
-const razorpayRes = await fetch('/api/orders/create-order', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    amount: total,
-    order_id: orderResult.orderId   // ✅ required by backend
-  })
-});
-if (!razorpayRes.ok) throw new Error("Failed to create payment order");
-const razorpayData = await razorpayRes.json();
-
-
-        const rzp = new Razorpay({
-          key: "rzp_test_YP1W1m7jB25Idk",
-          amount: total * 100,
-          currency: "INR",
-          name: "Brahmin Foods",
-          description: "Order Payment",
-          order_id: razorpayData.razorpay_order_id,
-          handler: async function (res) {
-            try {
-              const confirm = await fetch('/api/confirm_payment', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  order_id: orderResult.orderId,
-                  ...res
-                })
-              });
-              if (!confirm.ok) throw new Error();
-
-              showToast("Order placed successfully!");
-              localStorage.removeItem("brahminFoodsCart");
-              setTimeout(() => window.location.href = `order_success.html?order_id=${orderResult.orderId}`, 1500);
-            } catch {
-              showToast("Payment confirmation failed. Contact support.", true);
-              resetOrderButton();
-            }
-          },
-          modal: {
-            ondismiss: function () {
-              showToast("Payment cancelled", true);
-              resetOrderButton();
-            }
-          },
-          prefill: {
-            name: orderData.customerInfo.name,
-            contact: orderData.customerInfo.phone
-          },
-          theme: { color: "#3399cc" }
-        });
-
-        rzp.open();
-
-      } catch (err) {
-        console.error(err);
-        showToast("Something went wrong. Try again.", true);
-        resetOrderButton();
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!cart?.length) {
+        showToast("Your cart is empty. Redirecting to menu...", true);
+        setTimeout(() => window.location.href = 'menu.html', 2000);
+        return;
       }
+
+      el('state')?.addEventListener('change', function () {
+        el('other-state-container')?.classList.toggle('hidden', this.value !== 'Other');
+        updateOrderSummary();
+      });
+
+      ['city', 'other-state', 'pincode'].forEach(id => el(id)?.addEventListener('input', updateOrderSummary));
+
+      el('delivery-type')?.addEventListener('change', function () {
+        el('courier-fields')?.classList.toggle('hidden', this.value !== 'courier');
+        updateOrderSummary();
+      });
+
+      el('phone')?.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      });
+
+      el('pincode')?.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      });
+
+      el('place-order-btn')?.addEventListener('click', async function () {
+        if (isProcessingOrder) return;
+        if (!validateForm()) return showToast("Please fill all required fields correctly", true);
+
+        const getVal = id => el(id)?.value?.trim() || "";
+        const stateVal = el('state').value === 'Other' ? getVal('other-state') : el('state').value;
+
+        const combinedCart = cart.reduce((acc, item) => {
+          const existing = acc.find(i => i.id === item.id && i.weight === item.weight);
+          if (existing) existing.quantity += item.quantity || 1;
+          else acc.push({ ...item, quantity: item.quantity || 1 });
+          return acc;
+        }, []);
+
+        const subtotal = combinedCart.reduce((s, i) => s + (i.price * i.quantity), 0);
+        const weight = calculateTotalWeight();
+        const total = subtotal + currentShippingCost;
+
+        const orderData = {
+          items: combinedCart,
+          subtotal,
+          shipping: currentShippingCost,
+          total,
+          weight,
+          deliveryType: getVal('delivery-type'),
+          paymentMethod: 'online',
+          customerInfo: {
+            name: getVal('full-name'),
+            phone: getVal('phone'),
+            address: [getVal('address'), getVal('city'), stateVal, getVal('pincode'), getVal('landmark')].join(', ')
+          }
+        };
+
+        isProcessingOrder = true;
+        this.disabled = true;
+        this.innerHTML = '<span class="loading-spinner"></span> Processing...';
+
+        try {
+          // 1. Create order in your DB
+          const orderRes = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData)
+          });
+          
+          if (!orderRes.ok) {
+            const errorData = await orderRes.json();
+            throw new Error(errorData.error || "Failed to create order");
+          }
+          
+          const orderResult = await orderRes.json();
+
+          // 2. Create Razorpay order
+          const razorpayRes = await fetch('/api/orders/create-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              amount: total,
+              order_id: orderResult.orderId
+            })
+          });
+          
+          if (!razorpayRes.ok) {
+            const errorData = await razorpayRes.json();
+            throw new Error(errorData.error || "Failed to create payment order");
+          }
+          
+          const razorpayData = await razorpayRes.json();
+
+          // 3. Initialize Razorpay checkout
+          const options = {
+            key: "rzp_test_YP1W1m7jB25Idk", // Replace with your Razorpay key
+            amount: total * 100,
+            currency: "INR",
+            name: "Brahmin Foods",
+            description: "Order Payment",
+            order_id: razorpayData.order_id,
+            handler: async function (response) {
+              try {
+                const verifyRes = await fetch('/api/orders/verify-payment', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    order_id: orderResult.orderId
+                  })
+                });
+
+                if (!verifyRes.ok) throw new Error("Payment verification failed");
+
+                showToast("Order placed successfully!");
+                localStorage.removeItem("brahminFoodsCart");
+                setTimeout(() => window.location.href = `order_confirmation.html?orderId=${orderResult.orderId}`, 1500);
+              } catch (err) {
+                showToast("Payment confirmation failed. Contact support.", true);
+                resetOrderButton();
+              }
+            },
+            modal: {
+              ondismiss: function() {
+                showToast("Payment cancelled", true);
+                resetOrderButton();
+              }
+            },
+            prefill: {
+              name: orderData.customerInfo.name,
+              contact: orderData.customerInfo.phone
+            },
+            theme: {
+              color: "#1A5D1A"
+            }
+          };
+
+          const rzp = new Razorpay(options);
+          rzp.open();
+
+        } catch (err) {
+          console.error("Checkout error:", err);
+          showToast(err.message || "Something went wrong. Try again.", true);
+          resetOrderButton();
+        }
+      });
+
+      updateOrderSummary();
     });
-
-    updateOrderSummary();
-  });
-</script>
-
-
+  </script>
 </body>
 </html>
