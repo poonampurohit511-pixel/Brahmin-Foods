@@ -5,8 +5,8 @@ const router = express.Router();
 const db = require('../db');
 
 // Admin credentials from environment variables
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || '$2b$12$JZl9Acv6F9vu9HsbRYxrk.kAHqx87zeO3igEBRyMdcQqs4Lp5t.Ge'; // Default if not in .env
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD_HASH = '$2b$12$JZl9Acv6F9vu9HsbRYxrk.kAHqx87zeO3igEBRyMdcQqs4Lp5t.Ge'; // Default if not in .env
 
 // Session verification middleware
 router.use((req, res, next) => {
