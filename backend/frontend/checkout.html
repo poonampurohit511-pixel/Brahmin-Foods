@@ -123,11 +123,13 @@
           </div>
         </div>
         <div class="form-group">
-          <label for="delivery-type">Delivery Type</label>
-          <select id="delivery-type">
+          <label for="delivery-type">Delivery Type <span class="text-red-500">*</span></label>
+          <select id="delivery-type" required>
+            <option value="" disabled selected>-- Select Delivery Type --</option> {/* Changed */}
             <option value="guntur">Within Guntur (Local Delivery)</option>
             <option value="courier">Courier (Outside Guntur)</option>
           </select>
+          <div class="error-message" id="delivery-type-error">Please select a delivery type.</div> {/* Added */}
         </div>
         <div id="courier-fields" class="hidden">
           <div class="form-group">
@@ -145,9 +147,9 @@
         <div class="shipping-info">
           <p><strong>Indicative Shipping Charges:</strong></p>
           <ul class="list-disc pl-5 mt-1 text-sm">
-            <li>Within Guntur: Min. ₹50 (₹50 per kg, actual weight).</li>
-            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg (charged per full kg).</li>
-            <li>Other States (Courier): Approx. ₹150 per kg (charged per full kg).</li>
+            <li>Within Guntur: Min. ₹50 (₹50 per kg, calculated on actual weight).</li>
+            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg (charged per full kg block).</li>
+            <li>Other States (Courier): Approx. ₹150 per kg (charged per full kg block).</li>
             <li>Actual charges will be calculated and shown in Order Summary.</li>
           </ul>
         </div>
@@ -219,20 +221,12 @@
     const btnText = el('btn-text');
 
     function parseWeightToGrams(weightInput) {
-        if (weightInput === null || typeof weightInput === 'undefined') return 1000; // Default to 1kg if undefined
-        
+        if (weightInput === null || typeof weightInput === 'undefined') return 1000;
         let weightStr = String(weightInput).toLowerCase().trim();
-        let value = parseFloat(weightStr.replace(/[^0-9.]/g, '')); // Extract numeric part
-
-        if (isNaN(value)) return 1000; // Default if no valid number found
-
-        if (weightStr.includes('kg')) {
-            return value * 1000;
-        } else if (weightStr.includes('g')) {
-            return value;
-        }
-        // If no unit, try to infer: if value is small (e.g. < 50), assume kg, else grams
-        // This heuristic might need adjustment based on typical product weights
+        let value = parseFloat(weightStr.replace(/[^0-9.]/g, ''));
+        if (isNaN(value)) return 1000;
+        if (weightStr.includes('kg')) return value * 1000;
+        if (weightStr.includes('g')) return value;
         return value < 50 ? value * 1000 : value; 
     }
 
@@ -258,30 +252,43 @@
         const quantity = Number(item.quantity) || 1;
         return sum + (itemWeightInGrams * quantity);
       }, 0);
-      // Return in KG, ensure minimum non-zero if items exist but weight is tiny
       return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0; 
     }
 
     function calculateShippingCost(state, city, deliveryType) {
-        const weightInKg = currentTotalWeight; // Uses the globally stored currentTotalWeight
-        if (weightInKg <= 0) return 0; // No shipping for zero or negative weight
+        const weightInKg = currentTotalWeight; 
+        if (weightInKg <= 0) return 0;
 
         const st = (state || "").toLowerCase().trim();
         const ct = (city || "").toLowerCase().trim();
         let cost = 0;
 
-        if (deliveryType === 'guntur' || (ct.includes("guntur") && st.includes("andhra pradesh"))) {
+        // Check deliveryType first as it's more explicit
+        if (deliveryType === 'guntur') {
             // For Guntur: Min. ₹50. Then ₹50 per actual kg.
             cost = weightInKg * 50;
             cost = Math.max(cost, 50); // Ensure minimum of ₹50
-        } else if (st.includes("andhra pradesh") || st.includes("telangana")) {
-            // For other AP/Telangana: ₹80 per kg (charged per full kg block)
-            cost = Math.ceil(weightInKg) * 80;
+        } else if (deliveryType === 'courier') {
+            // Courier charges for outside Guntur
+            if (st.includes("andhra pradesh") || st.includes("telangana")) {
+                // For other AP/Telangana: ₹80 per kg (charged per full kg block)
+                cost = Math.ceil(weightInKg) * 80;
+            } else {
+                // Other states: ₹150 per kg (charged per full kg block)
+                cost = Math.ceil(weightInKg) * 150;
+            }
         } else {
-            // Other states: ₹150 per kg (charged per full kg block)
-            cost = Math.ceil(weightInKg) * 150;
+             // Fallback if deliveryType is somehow not set (though it's now required)
+             // This logic might be redundant if deliveryType is always selected.
+            if (ct.includes("guntur") && st.includes("andhra pradesh")) {
+                cost = Math.max(weightInKg * 50, 50);
+            } else if (st.includes("andhra pradesh") || st.includes("telangana")) {
+                cost = Math.ceil(weightInKg) * 80;
+            } else {
+                cost = Math.ceil(weightInKg) * 150;
+            }
         }
-        return parseFloat(cost.toFixed(2)); // Return as a number with 2 decimal places
+        return parseFloat(cost.toFixed(2));
     }
 
 
@@ -305,7 +312,8 @@
         { id: 'address', errId: 'address-error', test: v => v.trim().length >= 10, msg: "Address must be at least 10 characters." },
         { id: 'city', errId: 'city-error', test: v => v.trim().length >= 2, msg: "City must be at least 2 characters." },
         { id: 'pincode', errId: 'pincode-error', test: v => /^[1-9][0-9]{5}$/.test(v.trim()), msg: "Please enter a valid 6-digit pincode." },
-        { id: 'state', errId: 'state-error', test: v => v !== '', msg: "Please select your state." }
+        { id: 'state', errId: 'state-error', test: v => v !== '', msg: "Please select your state." },
+        { id: 'delivery-type', errId: 'delivery-type-error', test: v => v !== '', msg: "Please select a delivery type."} // Added validation
       ];
 
       fieldsToValidate.forEach(f => {
@@ -325,14 +333,11 @@
       const toast = el('toast');
       const icon = toast.querySelector('.toast-icon');
       const msgEl = toast.querySelector('.toast-message');
-
       toast.className = 'toast'; 
       if (isError) toast.classList.add('error');
-      
       msgEl.textContent = message;
       icon.innerHTML = `<i class="fas fa-${isError ? 'exclamation-triangle' : 'check-circle'}"></i>`;
       toast.classList.add('show');
-
       setTimeout(() => toast.classList.remove('show'), duration);
     }
 
@@ -346,7 +351,7 @@
         ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).textContent = '₹0.00');
         el('order-weight').textContent = '0.00 kg';
         disableOrderButton("Cart is empty");
-        currentTotalWeight = 0; // Reset global weight
+        currentTotalWeight = 0; 
         return;
       }
       enableOrderButton();
@@ -371,8 +376,8 @@
         </div>`).join('');
 
       currentSubtotal = combinedCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      currentTotalWeight = calculateTotalWeight(); // This must be called before calculateShippingCost
-      currentShippingCost = (stateVal && cityVal) ? calculateShippingCost(stateVal, cityVal, deliveryTypeVal) : 0;
+      currentTotalWeight = calculateTotalWeight(); 
+      currentShippingCost = (stateVal && cityVal && deliveryTypeVal) ? calculateShippingCost(stateVal, cityVal, deliveryTypeVal) : 0; // Check deliveryTypeVal
       currentGrandTotal = currentSubtotal + currentShippingCost;
 
       el('order-subtotal').textContent = `₹${currentSubtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
@@ -472,15 +477,15 @@
         items: cart.map(item => ({ 
             id: item.id,
             name: item.name?.en || item.name, 
-            price: parseFloat(item.price) || 0, // Ensure price is a number
-            quantity: parseInt(item.quantity, 10) || 1, // Ensure quantity is an int
-            weight: item.weight // Keep weight as is, backend might parse or use as string
+            price: parseFloat(item.price) || 0, 
+            quantity: parseInt(item.quantity, 10) || 1, 
+            weight: item.weight 
         })),
         subtotal: currentSubtotal,
         shipping: currentShippingCost,
         total: currentGrandTotal,
         weight: currentTotalWeight,
-        deliveryType: el('delivery-type').value,
+        deliveryType: el('delivery-type').value, // This is now guaranteed to be selected
         paymentMethod: el('online-payment').checked ? 'Online' : 'Other', 
         customerInfo: {
           name: el('full-name').value.trim(),
@@ -502,7 +507,6 @@
         
         const orderResult = await orderRes.json();
         if (!orderRes.ok || !orderResult.success) {
-          // Use details from backend if available, otherwise fallback
           const errorDetail = orderResult.details || orderResult.error || (orderRes.statusText || "Failed to save order details. Please try again.");
           throw new Error(errorDetail);
         }

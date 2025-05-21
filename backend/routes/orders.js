@@ -18,7 +18,7 @@ const safeParseFloat = (value, fallback = 0) => {
 const validateOrderData = (data) => {
   if (!data.items || !Array.isArray(data.items) || data.items.length === 0) return 'Items are required and must be a non-empty array.';
   for (const item of data.items) {
-    if (!item.name || (item.price === undefined || item.price === null) || !item.quantity) return 'Each item must have name, price, and quantity.'; // Allow price to be 0
+    if (!item.name || (item.price === undefined || item.price === null) || !item.quantity) return 'Each item must have name, price, and quantity.';
     if (isNaN(parseFloat(item.price)) || isNaN(parseInt(item.quantity))) return 'Item price and quantity must be valid numbers.';
   }
   if (!data.customerInfo) return 'Customer information is required.';
@@ -26,6 +26,7 @@ const validateOrderData = (data) => {
   if (!data.customerInfo.phone || !/^[0-9]{10}$/.test(data.customerInfo.phone.trim())) return 'Valid 10-digit customer phone is required.';
   if (!data.customerInfo.address || data.customerInfo.address.trim() === '') return 'Customer address is required.';
   if (data.total === undefined || data.total === null || isNaN(safeParseFloat(data.total, -1)) || safeParseFloat(data.total, -1) < 0) return 'Total amount is invalid.';
+  if (!data.deliveryType || data.deliveryType.trim() === '') return 'Delivery type is required.';
   return null;
 };
 
@@ -51,6 +52,7 @@ router.post('/', async (req, res) => {
       if (Array.isArray(items)) {
         serializedItems = JSON.stringify(items);
       } else {
+        // This case should ideally not happen if frontend sends correct format
         console.warn("⚠️ Items received were not an array during order creation:", items);
         const parsed = JSON.parse(items); 
         if (!Array.isArray(parsed)) throw new Error("Parsed items is not an array.");
@@ -66,7 +68,7 @@ router.post('/', async (req, res) => {
         customer_name, phone, address, items,
         subtotal, shipping, total_price, weight,
         delivery_type, payment_method,
-        payment_status, status, created_at, updated_at
+        payment_status, order_status, created_at, updated_at 
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
     `;
 
@@ -79,28 +81,20 @@ router.post('/', async (req, res) => {
       safeParseFloat(shipping),
       safeParseFloat(total),
       safeParseFloat(weight, 0.5),
-      deliveryType || 'guntur',
+      deliveryType, // No default here, as it's validated now
       paymentMethod || 'Online',
-      'pending',
-      'Pending'
+      'pending',    // payment_status
+      'Pending'     // order_status
     ];
 
     console.log("📦 Attempting to insert order into DB.");
-    // console.log("SQL Query (template):", sql); // For verifying query structure
-    // console.log("SQL Values:", values); // Log full values in dev if needed, be careful with sensitive data
-
-    // More detailed logging for values being inserted
     console.log("SQL Values (shortened for logging):", values.map(v => (typeof v === 'string' && v.length > 100) ? v.substring(0, 100) + "..." : v));
 
-
     const [result] = await db.promise().query(sql, values);
-
-    // Log the raw result object from mysql2 for detailed inspection
     console.log("📊 DB Insert Result:", JSON.stringify(result, null, 2));
 
     if (!result || typeof result.insertId === 'undefined' || result.affectedRows !== 1) {
         console.error("❌ DB insert failed or did not return expected result. Affected Rows:", result ? result.affectedRows : 'N/A', "Insert ID:", result ? result.insertId : 'N/A');
-        // Additional check if insertId is 0, which can also indicate issues with auto_increment or a specific DB setup.
         if (result && result.insertId === 0 && result.affectedRows === 1) {
              console.warn("⚠️ DB Insert returned insertId as 0, but affected 1 row. This might be an issue with PK or AUTO_INCREMENT setup if an ID > 0 was expected.");
         }
@@ -118,27 +112,26 @@ router.post('/', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Error creating order in DB (POST /api/orders):', error.message);
-    console.error("Error Stack:", error.stack); // Full stack trace
-    if (error.sqlMessage) { // Log SQL-specific errors if available
+    console.error("Error Stack:", error.stack); 
+    if (error.sqlMessage) { 
         console.error('SQL Error State:', error.sqlState);
         console.error('SQL Error Code:', error.errno);
         console.error('SQL Error Message:', error.sqlMessage);
     }
     return res.status(500).json({
       error: 'Failed to create order in database.',
-      details: process.env.NODE_ENV === 'development' ? error.message : 'An internal error occurred. Please contact support.'
+      details: (process.env.NODE_ENV === 'development' && error.sqlMessage) ? `Database error: ${error.sqlMessage}` : 'An internal error occurred. Please contact support.'
     });
   }
 });
 
-// ... (rest of the routes/orders.js file remains the same as provided in the previous response) ...
+
 // =====================
 // Razorpay order creation (Step 2 of checkout)
 // =====================
 router.post('/create-razorpay-order', async (req, res) => {
-  // Renamed from '/create-order' to be more specific
   try {
-    const { amount, internal_order_id } = req.body; // amount from client, internal_order_id is from previous step
+    const { amount, internal_order_id } = req.body; 
 
     console.log(`💳 Request to create Razorpay order for internal_order_id: ${internal_order_id}, amount: ${amount}`);
 
@@ -150,11 +143,11 @@ router.post('/create-razorpay-order', async (req, res) => {
     }
 
     const options = {
-      amount: Math.round(safeParseFloat(amount) * 100), // Amount in paise
+      amount: Math.round(safeParseFloat(amount) * 100), 
       currency: "INR",
-      receipt: `receipt_order_${internal_order_id}_${Date.now()}`, // Unique receipt ID for Razorpay
+      receipt: `receipt_order_${internal_order_id}_${Date.now()}`, 
       notes: {
-        internal_db_order_id: internal_order_id.toString(), // Link to your DB order
+        internal_db_order_id: internal_order_id.toString(), 
         description: `Payment for Brahmin Foods Order #${internal_order_id}`
       }
     };
@@ -169,7 +162,6 @@ router.post('/create-razorpay-order', async (req, res) => {
 
     console.log("✅ Razorpay order created successfully:", razorpayOrder);
 
-    // Update your DB order with the razorpay_order_id
     const [updateResult] = await db.promise().query(
       'UPDATE orders SET razorpay_order_id = ?, updated_at = NOW() WHERE id = ?',
       [razorpayOrder.id, internal_order_id]
@@ -184,15 +176,15 @@ router.post('/create-razorpay-order', async (req, res) => {
     return res.json({
       success: true,
       message: "Razorpay order created successfully.",
-      razorpay_order_id: razorpayOrder.id, // This is Razorpay's order_id
-      amount: razorpayOrder.amount, // Amount in paise
+      razorpay_order_id: razorpayOrder.id, 
+      amount: razorpayOrder.amount, 
       currency: razorpayOrder.currency,
-      key: process.env.RAZORPAY_KEY_ID // Send key back for client-side Razorpay init
+      key: process.env.RAZORPAY_KEY_ID 
     });
 
   } catch (error) {
     console.error("❌ Razorpay order creation error:", error.message);
-    if (error.error && error.error.description) { // Razorpay specific error structure
+    if (error.error && error.error.description) { 
         console.error("Razorpay Error Details:", error.error.description, "Field:", error.error.field);
         return res.status(error.statusCode || 500).json({
             error: "Failed to create Razorpay payment order.",
@@ -234,7 +226,7 @@ router.post('/verify-payment', async (req, res) => {
     if (generated_signature !== razorpay_signature) {
       console.warn("🚫 Payment verification failed: Signature mismatch.", {generated_signature, razorpay_signature});
       await db.promise().query(
-        `UPDATE orders SET payment_status = 'failed', status = 'Payment Failed', updated_at = NOW(), notes = CONCAT(IFNULL(notes,''), 'Payment verification failed: Signature mismatch. ') WHERE id = ? AND razorpay_order_id = ?`,
+        `UPDATE orders SET payment_status = 'failed', order_status = 'Payment Failed', updated_at = NOW(), notes = CONCAT(IFNULL(notes,''), 'Payment verification failed: Signature mismatch. ') WHERE id = ? AND razorpay_order_id = ?`,
         [internal_order_id, razorpay_order_id]
       );
       return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment failed.' });
@@ -245,7 +237,7 @@ router.post('/verify-payment', async (req, res) => {
        SET payment_status = 'completed',
            razorpay_payment_id = ?,
            razorpay_signature = ?,
-           status = 'Processing', 
+           order_status = 'Processing', 
            updated_at = NOW(),
            notes = CONCAT(IFNULL(notes,''), 'Payment verified. ')
        WHERE id = ? AND razorpay_order_id = ?`,
@@ -254,8 +246,8 @@ router.post('/verify-payment', async (req, res) => {
 
     if (updateResult.affectedRows === 0) {
         console.warn(`⚠️ Payment verified, but DB update for order ID ${internal_order_id} (Razorpay Order ID ${razorpay_order_id}) affected 0 rows. Might be already updated or mismatched IDs.`);
-        const [checkOrder] = await db.promise().query('SELECT payment_status, status FROM orders WHERE id = ? AND razorpay_order_id = ?', [internal_order_id, razorpay_order_id]);
-        if (checkOrder && checkOrder.length > 0 && checkOrder[0].payment_status === 'completed') {
+        const [checkOrderResults] = await db.promise().query('SELECT payment_status, order_status FROM orders WHERE id = ? AND razorpay_order_id = ?', [internal_order_id, razorpay_order_id]); 
+        if (checkOrderResults && checkOrderResults.length > 0 && checkOrderResults[0].payment_status === 'completed') {
             console.log("Order already marked as completed. Proceeding as success.");
             return res.json({ success: true, message: 'Payment verified successfully (already updated).', orderId: internal_order_id });
         }
@@ -289,8 +281,11 @@ router.get('/:id', async (req, res) => {
     if (isNaN(parseInt(orderId, 10))) {
       return res.status(400).json({ error: 'Invalid order ID format.' });
     }
+    
     const [rows] = await db.promise().query(
-      `SELECT id, customer_name, address, items, subtotal, shipping, total_price, weight, status, payment_method, payment_status, delivery_type, created_at 
+      `SELECT id, customer_name, address, items, subtotal, shipping, total_price, weight, 
+              order_status AS status, -- Aliased order_status to status
+              payment_method, payment_status, delivery_type, created_at 
        FROM orders WHERE id = ?`, 
       [orderId]
     );
