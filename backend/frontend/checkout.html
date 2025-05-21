@@ -147,9 +147,9 @@
         <div class="shipping-info">
           <p><strong>Indicative Shipping Charges:</strong></p>
           <ul class="list-disc pl-5 mt-1 text-sm">
-            <li>Within Guntur: Min. ₹50 (₹50 per kg, calculated on actual weight).</li>
-            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg (calculated on actual weight).</li> {/* Updated Text */}
-            <li>Other States (Courier): Approx. ₹150 per kg (calculated on actual weight).</li> {/* Updated Text */}
+            <li>Within Guntur: ₹50 (up to 1kg), then ₹50/kg.</li>
+            <li>Andhra Pradesh / Telangana (Courier): ₹80 (up to 1kg), then ₹80/kg.</li>
+            <li>Other States (Courier): ₹150 (up to 1kg), then ₹150/kg.</li>
             <li>Actual charges will be calculated and shown in Order Summary.</li>
           </ul>
         </div>
@@ -262,34 +262,52 @@
     }
 
     function calculateShippingCost(state, city, deliveryType) {
-        const weightInKg = currentTotalWeight; 
+        const weightInKg = currentTotalWeight;
         if (weightInKg <= 0) return 0;
 
         const st = (state || "").toLowerCase().trim();
         const ct = (city || "").toLowerCase().trim();
         let cost = 0;
+        const rateGuntur = 50;
+        const rateApTs = 80;
+        const rateOthers = 150;
 
         if (deliveryType === 'guntur') {
-            cost = weightInKg * 50; // Rate per actual kg for Guntur
-            cost = Math.max(cost, 50); // Ensure minimum of ₹50
+            if (weightInKg <= 1) {
+                cost = rateGuntur; // Flat rate up to 1kg
+            } else {
+                cost = weightInKg * rateGuntur; // Per kg rate for > 1kg
+            }
+            cost = Math.max(cost, rateGuntur); // Ensure minimum if weight is very low but >0
         } else if (deliveryType === 'courier') {
             if (st.includes("andhra pradesh") || st.includes("telangana")) {
-                cost = weightInKg * 80; // Rate per actual kg for AP/Telangana courier
-            } else {
-                cost = weightInKg * 150; // Rate per actual kg for Other states courier
+                if (weightInKg <= 1) {
+                    cost = rateApTs; // Flat rate up to 1kg
+                } else {
+                    cost = weightInKg * rateApTs; // Per kg rate for > 1kg
+                }
+            } else { // Other states
+                if (weightInKg <= 1) {
+                    cost = rateOthers; // Flat rate up to 1kg
+                } else {
+                    cost = weightInKg * rateOthers; // Per kg rate for > 1kg
+                }
             }
         } else {
-            // Fallback if deliveryType is not set (should not happen with mandatory selection)
-            // This logic can be simplified or removed if deliveryType is always one of the two.
-            if (ct.includes("guntur") && st.includes("andhra pradesh")) {
-                cost = Math.max(weightInKg * 50, 50);
+            // Fallback for unselected/invalid delivery type - should ideally not be reached
+            // if validation for deliveryType is in place.
+            // For safety, apply a generic courier logic or a default.
+            // This specific fallback might need review based on how strictly you want to enforce selection.
+             if (ct.includes("guntur") && st.includes("andhra pradesh")) {
+                cost = (weightInKg <=1) ? rateGuntur : weightInKg * rateGuntur;
+                cost = Math.max(cost, rateGuntur);
             } else if (st.includes("andhra pradesh") || st.includes("telangana")) {
-                cost = weightInKg * 80;
+                 cost = (weightInKg <=1) ? rateApTs : weightInKg * rateApTs;
             } else {
-                cost = weightInKg * 150;
+                 cost = (weightInKg <=1) ? rateOthers : weightInKg * rateOthers;
             }
         }
-        return parseFloat(cost.toFixed(2)); // Return as a number with 2 decimal places
+        return parseFloat(cost.toFixed(2));
     }
 
 
@@ -344,16 +362,25 @@
 
     function autoFillDeliveryType() {
         const cityVal = cityInput.value.toLowerCase().trim();
-        const stateVal = stateSelect.value; // No need to toLowerCase for "Andhra Pradesh" exact match
+        const stateVal = stateSelect.value; 
 
         if (cityVal === "guntur" && stateVal === "Andhra Pradesh") {
             deliveryTypeSelect.value = "guntur";
-        } else if (cityVal || stateVal) { // If either city or state has a value (and not Guntur, AP)
-            deliveryTypeSelect.value = "courier";
+        } else if (cityVal || stateVal) { 
+            // Only set to courier if not Guntur, AP and some location info is present
+            // This prevents overriding to 'courier' if fields are initially empty
+            if (!(cityVal === "guntur" && stateVal === "Andhra Pradesh") && (cityVal.length > 0 || stateVal.length > 0)) {
+                 deliveryTypeSelect.value = "courier";
+            }
         }
-        // Trigger change event manually to update courier fields visibility
-        deliveryTypeSelect.dispatchEvent(new Event('change'));
-        updateOrderSummary(); // Recalculate everything after delivery type might have changed
+        // If deliveryTypeSelect.value is still "", the "-- Select Delivery Type --" will remain
+        
+        // Manually trigger change for courier fields visibility
+        const isCourier = deliveryTypeSelect.value === 'courier';
+        courierFieldsDiv.classList.toggle('hidden', !isCourier);
+        if (!isCourier) agreeCourierCheckbox.checked = false;
+
+        updateOrderSummary(); 
     }
 
 
@@ -441,31 +468,27 @@
         return;
       }
 
-      // Event listeners for fields that affect shipping or delivery type
       cityInput.addEventListener('input', autoFillDeliveryType);
       stateSelect.addEventListener('change', autoFillDeliveryType);
       
-      // General listeners for updating summary (some might be redundant if covered by autoFillDeliveryType's updateOrderSummary call)
       ['full-name', 'phone', 'address', 'pincode', 'other-state', 'delivery-type', 'agree-courier'].forEach(id => {
         const element = el(id);
-        if (element && id !== 'city' && id !== 'state') { // Avoid double-binding city and state
+        if (element && id !== 'city' && id !== 'state') { 
           const eventType = (element.tagName === 'SELECT' || element.type === 'checkbox') ? 'change' : 'input';
           element.addEventListener(eventType, updateOrderSummary);
         }
       });
       
-      // Listener for delivery-type to show/hide courier fields (already included in autoFillDeliveryType logic too)
       deliveryTypeSelect.addEventListener('change', function () {
         const isCourier = this.value === 'courier';
         courierFieldsDiv.classList.toggle('hidden', !isCourier);
         if (!isCourier) agreeCourierCheckbox.checked = false; 
-        updateOrderSummary(); // Explicitly update summary when delivery type changes manually
+        updateOrderSummary(); 
       });
 
-      el('state').addEventListener('change', function () { // For 'Other' state input visibility
+      el('state').addEventListener('change', function () { 
         el('other-state-container').classList.toggle('hidden', this.value !== 'Other');
         if (this.value !== 'Other') el('other-state').value = '';
-        // autoFillDeliveryType already calls updateOrderSummary
       });
 
       el('phone').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
@@ -473,9 +496,8 @@
 
       placeOrderBtn.addEventListener('click', handlePlaceOrder);
       
-      // Initial calls
-      autoFillDeliveryType(); // Initial auto-fill based on any pre-filled city/state
-      updateOrderSummary(); // Initial summary calculation
+      autoFillDeliveryType(); 
+      updateOrderSummary(); 
     });
 
     async function handlePlaceOrder() {
