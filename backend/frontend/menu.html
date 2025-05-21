@@ -30,11 +30,11 @@
       font-family: 'Poppins', sans-serif;
       color: var(--text);
       line-height: 1.6;
-      padding-top: 80px; /* Space for fixed header */
+      padding-top: 80px; /* Space for fixed header - initial value */
       padding-bottom: 60px;
       background-color: var(--light);
       position: relative;
-      overflow-x: hidden;
+      overflow-x: hidden; 
     }
 
     /* Fixed Header */
@@ -58,14 +58,19 @@
       font-size: 1.2rem;
       color: var(--primary);
       flex-shrink: 0; 
+      margin-right: 5px; 
     }
     
     .header-controls {
       display: flex;
       gap: 10px; 
       align-items: center;
-      flex-wrap: nowrap; /* Prevent controls from wrapping to a new line if possible */
+      flex-wrap: nowrap; 
     }
+    .header-controls > * {
+        min-width: 0; 
+    }
+
 
     /* Language Toggle */
     .lang-toggle {
@@ -75,6 +80,7 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
       display: flex;
       gap: 3px;
+      flex-shrink: 0; 
     }
     .lang-btn {
       border: none;
@@ -102,19 +108,22 @@
       color: var(--primary);
       text-decoration: none;
       font-size: 14px;
-      white-space: nowrap;
+      white-space: nowrap; 
+      display: inline-flex; 
+      align-items: center;
+      justify-content: center; 
+    }
+    .contact-number a .fa-phone {
+        margin-right: 5px;
+        flex-shrink: 0;
     }
 
     /* WhatsApp Join Button Styling */
-    .whatsapp-join-button {
-      /* Flex item, no specific positioning needed here */
-    }
-
     .whatsapp-join-button a {
-      display: inline-flex; /* Use inline-flex for better icon and text alignment */
-      align-items: center; /* Vertically align icon and text */
-      justify-content: center; /* Center content if text wraps */
-      background-color: #25D366; /* WhatsApp Green */
+      display: inline-flex; 
+      align-items: center; 
+      justify-content: center; 
+      background-color: #25D366; 
       color: white;
       text-decoration: none;
       font-weight: 600;
@@ -124,34 +133,31 @@
       border-radius: 20px; 
       box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
       text-align: center; 
-      max-width: 170px; /* Adjust as needed, allows text to wrap */
+      max-width: 170px; 
       transition: opacity 0.2s;
     }
-
     .whatsapp-join-button a:hover {
       opacity: 0.85;
     }
-
     .whatsapp-join-button a .fab.fa-whatsapp {
       margin-right: 5px; 
-      font-size: 1.1em; /* Slightly larger WhatsApp icon */
+      font-size: 1.1em; 
+      flex-shrink: 0; 
     }
-    
-    .whatsapp-join-button a span .fas.fa-arrow-right { /* Target arrow inside span */
+    .whatsapp-join-button a span .fas.fa-arrow-right { 
       margin-left: 5px; 
       font-size: 0.9em; 
+      flex-shrink: 0; 
     }
 
-
-    /* Background Elements */
     body::before {
       content: '';
       position: fixed;
       top: 80px; 
       left: 0;
       width: 100%;
-      height: calc(100% - 80px);
-      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiPjxkZWZzPjxzdHlsZT4uY2xzLTF7ZmlsbDojMDAwO29wYWNpdHk6MC4wMzt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDk5LjQ0LDQwLjQ0YzE2LjY2LTE2LjY2LDQzLjY3LTE2LjY2LDYwLjMzLDBsMzg4LjgsMzg4LjhjMTYuNjYsMTYuNjYsMTYuNjYsNDMuNjcsMCw2MC4zM0w1NTkuNzcsODk5LjU2Yy0xNi42NiwxNi42Ni00My42NywxNi42Ni02MC4zMywwTDQ5OS40NCw4MzkuMjNjLTE2LjY2LTE2LjY2LTE2LjY2LTQzLjY3LDAtNjAuMzNsMzg4LjgtMzg4LjhMNDk5LjQ0LDQwLjQ0WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQ5OS40NCw0MC40NGMxNi42Ni0xNi42Niw0My42Ny0xNi42Niw2MC4zMywwbDM4OC44LDM4OC44YzE2LjY2LDE2LjY2LDE2LjY2LDQzLjY3LDAsNjAuMzNMNTU5Ljc3LDg5OS41NmMtMTYuNjYsMTYuNjYtNDMuNjcsMTYuNjYtNjAuMzMsMEw0OTkuNDQsODM5LjIzYy0xNi42Ni0xNi42Ni0xNi42Ni00My42NywwLTYwLjMzTDM4OC44LDM4OS44TDQ5OS40NCw0MC40NFoiIHRyYW5zZm9ybT0icm90YXRlKDkwIDUwMCA1MDApIi8+PC9zdmc+') repeat;
+      height: calc(100% - 80px); 
+      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiPjxkZWZzPjxzdHlsZT4uY2xzLTF7ZmlsbDojMDAwO29wYWNpdHk6MC4wMzt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDk5LjQ0LDQwLjQ0YzE2LjY2LTE2LjY2LDQzLjY3LTE2LjY2LDYwLjMzLDBsMzg4LjgsMzg4LjhjMTYuNjYsMTYuNjYsMTYuNjYsNDMuNjcsMCw2MC4zM0w1NTkuNzcsODk5LjU2Yy0xNi42NiwxNi42Ni00My42NywxNi42Ni02MC4zMywwTDQ5OS40NCw4MzkuMjNjLTE2LjY2LTE2LjY2LTE2LjY2LTQzLjY3LDAtNjAuMzNsMzg4LjgtMzg4LjhMNDk5LjQ0LDQwLjQ0WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQ5OS40NCw0MC40NGMxNi42Ni0xNi42Niw0My42Ny0xNi42Niw2MC4zMywwbDM4OC44LDM4OC44YzE2LjY2LDE2LjY2LDE2LjY2LDQzLjY3LDAsNjAuMzNMNTU5Ljc3LDg5OS41NmMtMTYuNjYsMTYuNjYtNDMuNjcsMTYuNjYtNjAuMzMsMEw0OTkuNDQsODM5LjIzYy0xNi42Ni0xNi42Ni0xNi42Ni00My4xMywwLTYwLjMzTDM4OC44LDM4OS44TDQ5OS40NCw0MC40NFoiIHRyYW5zZm9ybT0icm90YXRlKDkwIDUwMCA1MDApIi8+PC9zdmc+') repeat;
       opacity: 0.05;
       z-index: -1;
       animation: leafFlow 60s linear infinite;
@@ -181,33 +187,37 @@
     .header::before { content: 'PURE VEGETARIAN | శుద్ధ శాకాహార'; position: absolute; top: 20px; right: 20px; background: var(--veg-symbol); color: white; padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: bold; z-index: 3; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; padding: 1rem; max-width: 1200px; margin: 0 auto; }
-    .menu-item { background: rgba(255, 255, 255, 0.9); border-radius: 1rem; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; position: relative; }
+    .menu-item { background: rgba(255, 255, 255, 0.9); border-radius: 1rem; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;}
     .menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
     .menu-item img { width: 100%; height: 200px; object-fit: cover; border-bottom: 3px solid var(--primary-light); }
-    .menu-item-content { padding: 1.2rem; }
+    .menu-item-content { padding: 1.2rem; flex-grow: 1; display: flex; flex-direction: column; }
+    .menu-item-content h3 { margin-bottom: 0.5rem; font-size: 1.3rem; color: var(--primary-dark);}
+    .menu-item-content p { font-size: 0.9rem; margin-bottom: 0.5rem; color: #333; }
+
     .pure-veg-symbol { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; background: var(--veg-symbol); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; }
-    .quantity-options { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
-    .quantity-btn { flex: 1; padding: 0.3rem; border: 1px solid var(--primary-light); border-radius: 0.3rem; background: white; cursor: pointer; transition: all 0.2s; text-align: center; font-size: 0.8rem; }
+    .quantity-options { display: flex; gap: 0.5rem; margin: 0.8rem 0; flex-wrap: wrap; }
+    .quantity-btn { flex: 1 1 auto; padding: 0.5rem; border: 1px solid var(--primary-light); border-radius: 0.3rem; background: white; cursor: pointer; transition: all 0.2s; text-align: center; font-size: 0.8rem; min-width: 80px; }
     .quantity-btn:hover, .quantity-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
-    .add-to-cart { display: block; width: 100%; padding: 0.7rem; margin-top: 1rem; background: var(--primary); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: background 0.3s; }
+    
+    .add-to-cart { display: block; width: 100%; padding: 0.7rem; margin-top: auto; /* Pushes button to bottom */ background: var(--primary); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: background 0.3s; }
     .add-to-cart:hover { background: var(--primary-dark); }
     .add-to-cart:disabled { background: #ccc; cursor: not-allowed; }
     .food-history { background: rgba(216, 176, 56, 0.1); padding: 0.5rem; font-size: 0.8rem; text-align: center; margin-top: 0.8rem; border-radius: 5px; }
-    .menu-item-price { color: var(--primary); font-weight: 700; font-size: 1.2rem; margin-top: 0.5rem; }
-    .price-display { font-weight: bold; color: var(--primary-dark); }
+    .menu-item-price, .price-display { color: var(--primary); font-weight: 700; font-size: 1.2rem; margin-top: 0.5rem; }
+    
     .combo-includes { font-size: 0.9rem; margin: 0.5rem 0; color: #555; }
     .combo-includes ul { padding-left: 1.2rem; margin: 0.3rem 0; }
     .combo-includes li { margin-bottom: 0.2rem; }
 
-    .cart-notification { position: fixed; bottom: 100px; right: 30px; background: var(--primary); color: white; padding: 0.8rem 1.2rem; border-radius: 0.5rem; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 100; animation: fadeInOut 2s ease-in-out; }
-    @keyframes fadeInOut { 0%, 100% { opacity: 0; transform: translateY(20px); } 20%, 80% { opacity: 1; transform: translateY(0); } }
+    .cart-notification { position: fixed; bottom: 100px; right: 30px; background: var(--primary); color: white; padding: 0.8rem 1.2rem; border-radius: 0.5rem; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 1001; animation: fadeInOut 2s ease-in-out forwards; }
+    @keyframes fadeInOut { 0% { opacity: 0; transform: translateY(20px); } 20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(20px); } }
 
-    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; padding: 1rem; background: rgba(245, 245, 220, 0.8); position: sticky; top: 80px; z-index: 10; backdrop-filter: blur(5px); max-width: 1200px; margin: 0 auto; }
+    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; padding: 1rem; background: rgba(245, 245, 220, 0.8); position: sticky; top: 80px; z-index: 999; backdrop-filter: blur(5px); max-width: 1200px; margin: 0 auto; }
     .filter-btn { padding: 0.7rem 1.2rem; border-radius: 2rem; border: 1px solid var(--primary-light); background: white; cursor: pointer; transition: all 0.3s ease; font-weight: 500; font-size: 0.9rem; }
     .filter-btn:hover { transform: translateY(-2px); }
     .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-    .cart-btn { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 100; text-decoration: none; }
+    .cart-btn { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration: none; }
     .cart-count { position: absolute; top: -5px; right: -5px; background: var(--secondary); color: var(--text); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
 
     .footer { background: var(--primary-dark); color: white; padding: 2rem 1rem; text-align: center; margin-top: 2rem; }
@@ -215,21 +225,20 @@
     .footer-links a { color: white; text-decoration: none; }
     .copyright { margin-top: 1rem; font-size: 0.9rem; opacity: 0.8; }
 
-    .admin-btn { position: fixed; bottom: 2rem; left: 2rem; background: var(--primary-dark); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 100; text-decoration: none; cursor: pointer; }
+    .admin-btn { position: fixed; bottom: 2rem; left: 2rem; background: var(--primary-dark); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration: none; cursor: pointer; }
     .admin-btn:hover { background: var(--primary); }
     .admin-tooltip { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; white-space: nowrap; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
     .admin-btn:hover .admin-tooltip { opacity: 1; }
     
     @media (max-width: 768px) {
-      body { padding-top: 70px; }
+      body { padding-top: 70px; } 
       .static-header { padding: 8px 10px; }
-      .header-controls { gap: 8px; } /* Slightly reduce gap for medium screens */
+      .header-controls { gap: 8px; } 
       
-      .whatsapp-join-button a {
-        font-size: 11px; 
-        padding: 4px 8px;
-        max-width: 150px; 
-      }
+      body::before { top: 70px; height: calc(100% - 70px); }
+      .filters { top: 70px; }
+
+      .whatsapp-join-button a { font-size: 11px; padding: 4px 8px; max-width: 150px; }
       .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 4px; }
       .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 4px; }
       
@@ -239,56 +248,51 @@
       .filter-btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
       .floating-temples img { height: 100px; }
       .menu-grid { grid-template-columns: 1fr; }
-      .quantity-options { flex-direction: column; }
-      .filters { top: 70px; }
+      .quantity-options { flex-direction: row; /* Keep as row for better use of space even on mobile for these buttons */ }
+      .quantity-btn { padding: 0.4rem; font-size: 0.75rem; }
       .admin-btn { width: 50px; height: 50px; font-size: 1.2rem; bottom: 1.5rem; left: 1.5rem; }
     }
 
-    @media (max-width: 580px) { /* Breakpoint for more crowded header */
-        .header-controls {
-            gap: 5px; 
-        }
-        .contact-number a, .lang-btn {
-            font-size: 12px; 
-            padding: 3px 6px;
-        }
-        .contact-number a .fa-phone {
-             margin-right: 3px; /* Reduce space for phone icon on small screens */
-        }
-         .whatsapp-join-button a {
-            font-size: 10px;
-            padding: 3px 6px;
-            max-width: 120px; /* More constraint for smaller screens */
-        }
-         .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 3px; font-size: 1em; }
-         .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 3px; font-size: 0.8em; }
+    @media (max-width: 580px) { 
+        .header-controls { gap: 5px; }
+        .lang-btn { font-size: 12px; padding: 3px 6px; }
+        .contact-number { padding: 4px 8px; }
+        .contact-number a { font-size: 12px; white-space: normal; text-align: center; }
+        .contact-number a .fa-phone { margin-right: 3px; }
+        .whatsapp-join-button a { font-size: 10px; padding: 3px 6px; max-width: 110px; }
+        .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 3px; font-size: 1em; }
+        .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 3px; font-size: 0.8em; }
     }
 
-
     @media (max-width: 480px) {
-      body { padding-top: 60px; }
+      body { padding-top: 60px; } 
       .static-header { padding: 6px 8px; }
       .mobile-logo { font-size: 1rem; }
       
-      .contact-number a, .lang-btn {
-            font-size: 11px; /* Even smaller if needed */
-            padding: 2px 5px;
-      }
-      .whatsapp-join-button a {
-            max-width: 100px; /* Max width to fit very small screens */
-            font-size: 9px;
-      }
+      body::before { top: 60px; height: calc(100% - 60px); }
+      .filters { top: 60px; padding: 0.8rem; }
+
+      .header-controls { gap: 4px; }
+      .lang-toggle { padding: 2px; }
+      .lang-btn { font-size: 10px; padding: 2px 4px; }
+      .contact-number { padding: 3px 5px; }
+      .contact-number a { font-size: 9px; padding: 2px 4px; }
+      .contact-number a .fa-phone { margin-right: 2px; }
+      .whatsapp-join-button a { max-width: 85px; font-size: 8px; padding: 3px 5px; line-height: 1.2; }
+      .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 2px; font-size: 0.9em; }
+      .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 2px; font-size: 0.8em;}
 
       .logo-text { font-size: 2.5rem; }
       .telugu-text { font-size: 1.2rem; }
       .tagline { font-size: 1rem; }
       .header::before { top: 10px; right: 10px; font-size: 0.6rem; padding: 0.3rem 0.6rem; }
-      .filters { top: 60px; padding: 0.8rem; }
       .filter-btn { padding: 0.5rem 0.8rem; }
       .cart-btn { width: 50px; height: 50px; font-size: 1.2rem; }
       .cart-count { width: 20px; height: 20px; font-size: 0.7rem; }
+      .menu-item-content h3 {font-size: 1.1rem;}
+      .menu-item-content p {font-size: 0.85rem;}
+      .quantity-btn { flex-basis: 45%; /* Allow two buttons per row */ }
     }
-
   </style>
 </head>
 <body>
@@ -305,7 +309,7 @@
       
       <div class="contact-number">
         <a href="tel:7997991919">
-          <i class="fas fa-phone"></i> <span class="en">Call 7997991919</span><span class="te" style="display:none;">కాల్ 7997991919</span>
+          <i class="fas fa-phone"></i> <span class="en">Call 7997991919</span><span class="te" style="display:none;">కాల్ 7997991919</span>
         </a>
       </div>
 
@@ -324,9 +328,9 @@
 
   <div class="catering-marquee"> <div class="marquee-content"> <span class="en">All types of catering available for 20 to 1000 members - Weddings | Upanayanams | Housewarmings | Birthdays | Corporate Events | Anniversaries - No onion or garlic used in any dishes</span> <span class="te" style="display:none">20 నుండి 1000 మంది వరకు అన్ని రకాల క్యాటరింగ్ అందుబాటులో ఉన్నాయి - పెళ్లి | ఉపనయనాలు | గృహప్రవేశాలు | పుట్టినరోజులు | కార్పొరేట్ ఈవెంట్స్ | వార్షికోత్సవాలు - ఏ వంటకంలోనూ ఉల్లి లేదా వెల్లుల్లి ఉపయోగించబడదు</span> </div> </div>
 
-  <header class="header"> <div class="header-content"> <h1 class="logo-text">Brahmin Foods</h1> <p class="telugu-text">ఆంధ్ర బ్రాహ్మణ వంటకాలు</p> <p class="tagline en">Authentic Vegetarian Cuisine Since 2000</p> <p class="tagline te" style="display:none">2000 నుండి స్వచ్ఛమైన శాకాహార ఆహారం</p> </div> </header>
+  <header class="header"> <div class="header-content"> <h1 class="logo-text en">Brahmin Foods</h1> <h1 class="logo-text te" style="display:none;">బ్రాహ్మణ్ ఫుడ్స్</h1> <p class="telugu-text">ఆంధ్ర బ్రాహ్మణ వంటకాలు</p> <p class="tagline en">Authentic Vegetarian Cuisine Since 2000</p> <p class="tagline te" style="display:none">2000 నుండి స్వచ్ఛమైన శాకాహార ఆహారం</p> </div> </header>
 
-  <div class="filters"> <button class="filter-btn active" data-category="all"> <span class="en">All</span> <span class="te" style="display:none">అన్ని</span> </button> <button class="filter-btn" data-category="pachchallu"> <span class="en">Pickles</span> <span class="te" style="display:none">పచ్చళ్ళు</span> </button> <button class="filter-btn" data-category="podulu"> <span class="en">Powders</span> <span class="te" style="display:none">పొడులు</span> </button> <button class="filter-btn" data-category="snacks"> <span class="en">Snacks</span> <span class="te" style="display:none">స్నాక్స్</span> </button> <button class="filter-btn" data-category="meals"> <span class="en">Meals & Catering</span> <span class="te" style="display:none">భోజనాలు & క్యాటరింగ్</span> </button> <button class="filter-btn" data-category="sweets"> <span class="en">sweets</span> <span class="te" style="display:none">స్వీట్లు</span> </button> </div>
+  <div class="filters"> <button class="filter-btn active" data-category="all"> <span class="en">All</span> <span class="te" style="display:none">అన్ని</span> </button> <button class="filter-btn" data-category="pachchallu"> <span class="en">Pickles</span> <span class="te" style="display:none">పచ్చళ్ళు</span> </button> <button class="filter-btn" data-category="podulu"> <span class="en">Powders</span> <span class="te" style="display:none">పొడులు</span> </button> <button class="filter-btn" data-category="snacks"> <span class="en">Snacks</span> <span class="te" style="display:none">స్నాక్స్</span> </button> <button class="filter-btn" data-category="meals"> <span class="en">Meals & Catering</span> <span class="te" style="display:none">భోజనాలు & క్యాటరింగ్</span> </button> <button class="filter-btn" data-category="sweets"> <span class="en">Sweets</span> <span class="te" style="display:none">స్వీట్లు</span> </button> </div>
 
   <div class="menu-grid" id="menu-container">
     <!-- Items will be loaded here dynamically -->
@@ -340,719 +344,122 @@
 
   <script>
     // Menu Data with English and Telugu
-    const menuItems = [
+    const menuData = [ // Renamed from menuItems to menuData to avoid conflict
       // Pachchallu (Pickles) - all priced at ₹400 per kg
-      {
-        id: 12,
-        name: { en: "Chintakaya Pachadi", te: "చింతకాయ పచ్చడి" },
-        description: { en: "Tamarind pickle with spices", te: "చింతకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.8,
-        image: "pictures/chintakata-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 13,
-        name: { en: "Avakaya Pachadi", te: "ఆవకాయ పచ్చడి" },
-        description: { en: "Spicy mango pickle with mustard", te: "ఆవాలు మరియు మసాలా దినుసులతో తయారు చేసిన మామిడికాయ పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" },
-        rating: 4.9,
-        image: "pictures/avakaya.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 14,
-        name: { en: "Nimmakaya Pachadi", te: "నిమ్మకాయ పచ్చడి" },
-        description: { en: "Lemon pickle with spices", te: "నిమ్మకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" },
-        rating: 4.7,
-        image: "pictures/nimakaya-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 15,
-        name: { en: "Usirikaya Pachadi", te: "ఉసిరికాయ పచ్చడి" },
-        description: { en: "Gooseberry pickle with spices", te: "ఉసిరికాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" },
-        rating: 4.8,
-        image: "pictures/usirikaya-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 16,
-        name: { en: "Pandla Karam", te: "పండ్లకారం" },
-        description: { en: "Fruit pickle with spices", te: "పండ్లు మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.7,
-        image: "pictures/pandlakaram-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 17,
-        name: { en: "Usiri Tokku", te: "ఉసిరి తొక్కు" },
-        description: { en: "Gooseberry peel pickle", te: "ఉసిరికాయ తొక్కుతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" },
-        rating: 4.6,
-        image: "pictures/usiritokku-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 18,
-        name: { en: "Kothimeera Pachadi", te: "కొత్తిమీర పచ్చడి" },
-        description: { en: "Coriander pickle with spices", te: "కొత్తిమీర మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.7,
-        image: "pictures/kothimeera-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 19,
-        name: { en: "Dabbakaya Pachadi", te: "దబ్బకాయ పచ్చడి" },
-        description: { en: "Indian hog plum pickle", te: "దబ్బకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" },
-        rating: 4.8,
-        image: "pictures/dabbakaya-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 20,
-        name: { en: "Gongura Pachadi", te: "గోంగూర పచ్చడి" },
-        description: { en: "Sorrel leaves pickle", te: "గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.9,
-        image: "pictures/gongura-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 21,
-        name: { en: "Magaya Pachadi", te: "మాగాయ పచ్చడి" },
-        description: { en: "Mango ginger pickle", te: "మామిడి అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" },
-        rating: 4.7,
-        image: "pictures/magaya-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 22,
-        name: { en: "Tomato Pachadi", te: "టొమాటో పచ్చడి" },
-        description: { en: "Tomato pickle with spices", te: "టొమాటో మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" },
-        rating: 4.6,
-        image: "pictures/tomato-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 23,
-        name: { en: "Allam Pachadi", te: "అల్లం పచ్చడి" },
-        description: { en: "Ginger pickle with spices", te: "అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" },
-        rating: 4.8,
-        image: "pictures/allam-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 24,
-        name: { en: "Palla Gongura", te: "పళ్ళ గోంగూర" },
-        description: { en: "Red sorrel leaves pickle", te: "ఎర్ర గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.9,
-        image: "pictures/pallagongura-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 25,
-        name: { en: "Uppu Gongura", te: "ఉప్పు గోంగూర" },
-        description: { en: "Salted sorrel leaves pickle", te: "ఉప్పు మరియు గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" },
-        rating: 4.8,
-        image: "pictures/uppugongura-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      {
-        id: 26,
-        name: { en: "Uppu Chintakaya", te: "ఉప్పు చింతకాయ" },
-        description: { en: "Salted tamarind pickle", te: "ఉప్పు మరియు చింతకాయతో తయారు చేసిన పచ్చడి" },
-        category: "pachchallu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.7,
-        image: "pictures/uppuchintakaya-pachadi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 100 },
-          { weight: "500g", price: 200 },
-          { weight: "1kg", price: 400 }
-        ]
-      },
-      // Podulu (Powders) - all priced at ₹480 per kg
-      {
-        id: 1,
-        name: { en: "Kandi Podi", te: "కంది పొడి" },
-        description: { en: "Traditional roasted dal powder", te: "సాంప్రదాయ కాల్చిన కంది పొడి" },
-        category: "podulu",
-        heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" },
-        rating: 4.7,
-        image: "pictures/kandi-podi.jpg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 2,
-        name: { en: "Nuvvulu Podi", te: "నువ్వుల పొడి" },
-        description: { en: "Sesame seed powder with spices", te: "నువ్వులు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" },
-        category: "podulu",
-        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" },
-        rating: 4.6,
-        image: "pictures/nuvulu-podi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 3,
-        name: { en: "Dhaniyala Karam Podi", te: "ధనియాల కారప్పొడి" },
-        description: { en: "Spicy coriander powder", te: "కారంగల ధనియాల పొడి" },
-        category: "podulu",
-        heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" },
-        rating: 4.8,
-        image: "pictures/dhanyala-podi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 4,
-        name: { en: "Kobbari Podi", te: "కొబ్బరిపొడి" },
-        description: { en: "Roasted coconut powder", te: "కాల్చిన కొబ్బరి పొడి" },
-        category: "podulu",
-        heritage: { en: "Traditional coastal recipe", te: "సాంప్రదాయ తీర ప్రాంత వంటకం" },
-        rating: 4.5,
-        image: "pictures/kobbari-podi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 5,
-        name: { en: "Pappulu Podi", te: "పప్పుల పొడి" },
-        description: { en: "Mixed lentil powder", te: "మిశ్రమ పప్పుల పొడి" },
-        category: "podulu",
-        heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" },
-        rating: 4.7,
-        image: "pictures/pappulu-podi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 6,
-        name: { en: "Sambar Powder", te: "సాంబార్ పొడి" },
-        description: { en: "Traditional sambar spice mix", te: "సాంప్రదాయ సాంబార్ మసాలా మిశ్రమం" },
-        category: "podulu",
-        heritage: { en: "Authentic South Indian recipe", te: "అసలైన దక్షిణ భారత వంటకం" },
-        rating: 4.9,
-        image: "pictures/sambar-powder.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 7,
-        name: { en: "Rasam Powder", te: "రసం పొడి" },
-        description: { en: "Traditional rasam spice mix", te: "సాంప్రదాయ రసం మసాలా మిశ్రమం" },
-        category: "podulu",
-        heritage: { en: "Classic Tamil Brahmin recipe", te: "క్లాసిక్ తమిళ బ్రాహ్మణ వంటకం" },
-        rating: 4.8,
-        image: "pictures/rasam-powder.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 8,
-        name: { en: "Palli Podi", te: "పల్లీ పొడి" },
-        description: { en: "Roasted peanut powder", te: "కాల్చిన పల్లీ పొడి" },
-        category: "podulu",
-        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" },
-        rating: 4.7,
-        image: "pictures/palli-podi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 9,
-        name: { en: "Karivepaku Podi", te: "కరివేపాకు పొడి" },
-        description: { en: "Curry leaf powder with spices", te: "కరివేపాకు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" },
-        category: "podulu",
-        heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" },
-        rating: 4.8,
-        image: "pictures/karivepaku-podi.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 10,
-        name: { en: "Nalla Karam", te: "నల్లకారం" },
-        description: { en: "Black pepper powder", te: "నల్ల మిరియాలు పొడి" },
-        category: "podulu",
-        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" },
-        rating: 4.7,
-        image: "pictures/blackpepper-powder.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-      {
-        id: 11,
-        name: { en: "Vellulli Karam", te: "వెల్లుల్లి కారం" },
-        description: { en: "Garlic powder with spices", te: "వెల్లుల్లి మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" },
-        category: "podulu",
-        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" },
-        rating: 4.8,
-        image: "pictures/garlic-powder.jpeg",
-        quantityOptions: [
-          { weight: "250g", price: 130 },
-          { weight: "500g", price: 250 },
-          { weight: "1kg", price: 500 }
-        ]
-      },
-
-      // Snacks - with fixed prices as specified
-      {
-        id: 27,
-        name: { en: "Chakralu", te: "చక్రాలు" },
-        description: { en: "Traditional rice flour snack", te: "సాంప్రదాయ బియ్యపు పిండితో తయారు చేసిన స్నాక్" },
-        category: "snacks",
-        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" },
-        rating: 4.7,
-        image: "pictures/chakralu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 28,
-        name: { en: "Chakodilu", te: "చకోడీలు" },
-        description: { en: "Crispy rice flour snack", te: "క్రిస్పీ బియ్యపు పిండితో తయారు చేసిన స్నాక్" },
-        category: "snacks",
-        heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" },
-        rating: 4.6,
-        image: "pictures/chakodilu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 29,
-        name: { en: "Chakkalu", te: "చక్కాలు" },
-        description: { en: "Round rice flour snack", te: "గుండ్రని బియ్యపు పిండితో తయారు చేసిన స్నాక్" },
-        category: "snacks",
-        heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" },
-        rating: 4.5,
-        image: "pictures/chakkalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 30,
-        name: { en: "Boondi", te: "బూంది" },
-        description: { en: "Small fried chickpea flour balls", te: "పొడి సెనగపిండితో తయారు చేసిన చిన్న బంతులు" },
-        category: "snacks",
-        heritage: { en: "Traditional Indian snack", te: "సాంప్రదాయ భారతీయ స్నాక్" },
-        rating: 4.7,
-        image: "pictures/boondi.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 31,
-        name: { en: "Jantikalu", te: "జంతికలు" },
-        description: { en: "Rice flour spiral snacks", te: "బియ్యపు పిండితో తయారు చేసిన స్పైరల్ స్నాక్స్" },
-        category: "snacks",
-        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" },
-        rating: 4.8,
-        image: "pictures/jantikalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 32,
-        name: { en: "Gavvalu", te: "గవ్వలు" },
-        description: { en: "Shell-shaped rice flour snack", te: "చిప్ప ఆకారంలో ఉండే బియ్యపు పిండితో తయారు చేసిన స్నాక్" },
-        category: "sweets",
-        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" },
-        rating: 4.8,
-        image: "pictures/gavvalu.jpeg",
-        price: 600,
-        weight: "1kg"
-      },
-      {
-        id: 33,
-        name: { en: "Karappusa", te: "కరప్పుస" },
-        description: { en: "Spicy fried snack", te: "కారంగల వేయించిన స్నాక్" },
-        category: "snacks",
-        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" },
-        rating: 4.7,
-        image: "pictures/karappusa.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 34,
-        name: { en: "Ariselu", te: "అరిసెలు" },
-        description: { en: "Sweet rice flour snack", te: "తీపి బియ్యపు పిండితో తయారు చేసిన స్నాక్" },
-        category: "sweets",
-        heritage: { en: "Traditional South Indian sweet", te: "సాంప్రదాయ దక్షిణ భారత మిఠాయి" },
-        rating: 4.9,
-        image: "pictures/ariselu.jpeg",
-        price: 600,
-        weight: "1kg"
-      },
-      {
-        id: 35,
-        name: { en: "Appadalu", te: "అప్పడాలు" },
-        description: { en: "Crispy rice papad", te: "క్రిస్పీ బియ్యపు పప్పడ్" },
-        category: "snacks",
-        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" },
-        rating: 4.6,
-        image: "pictures/appadalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 36,
-        name: { en: "Minapa Vadiyalu", te: "మినప వడియాలు" },
-        description: { en: "Urad dal snacks", te: "మినపపప్పుతో తయారు చేసిన వడియాలు" },
-        category: "snacks",
-        heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" },
-        rating: 4.8,
-        image: "pictures/minapa-vadiyalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 37,
-        name: { en: "Gummadi Vadiyalu", te: "గుమ్మడి వడియాలు" },
-        description: { en: "Pumpseed snacks", te: "గుమ్మడి గింజలతో తయారు చేసిన వడియాలు" },
-        category: "snacks",
-        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" },
-        rating: 4.7,
-        image: "pictures/gummadi-vadiyalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 38,
-        name: { en: "Biyyam Vadiyalu", te: "బియ్యం వడియాలు" },
-        description: { en: "Rice flour snacks", te: "బియ్యపు పిండితో తయారు చేసిన వడియాలు" },
-        category: "snacks",
-        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" },
-        rating: 4.6,
-        image: "pictures/biyyam-vadiyalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 39,
-        name: { en: "Saggubiyyam Vadiyalu", te: "సజ్జుబియ్యం వడియాలు" },
-        description: { en: "Sago flour snacks", te: "సజ్జుబియ్యం పిండితో తయారు చేసిన వడియాలు" },
-        category: "snacks",
-        heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" },
-        rating: 4.7,
-        image: "pictures/saggubiyam-vadiyalu.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-        id: 40,
-        name: { en: "Ooramirchi", te: "ఊరమిర్చి" },
-        description: { en: "Spicy chili snack", te: "కారంగల మిరపకాయలతో తయారు చేసిన స్నాక్" },
-        category: "snacks",
-        heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" },
-        rating: 4.8,
-        image: "pictures/ooramirchi.jpeg",
-        price: 360,
-        weight: "1kg"
-      },
-      {
-  id: 48,
-  name: { en: "Ribbon Pakodi", te: "రిబ్బన్ పకోడీ" },
-  description: { en: "Crunchy rice flour snack", te: "రైస్ ఫ్లవర్‌తో తయారైన క్రంచీ స్నాక్" },
-  category: "snacks",
-  heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారతీయ స్నాక్" },
-  rating: 4.8,
-  image: "pictures/ribbonpakodi.jpg",
-  price: 360,
-  weight: "1kg"
-},
-
-      {
-  id: 49,
-  name: { en: "Palli Pakodi", te: "పల్లి పకోడీ" },
-  description: { en: "Crispy peanut fritters", te: "పల్లీలతో తయారైన పకోడీ" },
-  category: "snacks",
-  heritage: { en: "Popular Andhra evening snack", te: "ప్రసిద్ధ ఆంధ్ర సాయంత్రం స్నాక్" },
-  rating: 4.8,
-  image: "pictures/pallipakodi.jpg",
-  price: 360,
-  weight: "1kg"
-},
-{
-  id: 50,
-  name: { en: "Fryums", te: "గోటలు" },
-  description: { en: "Crispy and colorful fried snack", te: "క్రంచీగా మరియు రంగురంగులగా ఉండే వేపిన స్నాక్" },
-  category: "snacks",
-  heritage: { en: "Popular kids' snack in South India", te: "దక్షిణ భారతదేశంలో ప్రసిద్ధ పిల్లల స్నాక్" },
-  rating: 4.8,
-  image: "pictures/fryums.jpg",
-  price: 360,
-  weight: "1kg"
-},
-
-
-      {
-  id: 41,
-  name: { en: "Boondhi Ladoo", te: "బూంధి లడ్డు" },
-  description: { 
-    en: "Sweet and delicious round-shaped dessert made with fried boondhi soaked in sugar syrup.", 
-    te: "పాకంలో ముంచి తయారు చేసిన బూంధిలతో తయారైన మిఠాయి." 
-  },
-  category: "sweets",
-  heritage: { 
-    en: "Popular Indian festive sweet, especially during Diwali and weddings.", 
-    te: "దీపావళి, వివాహ వేడుకలలో ప్రసిద్ధి చెందిన భారతీయ మిఠాయి." 
-  },
-  rating: 4.8,
-  image: "pictures/bandoo-ladoo.jpg",
-  price: 600,
-  weight: "1kg"
-},
-      // Meal Combos and Catering (removed item 43 as requested)
-      {
-        id: 42,
-        name: { en: "Curry's Combo (For 2 Persons)", te: "కర్రీస్ కాంబో (2 మందికి)" },
-        description: { en: "Delicious meal combo for two", te: "రెండు మందికి రుచికరమైన భోజన కాంబో" },
-        category: "meals",
-        heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" },
-        rating: 4.9,
-        image: "pictures/curries-combo.jpg",
-        price: 150,
-        includes: {
-          en: [
-            "Pappu (Dal)",
-            "Curry",
-            "Fry",
-            "Sambar",
-            "Roti Pachadi"
-          ],
-          te: [
-            "పప్పు",
-            "కూర",
-            "వేపుడు",
-            "సాంబార్",
-            "రొట్టె పచ్చడి"
-          ]
-        }
-      },
-      {
-        id: 43,
-        name: { en: "Meals Parcel (1 Person)", te: "భోజన పార్సెల్ (1 వ్యక్తి)" },
-        description: { en: "Complete meal package for one", te: "ఒక వ్యక్తికి పూర్తి భోజన ప్యాకేజీ" },
-        category: "meals",
-        heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" },
-        rating: 4.8,
-        image: "pictures/meals.jpg",
-        price: 150,
-        includes: {
-          en: [
-            "Rice",
-            "Pappu (Dal)",
-            "Curry",
-            "Fry",
-            "Sambar",
-            "Roti Pachadi",
-            "Curd"
-          ],
-          te: [
-            "బియ్యం",
-            "పప్పు",
-            "కూర",
-            "వేపుడు",
-            "సాంబార్",
-            "రొట్టె పచ్చడి",
-            "పెరుగు"
-          ]
-        }
-      },
-      {
-        id: 44,
-        name: { en: "Sunnundallu", te: "సున్నుండ్లు" },
-        description: { 
-          en: "Nutritious laddulu made from roasted urad dal and jaggery", 
-          te: "పచ్చి మినపపప్పు, బెల్లంతో తయారు చేసిన పోషకమైన మిఠాయి" 
-        },
-        category: "sweets",
-        heritage: { 
-          en: "Traditional Andhra protein-rich sweet", 
-          te: "సాంప్రదాయ ఆంధ్ర ఆరోగ్యకరమైన మిఠాయి" 
-        },
-        rating: 4.9,
-        image: "pictures/sunundalu.jpg",
-        price: 600,
-        weight: "1kg"
-      },
-      {
-        id: 45,
-        name: { en: "Coconut Laddulu", te: "కొబ్బరి లడ్డ్లు" },
-        description: { 
-          en: "Delicious sweet balls made with grated coconut and jaggery", 
-          te: "తురిమిన కొబ్బరి మరియు బెల్లంతో తయారైన రుచికరమైన లడ్డ్లు" 
-        },
-        category: "sweets",
-        heritage: { 
-          en: "Common festive sweet in South India", 
-          te: "దక్షిణ భారతీయ పండుగలలో సాధారణమైన మిఠాయి" 
-        },
-        rating: 4.7,
-        image: "pictures/coconut-ladoo.jpg",
-        price: 600,
-        weight: "1kg"
-      },
-      {
-        id: 46,
-        name: { en: "Rava Laddulu", te: "రవ్వ లడ్డ్లు" },
-        description: { 
-          en: "Classic laddulu made with semolina, ghee, and sugar", 
-          te: "రవ్వ, నెయ్యి మరియు పంచదారతో తయారైన క్లాసిక్ లడ్డ్లు" 
-        },
-        category: "sweets",
-        heritage: { 
-          en: "Popular Indian homemade sweet", 
-          te: "ప్రచురమైన భారతీయ ఇంటి మిఠాయి" 
-        },
-        rating: 4.6,
-        image: "pictures/rava-ladoo.jpg",
-        price: 600,
-        weight: "1kg"
-      },
-      {
-        id: 47,
-        name: { en: "Palli Chikki", te: "పల్లి చిక్కీ" },
-        description: { 
-          en: "Crunchy sweet made from peanuts and jaggery", 
-          te: "పల్లీలు మరియు బెల్లంతో తయారైన కరకరలాడే తీపి" 
-        },
-        category: "sweets",
-        heritage: { 
-          en: "Traditional Indian brittle sweet", 
-          te: "సాంప్రదాయ భారతీయ చిక్కీ" 
-        },
-        rating: 4.8,
-        image: "pictures/palli-chikki.jpg",
-        price: 600,
-        weight: "1kg"
-      }
+      { id: 12, name: { en: "Chintakaya Pachadi", te: "చింతకాయ పచ్చడి" }, description: { en: "Tamarind pickle with spices", te: "చింతకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/chintakata-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 13, name: { en: "Avakaya Pachadi", te: "ఆవకాయ పచ్చడి" }, description: { en: "Spicy mango pickle with mustard", te: "ఆవాలు మరియు మసాలా దినుసులతో తయారు చేసిన మామిడికాయ పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.9, image: "pictures/avakaya.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 14, name: { en: "Nimmakaya Pachadi", te: "నిమ్మకాయ పచ్చడి" }, description: { en: "Lemon pickle with spices", te: "నిమ్మకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, rating: 4.7, image: "pictures/nimakaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 15, name: { en: "Usirikaya Pachadi", te: "ఉసిరికాయ పచ్చడి" }, description: { en: "Gooseberry pickle with spices", te: "ఉసిరికాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.8, image: "pictures/usirikaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 16, name: { en: "Pandla Karam", te: "పండ్లకారం" }, description: { en: "Fruit pickle with spices", te: "పండ్లు మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/pandlakaram-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 17, name: { en: "Usiri Tokku", te: "ఉసిరి తొక్కు" }, description: { en: "Gooseberry peel pickle", te: "ఉసిరికాయ తొక్కుతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.6, image: "pictures/usiritokku-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 18, name: { en: "Kothimeera Pachadi", te: "కొత్తిమీర పచ్చడి" }, description: { en: "Coriander pickle with spices", te: "కొత్తిమీర మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/kothimeera-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 19, name: { en: "Dabbakaya Pachadi", te: "దబ్బకాయ పచ్చడి" }, description: { en: "Indian hog plum pickle", te: "దబ్బకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/dabbakaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 20, name: { en: "Gongura Pachadi", te: "గోంగూర పచ్చడి" }, description: { en: "Sorrel leaves pickle", te: "గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.9, image: "pictures/gongura-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 21, name: { en: "Magaya Pachadi", te: "మాగాయ పచ్చడి" }, description: { en: "Mango ginger pickle", te: "మామిడి అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.7, image: "pictures/magaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 22, name: { en: "Tomato Pachadi", te: "టొమాటో పచ్చడి" }, description: { en: "Tomato pickle with spices", te: "టొమాటో మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, rating: 4.6, image: "pictures/tomato-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 23, name: { en: "Allam Pachadi", te: "అల్లం పచ్చడి" }, description: { en: "Ginger pickle with spices", te: "అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.8, image: "pictures/allam-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 24, name: { en: "Palla Gongura", te: "పళ్ళ గోంగూర" }, description: { en: "Red sorrel leaves pickle", te: "ఎర్ర గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.9, image: "pictures/pallagongura-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 25, name: { en: "Uppu Gongura", te: "ఉప్పు గోంగూర" }, description: { en: "Salted sorrel leaves pickle", te: "ఉప్పు మరియు గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/uppugongura-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 26, name: { en: "Uppu Chintakaya", te: "ఉప్పు చింతకాయ" }, description: { en: "Salted tamarind pickle", te: "ఉప్పు మరియు చింతకాయతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/uppuchintakaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
+      { id: 1, name: { en: "Kandi Podi", te: "కంది పొడి" }, description: { en: "Traditional roasted dal powder", te: "సాంప్రదాయ కాల్చిన కంది పొడి" }, category: "podulu", heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, rating: 4.7, image: "pictures/kandi-podi.jpg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 2, name: { en: "Nuvvulu Podi", te: "నువ్వుల పొడి" }, description: { en: "Sesame seed powder with spices", te: "నువ్వులు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, category: "podulu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.6, image: "pictures/nuvulu-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 3, name: { en: "Dhaniyala Karam Podi", te: "ధనియాల కారప్పొడి" }, description: { en: "Spicy coriander powder", te: "కారంగల ధనియాల పొడి" }, category: "podulu", heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, rating: 4.8, image: "pictures/dhanyala-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 4, name: { en: "Kobbari Podi", te: "కొబ్బరిపొడి" }, description: { en: "Roasted coconut powder", te: "కాల్చిన కొబ్బరి పొడి" }, category: "podulu", heritage: { en: "Traditional coastal recipe", te: "సాంప్రదాయ తీర ప్రాంత వంటకం" }, rating: 4.5, image: "pictures/kobbari-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 5, name: { en: "Pappulu Podi", te: "పప్పుల పొడి" }, description: { en: "Mixed lentil powder", te: "మిశ్రమ పప్పుల పొడి" }, category: "podulu", heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, rating: 4.7, image: "pictures/pappulu-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 6, name: { en: "Sambar Powder", te: "సాంబార్ పొడి" }, description: { en: "Traditional sambar spice mix", te: "సాంప్రదాయ సాంబార్ మసాలా మిశ్రమం" }, category: "podulu", heritage: { en: "Authentic South Indian recipe", te: "అసలైన దక్షిణ భారత వంటకం" }, rating: 4.9, image: "pictures/sambar-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 7, name: { en: "Rasam Powder", te: "రసం పొడి" }, description: { en: "Traditional rasam spice mix", te: "సాంప్రదాయ రసం మసాలా మిశ్రమం" }, category: "podulu", heritage: { en: "Classic Tamil Brahmin recipe", te: "క్లాసిక్ తమిళ బ్రాహ్మణ వంటకం" }, rating: 4.8, image: "pictures/rasam-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 8, name: { en: "Palli Podi", te: "పల్లీ పొడి" }, description: { en: "Roasted peanut powder", te: "కాల్చిన పల్లీ పొడి" }, category: "podulu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/palli-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 9, name: { en: "Karivepaku Podi", te: "కరివేపాకు పొడి" }, description: { en: "Curry leaf powder with spices", te: "కరివేపాకు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, category: "podulu", heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, rating: 4.8, image: "pictures/karivepaku-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 10, name: { en: "Nalla Karam", te: "నల్లకారం" }, description: { en: "Black pepper powder", te: "నల్ల మిరియాలు పొడి" }, category: "podulu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.7, image: "pictures/blackpepper-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 11, name: { en: "Vellulli Karam", te: "వెల్లుల్లి కారం" }, description: { en: "Garlic powder with spices", te: "వెల్లుల్లి మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, category: "podulu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/garlic-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
+      { id: 27, name: { en: "Chakralu", te: "చక్రాలు" }, description: { en: "Traditional rice flour snack", te: "సాంప్రదాయ బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.7, image: "pictures/chakralu.jpeg", price: 360, weight: "1kg" },
+      { id: 28, name: { en: "Chakodilu", te: "చకోడీలు" }, description: { en: "Crispy rice flour snack", te: "క్రిస్పీ బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, rating: 4.6, image: "pictures/chakodilu.jpeg", price: 360, weight: "1kg" },
+      { id: 29, name: { en: "Chakkalu", te: "చక్కాలు" }, description: { en: "Round rice flour snack", te: "గుండ్రని బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" }, rating: 4.5, image: "pictures/chakkalu.jpeg", price: 360, weight: "1kg" },
+      { id: 30, name: { en: "Boondi", te: "బూంది" }, description: { en: "Small fried chickpea flour balls", te: "పొడి సెనగపిండితో తయారు చేసిన చిన్న బంతులు" }, category: "snacks", heritage: { en: "Traditional Indian snack", te: "సాంప్రదాయ భారతీయ స్నాక్" }, rating: 4.7, image: "pictures/boondi.jpeg", price: 360, weight: "1kg" },
+      { id: 31, name: { en: "Jantikalu", te: "జంతికలు" }, description: { en: "Rice flour spiral snacks", te: "బియ్యపు పిండితో తయారు చేసిన స్పైరల్ స్నాక్స్" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.8, image: "pictures/jantikalu.jpeg", price: 360, weight: "1kg" },
+      { id: 32, name: { en: "Gavvalu", te: "గవ్వలు" }, description: { en: "Shell-shaped rice flour snack", te: "చిప్ప ఆకారంలో ఉండే బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "sweets", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, rating: 4.8, image: "pictures/gavvalu.jpeg", price: 600, weight: "1kg" },
+      { id: 33, name: { en: "Karappusa", te: "కరప్పుస" }, description: { en: "Spicy fried snack", te: "కారంగల వేయించిన స్నాక్" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.7, image: "pictures/karappusa.jpeg", price: 360, weight: "1kg" },
+      { id: 34, name: { en: "Ariselu", te: "అరిసెలు" }, description: { en: "Sweet rice flour snack", te: "తీపి బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "sweets", heritage: { en: "Traditional South Indian sweet", te: "సాంప్రదాయ దక్షిణ భారత మిఠాయి" }, rating: 4.9, image: "pictures/ariselu.jpeg", price: 600, weight: "1kg" },
+      { id: 35, name: { en: "Appadalu", te: "అప్పడాలు" }, description: { en: "Crispy rice papad", te: "క్రిస్పీ బియ్యపు పప్పడ్" }, category: "snacks", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, rating: 4.6, image: "pictures/appadalu.jpeg", price: 360, weight: "1kg" },
+      { id: 36, name: { en: "Minapa Vadiyalu", te: "మినప వడియాలు" }, description: { en: "Urad dal snacks", te: "మినపపప్పుతో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, rating: 4.8, image: "pictures/minapa-vadiyalu.jpeg", price: 360, weight: "1kg" },
+      { id: 37, name: { en: "Gummadi Vadiyalu", te: "గుమ్మడి వడియాలు" }, description: { en: "Pumpseed snacks", te: "గుమ్మడి గింజలతో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.7, image: "pictures/gummadi-vadiyalu.jpeg", price: 360, weight: "1kg" },
+      { id: 38, name: { en: "Biyyam Vadiyalu", te: "బియ్యం వడియాలు" }, description: { en: "Rice flour snacks", te: "బియ్యపు పిండితో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, rating: 4.6, image: "pictures/biyyam-vadiyalu.jpeg", price: 360, weight: "1kg" },
+      { id: 39, name: { en: "Saggubiyyam Vadiyalu", te: "సజ్జుబియ్యం వడియాలు" }, description: { en: "Sago flour snacks", te: "సజ్జుబియ్యం పిండితో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" }, rating: 4.7, image: "pictures/saggubiyam-vadiyalu.jpeg", price: 360, weight: "1kg" },
+      { id: 40, name: { en: "Ooramirchi", te: "ఊరమిర్చి" }, description: { en: "Spicy chili snack", te: "కారంగల మిరపకాయలతో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, rating: 4.8, image: "pictures/ooramirchi.jpeg", price: 360, weight: "1kg" },
+      { id: 48, name: { en: "Ribbon Pakodi", te: "రిబ్బన్ పకోడీ" }, description: { en: "Crunchy rice flour snack", te: "రైస్ ఫ్లవర్‌తో తయారైన క్రంచీ స్నాక్" }, category: "snacks", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారతీయ స్నాక్" }, rating: 4.8, image: "pictures/ribbonpakodi.jpg", price: 360, weight: "1kg" },
+      { id: 49, name: { en: "Palli Pakodi", te: "పల్లి పకోడీ" }, description: { en: "Crispy peanut fritters", te: "పల్లీలతో తయారైన పకోడీ" }, category: "snacks", heritage: { en: "Popular Andhra evening snack", te: "ప్రసిద్ధ ఆంధ్ర సాయంత్రం స్నాక్" }, rating: 4.8, image: "pictures/pallipakodi.jpg", price: 360, weight: "1kg" },
+      { id: 50, name: { en: "Fryums", te: "గోటలు" }, description: { en: "Crispy and colorful fried snack", te: "క్రంచీగా మరియు రంగురంగులగా ఉండే వేపిన స్నాక్" }, category: "snacks", heritage: { en: "Popular kids' snack in South India", te: "దక్షిణ భారతదేశంలో ప్రసిద్ధ పిల్లల స్నాక్" }, rating: 4.8, image: "pictures/fryums.jpg", price: 360, weight: "1kg" },
+      { id: 41, name: { en: "Boondhi Ladoo", te: "బూంధి లడ్డు" }, description: { en: "Sweet and delicious round-shaped dessert made with fried boondhi soaked in sugar syrup.", te: "పాకంలో ముంచి తయారు చేసిన బూంధిలతో తయారైన మిఠాయి." }, category: "sweets", heritage: { en: "Popular Indian festive sweet, especially during Diwali and weddings.", te: "దీపావళి, వివాహ వేడుకలలో ప్రసిద్ధి చెందిన భారతీయ మిఠాయి." }, rating: 4.8, image: "pictures/bandoo-ladoo.jpg", price: 600, weight: "1kg" },
+      { id: 42, name: { en: "Curry's Combo (For 2 Persons)", te: "కర్రీస్ కాంబో (2 మందికి)" }, description: { en: "Delicious meal combo for two", te: "రెండు మందికి రుచికరమైన భోజన కాంబో" }, category: "meals", heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" }, rating: 4.9, image: "pictures/curries-combo.jpg", price: 150, includes: { en: [ "Pappu (Dal)", "Curry", "Fry", "Sambar", "Roti Pachadi" ], te: [ "పప్పు", "కూర", "వేపుడు", "సాంబార్", "రొట్టె పచ్చడి" ] } },
+      { id: 43, name: { en: "Meals Parcel (1 Person)", te: "భోజన పార్సెల్ (1 వ్యక్తి)" }, description: { en: "Complete meal package for one", te: "ఒక వ్యక్తికి పూర్తి భోజన ప్యాకేజీ" }, category: "meals", heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" }, rating: 4.8, image: "pictures/meals.jpg", price: 150, includes: { en: [ "Rice", "Pappu (Dal)", "Curry", "Fry", "Sambar", "Roti Pachadi", "Curd" ], te: [ "బియ్యం", "పప్పు", "కూర", "వేపుడు", "సాంబార్", "రొట్టె పచ్చడి", "పెరుగు" ] } },
+      { id: 44, name: { en: "Sunnundallu", te: "సున్నుండ్లు" }, description: { en: "Nutritious laddulu made from roasted urad dal and jaggery", te: "పచ్చి మినపపప్పు, బెల్లంతో తయారు చేసిన పోషకమైన మిఠాయి" }, category: "sweets", heritage: { en: "Traditional Andhra protein-rich sweet", te: "సాంప్రదాయ ఆంధ్ర ఆరోగ్యకరమైన మిఠాయి" }, rating: 4.9, image: "pictures/sunundalu.jpg", price: 600, weight: "1kg" },
+      { id: 45, name: { en: "Coconut Laddulu", te: "కొబ్బరి లడ్డ్లు" }, description: { en: "Delicious sweet balls made with grated coconut and jaggery", te: "తురిమిన కొబ్బరి మరియు బెల్లంతో తయారైన రుచికరమైన లడ్డ్లు" }, category: "sweets", heritage: { en: "Common festive sweet in South India", te: "దక్షిణ భారతీయ పండుగలలో సాధారణమైన మిఠాయి" }, rating: 4.7, image: "pictures/coconut-ladoo.jpg", price: 600, weight: "1kg" },
+      { id: 46, name: { en: "Rava Laddulu", te: "రవ్వ లడ్డ్లు" }, description: { en: "Classic laddulu made with semolina, ghee, and sugar", te: "రవ్వ, నెయ్యి మరియు పంచదారతో తయారైన క్లాసిక్ లడ్డ్లు" }, category: "sweets", heritage: { en: "Popular Indian homemade sweet", te: "ప్రచురమైన భారతీయ ఇంటి మిఠాయి" }, rating: 4.6, image: "pictures/rava-ladoo.jpg", price: 600, weight: "1kg" },
+      { id: 47, name: { en: "Palli Chikki", te: "పల్లి చిక్కీ" }, description: { en: "Crunchy sweet made from peanuts and jaggery", te: "పల్లీలు మరియు బెల్లంతో తయారైన కరకరలాడే తీపి" }, category: "sweets", heritage: { en: "Traditional Indian brittle sweet", te: "సాంప్రదాయ భారతీయ చిక్కీ" }, rating: 4.8, image: "pictures/palli-chikki.jpg", price: 600, weight: "1kg" }
     ];
 
-    // Render Menu Items
-    function renderMenu(items) {
+    let globalLangButtons;
+    let globalAllElementsWithLang;
+    let globalCurrentSelectedLang = 'en';
+    let cart = [];
+
+    function setLanguage(selectedLang) {
+        globalCurrentSelectedLang = selectedLang;
+        if (globalLangButtons) {
+            globalLangButtons.forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.querySelector(`.lang-btn[data-lang="${selectedLang}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        if (globalAllElementsWithLang) {
+            globalAllElementsWithLang.forEach(el => {
+                const isEn = el.classList.contains('en');
+                const isTe = el.classList.contains('te');
+
+                let originalDisplay = el.dataset.originalDisplay;
+                if (!originalDisplay) { // If not stored, compute and store
+                    if (window.getComputedStyle(el).display !== 'none' || 
+                        (isEn && selectedLang === 'en') || (isTe && selectedLang === 'te') ) { // only compute if it's supposed to be visible or is visible
+                        originalDisplay = window.getComputedStyle(el).display;
+                         if(originalDisplay === 'none'){ // If it was 'none' but should be visible, infer
+                            if (['SPAN', 'A', 'I'].includes(el.tagName) && !el.closest('h1, h2, h3, p, div')) {
+                                originalDisplay = 'inline';
+                            } else {
+                                originalDisplay = 'block';
+                            }
+                        }
+                    } else { // Default for elements that start hidden and are not the target lang
+                         originalDisplay = (['SPAN', 'A', 'I'].includes(el.tagName) && !el.closest('h1, h2, h3, p, div')) ? 'inline' : 'block';
+                    }
+                    el.dataset.originalDisplay = originalDisplay;
+                }
+                
+                if ((selectedLang === 'en' && isEn) || (selectedLang === 'te' && isTe)) {
+                    el.style.display = originalDisplay;
+                } else if ((selectedLang === 'en' && isTe) || (selectedLang === 'te' && isEn)) {
+                    el.style.display = 'none';
+                }
+            });
+        }
+        localStorage.setItem('preferredLang', selectedLang);
+    }
+
+
+    function renderMenu(itemsToRender) {
       const container = document.getElementById('menu-container');
-      const currentLang = document.querySelector('.lang-btn.active').dataset.lang;
-      
-      container.innerHTML = items.map(item => {
-        // Check if item has quantity options (powders/pickles)
+      container.innerHTML = itemsToRender.map(item => {
         const hasQuantityOptions = item.quantityOptions && item.quantityOptions.length > 0;
-        // Check if item has includes list (meals)
-        const hasIncludes = item.includes && item.includes[currentLang];
+        const hasIncludes = item.includes; // Simpler check
+
+        // Determine default price and weight for add-to-cart button
+        let defaultPrice, defaultWeightStr;
+        if (hasQuantityOptions) {
+            defaultPrice = item.quantityOptions[0].price;
+            defaultWeightStr = `${item.quantityOptions[0].weight} - ₹${item.quantityOptions[0].price}`;
+        } else {
+            defaultPrice = item.price;
+            defaultWeightStr = `₹${item.price}` + (item.weight ? ` / ${item.weight}` : '');
+        }
         
         return `
           <div class="menu-item" data-id="${item.id}" data-category="${item.category}">
@@ -1060,9 +467,9 @@
             <img src="${item.image}" alt="${item.name.en}">
             <div class="menu-item-content">
               <h3 class="en">${item.name.en}</h3>
-              <h3 class="te" style="display:none">${item.name.te}</h3>
+              <h3 class="te">${item.name.te}</h3>
               <p class="en">${item.description.en}</p>
-              <p class="te" style="display:none">${item.description.te}</p>
+              <p class="te">${item.description.te}</p>
               
               ${hasQuantityOptions ? `
                 <div class="quantity-options">
@@ -1075,213 +482,185 @@
                   `).join('')}
                 </div>
                 <div class="price-display en">Price: ₹${item.quantityOptions[0].price}</div>
-                <div class="price-display te" style="display:none">ధర: ₹${item.quantityOptions[0].price}</div>
+                <div class="price-display te">ధర: ₹${item.quantityOptions[0].price}</div>
               ` : `
-                <div class="menu-item-price en">Price: ₹${item.price}</div>
-                <div class="menu-item-price te" style="display:none">ధర: ₹${item.price}</div>
+                <div class="menu-item-price en">Price: ₹${item.price}${item.weight ? ` (${item.weight})` : ''}</div>
+                <div class="menu-item-price te">ధర: ₹${item.price}${item.weight ? ` (${item.weight})` : ''}</div>
               `}
               
               ${hasIncludes ? `
                 <div class="combo-includes">
                   <p class="en">Includes:</p>
-                  <p class="te" style="display:none">ఉన్నాయి:</p>
+                  <p class="te">ఉన్నాయి:</p>
                   <ul class="en">
                     ${item.includes.en.map(inc => `<li>${inc}</li>`).join('')}
                   </ul>
-                  <ul class="te" style="display:none">
+                  <ul class="te">
                     ${item.includes.te.map(inc => `<li>${inc}</li>`).join('')}
                   </ul>
                 </div>
               ` : ''}
               
               <div class="food-history en">${item.heritage.en}</div>
-              <div class="food-history te" style="display:none">${item.heritage.te}</div>
+              <div class="food-history te">${item.heritage.te}</div>
               
               <button class="add-to-cart en" 
                 data-id="${item.id}"
-                ${hasQuantityOptions 
-                  ? `data-price="${item.quantityOptions[0].price}" data-weight="${item.quantityOptions[0].weight}"`
-                  : `data-price="${item.price}"`}>
+                data-price="${defaultPrice}" 
+                ${hasQuantityOptions ? `data-weight="${item.quantityOptions[0].weight}"` : (item.weight ? `data-weight="${item.weight}"` : '')}>
                 Add to Cart
               </button>
               <button class="add-to-cart te" 
                 data-id="${item.id}" 
-                style="display:none"
-                ${hasQuantityOptions 
-                  ? `data-price="${item.quantityOptions[0].price}" data-weight="${item.quantityOptions[0].weight}"`
-                  : `data-price="${item.price}"`}>
+                data-price="${defaultPrice}"
+                ${hasQuantityOptions ? `data-weight="${item.quantityOptions[0].weight}"` : (item.weight ? `data-weight="${item.weight}"` : '')}>
                 కార్ట్‌కు జోడించండి
               </button>
             </div>
           </div>
         `;
       }).join('');
-
-      // Update language visibility
-      updateLanguageVisibility(currentLang);
       
-      // Add event listeners for quantity buttons
-      document.querySelectorAll('.quantity-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-          // Remove selected class from all buttons in this group
-          this.parentNode.querySelectorAll('.quantity-btn').forEach(b => {
-            b.classList.remove('selected');
-          });
-          
-          // Add selected class to clicked button
-          this.classList.add('selected');
-          
-          // Update price display
-          const price = this.dataset.price;
-          const weight = this.dataset.weight;
-          const itemId = this.closest('.menu-item').dataset.id;
-          
-          // Update add to cart button data attributes
-          this.closest('.menu-item').querySelectorAll('.add-to-cart').forEach(cartBtn => {
-            cartBtn.dataset.price = price;
-            if (weight) cartBtn.dataset.weight = weight;
-          });
-          
-          // Update price display text
-          this.closest('.menu-item').querySelectorAll('.price-display, .menu-item-price').forEach(display => {
-            if (display.style.display !== 'none') {
-              display.textContent = display.classList.contains('en') 
-                ? `Price: ₹${price}`
-                : `ధర: ₹${price}`;
-            }
-          });
-        });
-      });
+      // After rendering, update all language-sensitive elements
+      globalAllElementsWithLang = document.querySelectorAll('.en, .te'); // Re-query all elements
+      setLanguage(globalCurrentSelectedLang);
     }
 
-    function updateLanguageVisibility(lang) {
-      document.querySelectorAll(`.${lang}`).forEach(el => {
-        el.style.display = 'block';
-      });
-
-      document.querySelectorAll('.en, .te').forEach(el => {
-        if (!el.classList.contains(lang)) {
-          el.style.display = 'none';
-        }
-      });
-    }
-
-    // Language Toggle
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        
-        const lang = this.dataset.lang;
-        updateLanguageVisibility(lang);
-      });
-    });
-
-    // Filter Functionality
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        
-        const category = this.dataset.category;
-        const filtered = category === 'all' 
-          ? menuItems 
-          : menuItems.filter(item => item.category === category);
-        renderMenu(filtered);
-      });
-    });
-
-    // Cart Functionality
-    let cart = JSON.parse(localStorage.getItem('brahminFoodsCart')) || [];
-    
     function updateCartCount() {
       const count = cart.reduce((total, item) => total + item.quantity, 0);
       document.querySelector('.cart-count').textContent = count;
     }
     
     function addToCart(itemId, price, weight) {
-      const item = menuItems.find(i => i.id === parseInt(itemId));
-      if (item) {
-        // Create cart item object
+      const itemFromMenu = menuData.find(i => i.id === parseInt(itemId));
+      if (itemFromMenu) {
         const cartItem = {
-          id: item.id,
-          name: item.name,
+          id: itemFromMenu.id,
+          name: itemFromMenu.name, // Will store {en: ..., te: ...}
           price: parseFloat(price),
           quantity: 1,
-          image: item.image,
-          weight: weight || null,
-          productType: weight ? 'weighted' : 'fixed'
+          image: itemFromMenu.image,
+          weight: weight || null, // Store weight if provided
         };
         
-        // Check if item already exists in cart
         const existingItemIndex = cart.findIndex(ci => 
           ci.id === parseInt(itemId) && 
-          (!weight || ci.weight === weight)
+          ((!weight && !ci.weight) || ci.weight === weight) // Match if both no weight, or weights match
         );
         
         if (existingItemIndex >= 0) {
-          // Update quantity if item exists
           cart[existingItemIndex].quantity += 1;
         } else {
-          // Add new item to cart
           cart.push(cartItem);
         }
         
-        // Save to localStorage
         localStorage.setItem('brahminFoodsCart', JSON.stringify(cart));
         updateCartCount();
-        
-        // Show added to cart notification
-        showCartNotification();
+        showCartNotification(itemFromMenu.name[globalCurrentSelectedLang], weight);
       }
     }
 
-    function showCartNotification() {
-      const currentLang = document.querySelector('.lang-btn.active').dataset.lang;
+    function showCartNotification(itemName, itemWeight) {
       const notification = document.createElement('div');
       notification.className = 'cart-notification';
+      const weightText = itemWeight ? ` (${itemWeight})` : '';
+      
       notification.innerHTML = `
-        <span class="en">Added to cart</span>
-        <span class="te" style="display:none">కార్ట్‌కు జోడించబడింది</span>
+        <span class="en">${itemName}${weightText} added to cart!</span>
+        <span class="te">${itemName}${weightText} కార్ట్‌కు జోడించబడింది!</span>
       `;
       document.body.appendChild(notification);
       
-      // Update language visibility for notification
-      notification.querySelector(`.${currentLang}`).style.display = 'block';
+      // Ensure correct language is shown for notification
       notification.querySelectorAll('.en, .te').forEach(el => {
-        if (!el.classList.contains(currentLang)) {
-          el.style.display = 'none';
-        }
+        el.style.display = el.classList.contains(globalCurrentSelectedLang) ? (el.tagName === 'SPAN' ? 'inline' : 'block') : 'none';
       });
       
       setTimeout(() => {
-        notification.remove();
+        if (notification.parentNode) {
+          notification.remove();
+        }
       }, 2000);
     }
-    
-    // Handle add to cart button clicks
-    document.addEventListener('click', function(e) {
-      if (e.target.classList.contains('add-to-cart')) {
-        const itemId = e.target.dataset.id;
-        const price = e.target.dataset.price;
-        const weight = e.target.dataset.weight || null;
-        addToCart(itemId, price, weight);
-      }
-    });
 
-    // Initialize
     document.addEventListener('DOMContentLoaded', () => {
-      renderMenu(menuItems);
-      updateCartCount();
+      globalLangButtons = document.querySelectorAll('.lang-btn');
+      globalAllElementsWithLang = document.querySelectorAll('.en, .te'); // Initial query
+
+      const preferredLang = localStorage.getItem('preferredLang') || 'en';
+      globalCurrentSelectedLang = preferredLang;
       
-      // Set initial active language
-      if (!document.querySelector('.lang-btn.active')) {
-        document.querySelector('.lang-btn').classList.add('active');
+      renderMenu(menuData); // Initial render with all items
+      
+      // Load cart from localStorage
+      const storedCart = localStorage.getItem('brahminFoodsCart');
+      if (storedCart) {
+        cart = JSON.parse(storedCart);
+        updateCartCount();
       }
+
+      // Language Toggle Listeners
+      globalLangButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          setLanguage(button.dataset.lang);
+        });
+      });
+
+      // Filter Button Listeners
+      document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          const category = button.dataset.category;
+          const filteredItems = category === 'all' 
+            ? menuData 
+            : menuData.filter(item => item.category === category);
+          renderMenu(filteredItems);
+        });
+      });
+
+      // Event delegation for dynamically created buttons
+      document.getElementById('menu-container').addEventListener('click', function(e) {
+        // Quantity Button Click
+        if (e.target.classList.contains('quantity-btn')) {
+          const quantityBtn = e.target;
+          const menuItemContent = quantityBtn.closest('.menu-item-content');
+          
+          // Remove selected from siblings
+          menuItemContent.querySelectorAll('.quantity-btn').forEach(btn => btn.classList.remove('selected'));
+          quantityBtn.classList.add('selected');
+          
+          const price = quantityBtn.dataset.price;
+          const weight = quantityBtn.dataset.weight;
+          
+          // Update Add to Cart button data
+          menuItemContent.querySelectorAll('.add-to-cart').forEach(cartBtn => {
+            cartBtn.dataset.price = price;
+            cartBtn.dataset.weight = weight;
+          });
+          
+          // Update price display text for both languages
+          menuItemContent.querySelectorAll('.price-display.en, .menu-item-price.en').forEach(disp => disp.textContent = `Price: ₹${price}`);
+          menuItemContent.querySelectorAll('.price-display.te, .menu-item-price.te').forEach(disp => disp.textContent = `ధర: ₹${price}`);
+        }
+
+        // Add to Cart Button Click
+        if (e.target.classList.contains('add-to-cart')) {
+          const cartBtn = e.target;
+          const itemId = cartBtn.dataset.id;
+          const price = cartBtn.dataset.price;
+          const weight = cartBtn.dataset.weight || null; 
+          addToCart(itemId, price, weight);
+        }
+      });
+      
+      document.getElementById('adminAccessBtn').addEventListener('click', function () {
+        window.location.href = 'admin.html';
+      });
+
+      // Set initial language display correctly for all elements
+      setLanguage(preferredLang); 
     });
-    document.getElementById('adminAccessBtn').addEventListener('click', function () {
-    window.location.href = 'admin.html';
-  });
   </script>
 </body>
 </html>
