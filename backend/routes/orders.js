@@ -52,7 +52,6 @@ router.post('/', async (req, res) => {
       if (Array.isArray(items)) {
         serializedItems = JSON.stringify(items);
       } else {
-        // This case should ideally not happen if frontend sends correct format
         console.warn("⚠️ Items received were not an array during order creation:", items);
         const parsed = JSON.parse(items); 
         if (!Array.isArray(parsed)) throw new Error("Parsed items is not an array.");
@@ -81,10 +80,10 @@ router.post('/', async (req, res) => {
       safeParseFloat(shipping),
       safeParseFloat(total),
       safeParseFloat(weight, 0.5),
-      deliveryType, // No default here, as it's validated now
+      deliveryType, 
       paymentMethod || 'Online',
-      'pending',    // payment_status
-      'Pending'     // order_status
+      'pending',    
+      'Pending'     
     ];
 
     console.log("📦 Attempting to insert order into DB.");
@@ -212,6 +211,10 @@ router.post('/verify-payment', async (req, res) => {
 
     console.log("🔔 Request to verify payment. Data:", req.body);
 
+    if (!process.env.RAZORPAY_KEY_SECRET) {
+        console.error("FATAL: RAZORPAY_KEY_SECRET is not defined in environment variables!");
+        return res.status(500).json({ success: false, error: "Server configuration error: Payment secret missing."});
+    }
     if (!razorpay_payment_id || !razorpay_order_id || !razorpay_signature || !internal_order_id) {
       return res.status(400).json({ error: 'Missing required payment verification fields.' });
     }
@@ -225,21 +228,22 @@ router.post('/verify-payment', async (req, res) => {
 
     if (generated_signature !== razorpay_signature) {
       console.warn("🚫 Payment verification failed: Signature mismatch.", {generated_signature, razorpay_signature});
+      // Removed 'notes = CONCAT...' from this update
       await db.promise().query(
-        `UPDATE orders SET payment_status = 'failed', order_status = 'Payment Failed', updated_at = NOW(), notes = CONCAT(IFNULL(notes,''), 'Payment verification failed: Signature mismatch. ') WHERE id = ? AND razorpay_order_id = ?`,
+        `UPDATE orders SET payment_status = 'failed', order_status = 'Payment Failed', updated_at = NOW() WHERE id = ? AND razorpay_order_id = ?`,
         [internal_order_id, razorpay_order_id]
       );
       return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment failed.' });
     }
 
+    // Removed 'notes = CONCAT...' from this update
     const [updateResult] = await db.promise().query(
       `UPDATE orders 
        SET payment_status = 'completed',
            razorpay_payment_id = ?,
            razorpay_signature = ?,
            order_status = 'Processing', 
-           updated_at = NOW(),
-           notes = CONCAT(IFNULL(notes,''), 'Payment verified. ')
+           updated_at = NOW()
        WHERE id = ? AND razorpay_order_id = ?`,
       [razorpay_payment_id, razorpay_signature, internal_order_id, razorpay_order_id]
     );
@@ -262,10 +266,16 @@ router.post('/verify-payment', async (req, res) => {
     });
 
   } catch (error) {
-    console.error("❌ Payment verification error:", error.message, error.stack);
+    console.error("❌ Payment verification error (CAUGHT IN ROUTE):", error.message);
+    console.error("Stack trace for payment verification error:", error.stack);
+    if (error.sqlMessage) {
+        console.error('SQL Error State:', error.sqlState);
+        console.error('SQL Error Code:', error.errno);
+        console.error('SQL Error Message:', error.sqlMessage);
+    }
     return res.status(500).json({ 
       success: false,
-      error: "Failed to verify payment due to an internal error.",
+      error: "Failed to verify payment due to an internal server error.",
       details: process.env.NODE_ENV === 'development' ? error.message : 'Please contact support.'
     });
   }
@@ -284,7 +294,7 @@ router.get('/:id', async (req, res) => {
     
     const [rows] = await db.promise().query(
       `SELECT id, customer_name, address, items, subtotal, shipping, total_price, weight, 
-              order_status AS status, -- Aliased order_status to status
+              order_status AS status, 
               payment_method, payment_status, delivery_type, created_at 
        FROM orders WHERE id = ?`, 
       [orderId]
