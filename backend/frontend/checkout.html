@@ -5,368 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout - Brahmin Foods</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #1A5D1A;
-      --primary-light: #4E9F3D;
-      --primary-lighter: #8FD14F;
-      --primary-dark: #0D3014;
-      --secondary: #D8B038;
-      --light: #F5F5DC;
-      --veg-symbol: #4CAF50;
-      --text: #0D3014;
-      --error: #e53e3e;
+    :root { /* CSS Variables for theming */
+      --primary: #1A5D1A; --primary-light: #4E9F3D; --primary-lighter: #8FD14F; --primary-dark: #0D3014;
+      --secondary: #D8B038; --light: #F5F5DC; --veg-symbol: #4CAF50; --text: #0D3014; --error: #e53e3e;
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
-    }
-
-    body {
-      color: var(--text);
-      line-height: 1.6;
-      padding-bottom: 60px;
-      background-color: #f8f8f0;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: url('https://www.transparenttextures.com/patterns/rice-paper-3.png') repeat;
-      opacity: 0.15;
-      z-index: -1;
-    }
-
-    .header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      padding: 1.5rem;
-      text-align: center;
-      color: white;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .logo-text {
-      font-size: 2rem;
-      font-weight: bold;
-      margin-bottom: 0.25rem;
-      letter-spacing: 0.5px;
-    }
-
-    .telugu-text {
-      font-size: 1.1rem;
-      margin-bottom: 0.5rem;
-      opacity: 0.9;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    @media (min-width: 768px) {
-      .container {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .checkout-section {
-      background-color: white;
-      border-radius: 0.75rem;
-      padding: 1.75rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      border: 1px solid rgba(0, 0, 0, 0.05);
-    }
-
-    .section-title {
-      font-size: 1.35rem;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-      color: var(--primary-dark);
-      border-bottom: 2px solid var(--primary-light);
-      padding-bottom: 0.5rem;
-      position: relative;
-    }
-
-    .section-title::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 50px;
-      height: 2px;
-      background-color: var(--secondary);
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-      position: relative;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 500;
-      color: var(--primary-dark);
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      width: 100%;
-      padding: 0.75rem 1rem;
-      border: 1px solid #d1d5db;
-      border-radius: 0.5rem;
-      font-size: 1rem;
-      transition: all 0.3s;
-      background-color: #f9f9f9;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-      outline: none;
-      border-color: var(--primary-light);
-      box-shadow: 0 0 0 3px rgba(78, 159, 61, 0.2);
-      background-color: white;
-    }
-
-    .form-group input.error,
-    .form-group textarea.error,
-    .form-group select.error {
-      border-color: var(--error);
-    }
-
-    .error-message {
-      color: var(--error);
-      font-size: 0.75rem;
-      margin-top: 0.25rem;
-      display: none;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-    }
-
-    .order-summary-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .order-summary-total {
-      font-weight: 600;
-      font-size: 1.125rem;
-      border-bottom: none;
-      color: var(--primary-dark);
-      padding-top: 1rem;
-    }
-
-    .payment-methods {
-      margin: 1.75rem 0;
-    }
-
-    .payment-method {
-      margin-bottom: 1rem;
-    }
-
-    .payment-method input {
-      display: none;
-    }
-
-    .payment-method-label {
-      display: flex;
-      align-items: center;
-      padding: 1rem 1.25rem;
-      border: 1px solid #e5e7eb;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      transition: all 0.3s;
-      background-color: #f9f9f9;
-    }
-
-    .payment-method input:checked + .payment-method-label {
-      border-color: var(--primary-light);
-      background-color: #f0fff4;
-      box-shadow: 0 0 0 1px var(--primary-light);
-    }
-
-    .payment-icon {
-      margin-right: 1rem;
-      font-size: 1.25rem;
-      color: var(--primary);
-    }
-
-    .place-order-btn {
-      width: 100%;
-      padding: 1rem;
-      background: linear-gradient(to right, var(--primary), var(--primary-light));
-      color: white;
-      border: none;
-      border-radius: 0.5rem;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: all 0.3s;
-      margin-top: 1rem;
-      letter-spacing: 0.5px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    .place-order-btn:hover {
-      background: linear-gradient(to right, var(--primary-dark), var(--primary));
-      transform: translateY(-2px);
-      box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
-    }
-
-    .place-order-btn:active {
-      transform: translateY(0);
-    }
-
-    .place-order-btn:disabled {
-      background: #cccccc;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .back-to-cart {
-      display: block;
-      text-align: center;
-      margin-top: 1.5rem;
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.2s;
-    }
-
-    .back-to-cart:hover {
-      color: var(--primary-dark);
-      text-decoration: underline;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(to right, var(--primary), var(--primary-light));
-      color: white;
-      padding: 1rem 2rem;
-      border-radius: 0.5rem;
-      display: flex;
-      align-items: center;
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: 1000;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-
-    .toast.error {
-      background: linear-gradient(to right, #e53e3e, #c53030);
-    }
-
-    .toast-icon {
-      margin-right: 0.75rem;
-      font-size: 1.5rem;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    /* Custom checkbox */
-    input[type="checkbox"] {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--primary-light);
-      border-radius: 4px;
-      outline: none;
-      transition: all 0.2s;
-      vertical-align: middle;
-      position: relative;
-      margin-right: 8px;
-      cursor: pointer;
-    }
-
-    input[type="checkbox"]:checked {
-      background-color: var(--primary-light);
-      border-color: var(--primary-light);
-    }
-
-    input[type="checkbox"]:checked::after {
-      content: "✓";
-      position: absolute;
-      color: white;
-      font-size: 12px;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    /* Delivery type select arrow */
-    select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%231A5D1A' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.75rem center;
-      background-size: 16px 12px;
-      padding-right: 2.5rem;
-    }
-
-    /* Shipping info */
-    .shipping-info {
-      margin-top: 1rem;
-      padding: 0.75rem;
-      background-color: #f0fff4;
-      border-radius: 0.5rem;
-      border-left: 4px solid var(--primary-light);
-    }
-
-    /* Other state input */
-    #other-state-container {
-      margin-top: 0.5rem;
-    }
-
-    .loading-spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255,255,255,.3);
-      border-radius: 50%;
-      border-top-color: white;
-      animation: spin 1s ease-in-out infinite;
-      margin-right: 8px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { color: var(--text); line-height: 1.6; padding-bottom: 60px; background-color: #f8f8f0; position: relative; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://www.transparenttextures.com/patterns/rice-paper-3.png') repeat; opacity: 0.1; z-index: -1; }
+    .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); padding: 1.5rem; text-align: center; color: white; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+    .logo-text { font-size: 2rem; font-weight: bold; margin-bottom: 0.25rem; letter-spacing: 0.5px; }
+    .telugu-text { font-size: 1.1rem; margin-bottom: 0.5rem; opacity: 0.9; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr; gap: 2rem; }
+    @media (min-width: 992px) { .container { grid-template-columns: 3fr 2fr; } } /* Adjusted for better form/summary layout */
+    .checkout-section { background-color: white; border-radius: 0.75rem; padding: 1.75rem; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08); border: 1px solid rgba(0, 0, 0, 0.05); }
+    .section-title { font-size: 1.35rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; position: relative; }
+    .section-title::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 50px; height: 2px; background-color: var(--secondary); }
+    .form-group { margin-bottom: 1.5rem; position: relative; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--primary-dark); }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; transition: all 0.3s; background-color: #f9f9f9; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(78, 159, 61, 0.2); background-color: white; }
+    .form-group input.error, .form-group textarea.error, .form-group select.error { border-color: var(--error); }
+    .error-message { color: var(--error); font-size: 0.8rem; margin-top: 0.25rem; display: none; } /* Smaller font for errors */
+    .form-row { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    @media (min-width: 576px) { .form-row { grid-template-columns: 1fr 1fr; } }
+    .order-summary-item { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb; font-size: 0.95rem;}
+    .order-summary-item:last-child { border-bottom: none; }
+    .order-summary-total { font-weight: 600; font-size: 1.125rem; color: var(--primary-dark); padding-top: 1rem; margin-top: 0.5rem; border-top: 2px solid var(--primary-light); }
+    .payment-methods { margin: 1.75rem 0; }
+    .payment-method input[type="radio"] { display: none; }
+    .payment-method-label { display: flex; align-items: center; padding: 1rem 1.25rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; cursor: pointer; transition: all 0.3s; background-color: #f9f9f9; }
+    .payment-method input:checked + .payment-method-label { border-color: var(--primary-light); background-color: #f0fff4; box-shadow: 0 0 0 2px var(--primary-light); }
+    .payment-icon { margin-right: 1rem; font-size: 1.25rem; color: var(--primary); }
+    .place-order-btn { width: 100%; padding: 1rem; background: linear-gradient(to right, var(--primary), var(--primary-light)); color: white; border: none; border-radius: 0.5rem; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s; margin-top: 1rem; letter-spacing: 0.5px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; align-items: center; justify-content: center; }
+    .place-order-btn:hover:not(:disabled) { background: linear-gradient(to right, var(--primary-dark), var(--primary)); transform: translateY(-2px); box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15); }
+    .place-order-btn:active:not(:disabled) { transform: translateY(0); }
+    .place-order-btn:disabled { background: #cccccc; cursor: not-allowed; transform: none; box-shadow: none; opacity: 0.7; }
+    .back-to-cart { display: block; text-align: center; margin-top: 1.5rem; color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .back-to-cart:hover { color: var(--primary-dark); text-decoration: underline; }
+    .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(to right, var(--primary), var(--primary-light)); color: white; padding: 1rem 2rem; border-radius: 0.5rem; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); pointer-events: none;}
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto;}
+    .toast.error { background: linear-gradient(to right, #e53e3e, #c53030); }
+    .toast-icon { margin-right: 0.75rem; font-size: 1.5rem; }
+    .hidden { display: none !important; }
+    input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid var(--primary-light); border-radius: 4px; outline: none; transition: all 0.2s; vertical-align: middle; position: relative; margin-right: 8px; cursor: pointer; }
+    input[type="checkbox"]:checked { background-color: var(--primary-light); border-color: var(--primary-light); }
+    input[type="checkbox"]:checked::after { content: "✓"; position: absolute; color: white; font-size: 12px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%231A5D1A' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 16px 12px; padding-right: 2.5rem; appearance: none; -webkit-appearance: none; }
+    .shipping-info { margin-top: 1rem; padding: 0.75rem; background-color: #f0fff4; border-radius: 0.5rem; border-left: 4px solid var(--primary-light); font-size: 0.9rem; }
+    #other-state-container { margin-top: 0.5rem; }
+    .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite; margin-right: 8px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
-<body class="bg-gray-50">
+<body>
   <header class="header">
     <div class="header-content">
       <h1 class="logo-text">Brahmin Foods</h1>
@@ -378,89 +72,83 @@
   <div class="container">
     <div class="checkout-section">
       <h2 class="section-title">Delivery Information</h2>
-
       <form id="delivery-form">
         <div class="form-group">
-          <label for="full-name">Full Name</label>
+          <label for="full-name">Full Name <span class="text-red-500">*</span></label>
           <input type="text" id="full-name" required placeholder="Enter your full name">
-          <div class="error-message" id="name-error">Please enter your full name</div>
+          <div class="error-message" id="full-name-error">Please enter your full name.</div>
         </div>
-        
         <div class="form-group">
-          <label for="phone">Phone Number</label>
+          <label for="phone">Phone Number <span class="text-red-500">*</span></label>
           <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number">
-          <div class="error-message" id="phone-error">Please enter a valid 10-digit phone number</div>
+          <div class="error-message" id="phone-error">Please enter a valid 10-digit phone number.</div>
         </div>
-        
         <div class="form-group">
-          <label for="address">Address</label>
+          <label for="address">Full Address (House No, Street, Area) <span class="text-red-500">*</span></label>
           <textarea id="address" rows="3" required placeholder="Enter your complete address"></textarea>
-          <div class="error-message" id="address-error">Please enter your complete address</div>
+          <div class="error-message" id="address-error">Please enter your complete address.</div>
         </div>
-        
         <div class="form-row">
           <div class="form-group">
-            <label for="city">City</label>
+            <label for="city">City <span class="text-red-500">*</span></label>
             <input type="text" id="city" required placeholder="Enter your city">
-            <div class="error-message" id="city-error">Please enter your city</div>
+            <div class="error-message" id="city-error">Please enter your city.</div>
           </div>
-          
           <div class="form-group">
-            <label for="state">State</label>
+            <label for="state">State <span class="text-red-500">*</span></label>
             <select id="state" required>
               <option value="">--Select State--</option>
               <option value="Andhra Pradesh">Andhra Pradesh</option>
               <option value="Telangana">Telangana</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
               <option value="Other">Other</option>
             </select>
-            <div class="error-message" id="state-error">Please select your state</div>
-            <div id="other-state-container" class="hidden">
-              <input type="text" id="other-state" placeholder="Enter your state name">
-              <div class="error-message" id="other-state-error">Please enter your state</div>
+            <div class="error-message" id="state-error">Please select your state.</div>
+            <div id="other-state-container" class="hidden mt-2">
+              <input type="text" id="other-state" placeholder="Enter your state name (if Other)">
+              <div class="error-message" id="other-state-error">Please enter your state name.</div>
             </div>
           </div>
         </div>
-        
         <div class="form-row">
           <div class="form-group">
-            <label for="pincode">Pin Code</label>
+            <label for="pincode">Pin Code <span class="text-red-500">*</span></label>
             <input type="text" id="pincode" required pattern="[0-9]{6}" placeholder="6-digit pincode">
-            <div class="error-message" id="pincode-error">Please enter a valid 6-digit pincode</div>
+            <div class="error-message" id="pincode-error">Please enter a valid 6-digit pincode.</div>
           </div>
-          
           <div class="form-group">
             <label for="landmark">Landmark (Optional)</label>
-            <input type="text" id="landmark" placeholder="Nearby landmark">
+            <input type="text" id="landmark" placeholder="Nearby landmark or building">
           </div>
         </div>
-        
         <div class="form-group">
           <label for="delivery-type">Delivery Type</label>
           <select id="delivery-type">
-            <option value="guntur">Within Guntur</option>
+            <option value="guntur">Within Guntur (Local Delivery)</option>
             <option value="courier">Courier (Outside Guntur)</option>
           </select>
         </div>
-        
         <div id="courier-fields" class="hidden">
           <div class="form-group">
             <label for="courier-preference">Courier Preference (Optional)</label>
-            <input type="text" id="courier-preference" placeholder="e.g. DTDC, BlueDart">
+            <input type="text" id="courier-preference" placeholder="e.g. DTDC, BlueDart, India Post">
           </div>
-          
           <div class="form-group">
-            <label>
-              <input type="checkbox" id="agree-courier"> I agree to pay additional courier charges
+            <label class="flex items-center">
+              <input type="checkbox" id="agree-courier">
+              <span class="ml-2 text-sm">I understand and agree to pay applicable courier charges based on weight and destination.</span>
             </label>
+            <div class="error-message" id="agree-courier-error">Please agree to courier charges.</div>
           </div>
         </div>
-
         <div class="shipping-info">
-          <p><strong>Shipping Policy:</strong></p>
-          <ul class="list-disc pl-5 mt-1">
-            <li>Guntur: ₹50 per kg (min ₹50)</li>
-            <li>Other AP/Telangana cities: ₹80 per kg</li>
-            <li>Other states: ₹150 per kg</li>
+          <p><strong>Indicative Shipping Charges:</strong></p>
+          <ul class="list-disc pl-5 mt-1 text-sm">
+            <li>Within Guntur: ₹50 per kg (min charge ₹50).</li>
+            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg.</li>
+            <li>Other States (Courier): Approx. ₹150 per kg.</li>
+            <li>Actual charges may vary and will be confirmed.</li>
           </ul>
         </div>
       </form>
@@ -468,49 +156,43 @@
 
     <div class="checkout-section">
       <h2 class="section-title">Order Summary</h2>
-      
-      <div id="order-items">
+      <div id="order-items-container" class="mb-4">
         <!-- Order items will be loaded here -->
       </div>
-      
       <div class="order-summary-item">
         <span>Subtotal</span>
-        <span id="order-subtotal">₹0</span>
+        <span id="order-subtotal" class="font-medium">₹0.00</span>
       </div>
-      
       <div class="order-summary-item">
         <span>Shipping</span>
-        <span id="order-shipping">₹0</span>
+        <span id="order-shipping" class="font-medium">₹0.00</span>
       </div>
-      
       <div class="order-summary-item">
         <span>Total Weight</span>
-        <span id="order-weight">0 kg</span>
+        <span id="order-weight" class="font-medium">0.00 kg</span>
       </div>
-      
       <div class="order-summary-item order-summary-total">
-        <span>Total</span>
-        <span id="order-total">₹0</span>
+        <span>Grand Total</span>
+        <span id="order-total" class="font-bold text-lg">₹0.00</span>
       </div>
-      
       <h3 class="section-title" style="margin-top: 2rem;">Payment Method</h3>
-      
       <div class="payment-methods">
         <div class="payment-method">
-          <input type="radio" id="online" name="payment" value="online" checked>
-          <label for="online" class="payment-method-label">
+          <input type="radio" id="online-payment" name="payment-method" value="online" checked>
+          <label for="online-payment" class="payment-method-label">
             <span class="payment-icon"><i class="fas fa-credit-card"></i></span>
-            <span>Online Payment</span>
+            <span>Online Payment (Cards, UPI, NetBanking via Razorpay)</span>
           </label>
         </div>
+        <!-- Add other payment methods like COD if needed -->
       </div>
-      
       <button type="button" id="place-order-btn" class="place-order-btn">
-        <i class="fas fa-shopping-bag mr-2"></i> Place Order
+        <span id="btn-spinner" class="loading-spinner hidden"></span>
+        <i id="btn-icon" class="fas fa-shield-alt mr-2"></i>
+        <span id="btn-text">Proceed to Secure Payment</span>
       </button>
-      
-      <a href="cart.html" class="back-to-cart">
-        <i class="fas fa-arrow-left mr-1"></i> Back to Cart
+      <a href="menu.html" class="back-to-cart"> <!-- Changed to menu.html, assuming cart is part of menu or separate -->
+        <i class="fas fa-arrow-left mr-1"></i> Back to Menu
       </a>
     </div>
   </div>
@@ -522,313 +204,406 @@
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
+    const API_BASE_URL = window.location.origin;
     let cart = [];
     let currentShippingCost = 0;
+    let currentSubtotal = 0;
+    let currentTotalWeight = 0;
+    let currentGrandTotal = 0;
     let isProcessingOrder = false;
+    let razorpayKeyId = ''; // To be fetched
 
-    function el(id) {
-      return document.getElementById(id);
+    // DOM Elements
+    const el = (id) => document.getElementById(id);
+    const placeOrderBtn = el('place-order-btn');
+    const btnSpinner = el('btn-spinner');
+    const btnIcon = el('btn-icon');
+    const btnText = el('btn-text');
+
+    // Utility to safely parse weight string (e.g., "500g", "1kg", "1 kg", "0.5 kg") to grams
+    function parseWeightToGrams(weightStr) {
+        if (typeof weightStr !== 'string' && typeof weightStr !== 'number') return 1000; // Default 1kg if invalid
+        if (typeof weightStr === 'number') return weightStr >= 50 ? weightStr : weightStr * 1000; // Assume grams if > 50, else kg
+
+        const cleanedStr = weightStr.toLowerCase().replace(/\s+/g, '');
+        let value = parseFloat(cleanedStr);
+        if (isNaN(value)) return 1000; // Default if number parsing fails
+
+        if (cleanedStr.includes('kg')) return value * 1000;
+        if (cleanedStr.includes('g')) return value;
+        // If no unit, assume grams if value seems like grams (e.g., > 50), else assume kg
+        return value > 50 ? value : value * 1000;
     }
 
-    // Load cart from localStorage safely
-    try {
-      const cartData = localStorage.getItem("brahminFoodsCart");
-      cart = Array.isArray(JSON.parse(cartData)) ? JSON.parse(cartData) : [];
-    } catch {
-      cart = [];
-      console.error("Cart data is corrupted or missing.");
+
+    async function fetchRazorpayConfig() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/config`);
+            if (!response.ok) throw new Error('Failed to fetch payment configuration.');
+            const config = await response.json();
+            if (!config.razorpayKeyId) throw new Error('Razorpay Key ID not found in config.');
+            razorpayKeyId = config.razorpayKeyId;
+            console.log("Razorpay Key ID fetched:", razorpayKeyId.substring(0,10) + "...");
+        } catch (error) {
+            console.error("Error fetching Razorpay config:", error);
+            showToast("Error initializing payment system. Please try refreshing. " + error.message, true);
+            disableOrderButton("Payment system error");
+        }
     }
 
     function calculateTotalWeight() {
-      try {
-        const totalGrams = cart.reduce((sum, item) => {
-          let weightGrams;
-          if (typeof item.weight === 'string') {
-            if (item.weight.includes('kg')) {
-              weightGrams = parseFloat(item.weight) * 1000;
-            } else if (item.weight.includes('g')) {
-              weightGrams = parseFloat(item.weight);
-            } else {
-              weightGrams = parseFloat(item.weight) || 1000;
-            }
-          } else {
-            weightGrams = Number(item.weight) || 1000;
-          }
-          const quantity = Number(item?.quantity) || 1;
-          return sum + weightGrams * quantity;
-        }, 0);
-        
-        return Math.max(0.5, totalGrams / 1000);
-      } catch {
-        return 1;
-      }
+      if (!cart || cart.length === 0) return 0;
+      const totalGrams = cart.reduce((sum, item) => {
+        const itemWeightInGrams = parseWeightToGrams(item.weight); // Use robust parsing
+        const quantity = Number(item.quantity) || 1;
+        return sum + (itemWeightInGrams * quantity);
+      }, 0);
+      return Math.max(0.1, totalGrams / 1000); // Return in KG, ensure minimum 0.1kg if items exist
     }
 
-    function calculateShippingCost(state, city) {
-      try {
-        const weight = calculateTotalWeight();
-        const st = state?.toLowerCase() || "";
-        const ct = city?.toLowerCase() || "";
+    function calculateShippingCost(state, city, deliveryType) {
+      const weightInKg = currentTotalWeight;
+      if (weightInKg === 0) return 0;
 
-        if (ct.includes("guntur") && st.includes("andhra pradesh")) return Math.max(50, 50 * weight);
-        if (st.includes("andhra pradesh") || st.includes("telangana")) return 80 * weight;
-        return 150 * weight;
-      } catch {
-        return 0;
+      const st = (state || "").toLowerCase().trim();
+      const ct = (city || "").toLowerCase().trim();
+
+      if (deliveryType === 'guntur' || (ct.includes("guntur") && st.includes("andhra pradesh"))) {
+        return Math.max(50, Math.ceil(weightInKg) * 50); // Min 50, then 50 per kg (rounded up)
       }
+      // Courier charges
+      if (st.includes("andhra pradesh") || st.includes("telangana")) {
+        return Math.ceil(weightInKg) * 80; // 80 per kg (rounded up)
+      }
+      return Math.ceil(weightInKg) * 150; // 150 per kg for other states (rounded up)
+    }
+
+    function validateField(elementId, errorElementId, validationFn, errorMessage) {
+        const element = el(elementId);
+        const errorElement = el(errorElementId);
+        const value = element.type === 'checkbox' ? element.checked : element.value;
+        const isValid = validationFn(value, element);
+
+        element.classList.toggle('error', !isValid);
+        if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+        if (errorElement && !isValid) errorElement.textContent = errorMessage;
+        return isValid;
     }
 
     function validateForm() {
       let isValid = true;
-      
-      const requiredFields = [
-        { id: 'full-name', error: 'name-error', test: v => v.trim().length > 0 },
-        { id: 'phone', error: 'phone-error', test: v => /^[0-9]{10}$/.test(v) },
-        { id: 'address', error: 'address-error', test: v => v.trim().length > 0 },
-        { id: 'city', error: 'city-error', test: v => v.trim().length > 0 },
-        { id: 'pincode', error: 'pincode-error', test: v => /^[0-9]{6}$/.test(v) },
-        { id: 'state', error: 'state-error', test: v => v !== '' }
+      const fieldsToValidate = [
+        { id: 'full-name', errId: 'full-name-error', test: v => v.trim().length >= 3, msg: "Full name must be at least 3 characters." },
+        { id: 'phone', errId: 'phone-error', test: v => /^[6-9][0-9]{9}$/.test(v.trim()), msg: "Please enter a valid 10-digit Indian mobile number." },
+        { id: 'address', errId: 'address-error', test: v => v.trim().length >= 10, msg: "Address must be at least 10 characters." },
+        { id: 'city', errId: 'city-error', test: v => v.trim().length >= 2, msg: "City must be at least 2 characters." },
+        { id: 'pincode', errId: 'pincode-error', test: v => /^[1-9][0-9]{5}$/.test(v.trim()), msg: "Please enter a valid 6-digit pincode." },
+        { id: 'state', errId: 'state-error', test: v => v !== '', msg: "Please select your state." }
       ];
 
-      requiredFields.forEach(({id, error, test}) => {
-        const element = el(id);
-        const errorElement = el(error);
-        const valid = test(element.value);
-        
-        element.classList.toggle('error', !valid);
-        errorElement.style.display = valid ? 'none' : 'block';
-        
-        if (!valid) isValid = false;
+      fieldsToValidate.forEach(f => {
+        if (!validateField(f.id, f.errId, f.test, f.msg)) isValid = false;
       });
 
       if (el('state').value === 'Other') {
-        const otherState = el('other-state').value.trim();
-        if (!otherState) {
-          el('other-state').classList.add('error');
-          el('other-state-error').style.display = 'block';
-          isValid = false;
-        }
+        if (!validateField('other-state', 'other-state-error', v => v.trim().length >= 2, "State name must be at least 2 characters.")) isValid = false;
       }
-
-      if (el('delivery-type').value === 'courier' && !el('agree-courier').checked) {
-        showToast("Please agree to pay courier charges", true);
-        isValid = false;
+      if (el('delivery-type').value === 'courier') {
+        if (!validateField('agree-courier', 'agree-courier-error', v => v === true, "Please agree to courier charges to proceed.")) isValid = false;
       }
-
       return isValid;
     }
 
-    function showToast(message, isError = false) {
+    function showToast(message, isError = false, duration = 3000) {
       const toast = el('toast');
       const icon = toast.querySelector('.toast-icon');
-      const msg = toast.querySelector('.toast-message');
+      const msgEl = toast.querySelector('.toast-message');
 
-      toast.classList.toggle('error', isError);
-      msg.textContent = message;
-      icon.innerHTML = `<i class="fas fa-${isError ? 'exclamation' : 'check'}-circle"></i>`;
+      toast.className = 'toast'; // Reset classes
+      if (isError) toast.classList.add('error');
+      
+      msgEl.textContent = message;
+      icon.innerHTML = `<i class="fas fa-${isError ? 'exclamation-triangle' : 'check-circle'}"></i>`;
       toast.classList.add('show');
 
-      setTimeout(() => toast.classList.remove('show'), 3000);
+      setTimeout(() => toast.classList.remove('show'), duration);
     }
 
     function updateOrderSummary() {
-      const stateVal = el('state').value === 'Other' ? el('other-state')?.value : el('state').value;
-      const cityVal = el('city')?.value;
+      const stateVal = el('state').value === 'Other' ? el('other-state').value : el('state').value;
+      const cityVal = el('city').value;
+      const deliveryTypeVal = el('delivery-type').value;
 
-      if (!cart?.length) {
-        el('order-items').innerHTML = '<div class="text-center py-4">Your cart is empty</div>';
-        el('order-subtotal').textContent = '₹0';
-        el('order-shipping').textContent = '₹0';
-        el('order-weight').textContent = '0 kg';
-        el('order-total').textContent = '₹0';
+      if (!cart || cart.length === 0) {
+        el('order-items-container').innerHTML = '<div class="text-center py-4 text-gray-500">Your cart is empty.</div>';
+        ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).textContent = '₹0.00');
+        el('order-weight').textContent = '0.00 kg';
+        disableOrderButton("Cart is empty");
         return;
       }
+      enableOrderButton();
 
-      const combinedCart = cart.reduce((acc, item) => {
-        const existing = acc.find(i => i.id === item.id && i.weight === item.weight);
-        if (existing) existing.quantity += item.quantity || 1;
-        else acc.push({ ...item, quantity: item.quantity || 1 });
-        return acc;
-      }, []);
 
-      el('order-items').innerHTML = combinedCart.map(item =>
-        `<div class="order-summary-item">
-          <span class="font-medium">${item.name?.en || item.name} x ${item.quantity}</span>
-          <span class="font-medium">₹${(item.price * item.quantity).toLocaleString('en-IN')}</span>
+      // Use a map to combine items with the same ID and weight for display and subtotal calculation
+      const combinedCartMap = new Map();
+      cart.forEach(item => {
+        const key = `${item.id}-${item.weight || 'standard'}`; // Create a unique key
+        const qty = Number(item.quantity) || 1;
+        if (combinedCartMap.has(key)) {
+          combinedCartMap.get(key).quantity += qty;
+        } else {
+          combinedCartMap.set(key, { ...item, quantity: qty });
+        }
+      });
+      const combinedCart = Array.from(combinedCartMap.values());
+
+      el('order-items-container').innerHTML = combinedCart.map(item =>
+        `<div class="order-summary-item text-sm">
+          <span class="flex-grow pr-2">${item.name?.en || item.name} (x${item.quantity}) ${item.weight ? `- ${item.weight}` : ''}</span>
+          <span class="font-medium whitespace-nowrap">₹${(item.price * item.quantity).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
         </div>`).join('');
 
-      const subtotal = combinedCart.reduce((s, i) => s + (i.price * i.quantity), 0);
-      const weight = calculateTotalWeight();
-      currentShippingCost = (stateVal && cityVal) ? calculateShippingCost(stateVal, cityVal) : 0;
-      const total = subtotal + currentShippingCost;
+      currentSubtotal = combinedCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      currentTotalWeight = calculateTotalWeight();
+      currentShippingCost = (stateVal && cityVal) ? calculateShippingCost(stateVal, cityVal, deliveryTypeVal) : 0;
+      currentGrandTotal = currentSubtotal + currentShippingCost;
 
-      el('order-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
-      el('order-shipping').textContent = `₹${currentShippingCost.toLocaleString('en-IN')}`;
-      el('order-weight').textContent = `${weight.toFixed(2)} kg`;
-      el('order-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+      el('order-subtotal').textContent = `₹${currentSubtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      el('order-shipping').textContent = `₹${currentShippingCost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      el('order-weight').textContent = `${currentTotalWeight.toFixed(2)} kg`;
+      el('order-total').textContent = `₹${currentGrandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
     }
 
-    function resetOrderButton() {
-      const btn = el('place-order-btn');
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-shopping-bag mr-2"></i> Place Order';
-      isProcessingOrder = false;
+    function setOrderButtonState(processing, text = "Proceed to Secure Payment") {
+        isProcessingOrder = processing;
+        placeOrderBtn.disabled = processing;
+        btnSpinner.classList.toggle('hidden', !processing);
+        btnIcon.classList.toggle('hidden', processing);
+        btnText.textContent = processing ? "Processing..." : text;
+    }
+    function disableOrderButton(text = "Cannot Place Order") {
+        setOrderButtonState(true, text); // Uses processing state to also disable
+        placeOrderBtn.disabled = true; // Ensure it's truly disabled
+        btnText.textContent = text;
+        btnSpinner.classList.add('hidden'); // No spinner if just disabled
+        btnIcon.classList.remove('hidden'); // Show icon
+    }
+    function enableOrderButton() {
+        setOrderButtonState(false);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      if (!cart?.length) {
-        showToast("Your cart is empty. Redirecting to menu...", true);
-        setTimeout(() => window.location.href = 'menu.html', 2000);
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await fetchRazorpayConfig(); // Fetch key early
+
+      try {
+        const cartData = localStorage.getItem("brahminFoodsCart");
+        cart = cartData ? JSON.parse(cartData) : [];
+        if (!Array.isArray(cart)) cart = [];
+      } catch (e) {
+        console.error("Error loading cart from localStorage:", e);
+        cart = [];
+        showToast("Could not load your cart. It might be corrupted.", true);
+      }
+
+      if (!cart || cart.length === 0) {
+        showToast("Your cart is empty. Redirecting to menu...", true, 4000);
+        setTimeout(() => window.location.href = 'menu.html', 3000); // Or your main product page
+        disableOrderButton("Cart is empty");
+        updateOrderSummary(); // To show "Cart is empty" message in summary
         return;
       }
 
-      el('state')?.addEventListener('change', function () {
-        el('other-state-container')?.classList.toggle('hidden', this.value !== 'Other');
-        updateOrderSummary();
-      });
-
-      ['city', 'other-state', 'pincode'].forEach(id => el(id)?.addEventListener('input', updateOrderSummary));
-
-      el('delivery-type')?.addEventListener('change', function () {
-        el('courier-fields')?.classList.toggle('hidden', this.value !== 'courier');
-        updateOrderSummary();
-      });
-
-      el('phone')?.addEventListener('input', function () {
-        this.value = this.value.replace(/\D/g, '').slice(0, 10);
-      });
-
-      el('pincode')?.addEventListener('input', function () {
-        this.value = this.value.replace(/\D/g, '').slice(0, 6);
-      });
-
-      el('place-order-btn')?.addEventListener('click', async function () {
-        if (isProcessingOrder) return;
-        if (!validateForm()) return;
-
-        const getVal = id => el(id)?.value?.trim() || "";
-        const stateVal = el('state').value === 'Other' ? getVal('other-state') : el('state').value;
-
-        const combinedCart = cart.reduce((acc, item) => {
-          const existing = acc.find(i => i.id === item.id && i.weight === item.weight);
-          if (existing) existing.quantity += item.quantity || 1;
-          else acc.push({ ...item, quantity: item.quantity || 1 });
-          return acc;
-        }, []);
-
-        const subtotal = combinedCart.reduce((s, i) => s + (i.price * i.quantity), 0);
-        const weight = calculateTotalWeight();
-        const total = subtotal + currentShippingCost;
-
-        const orderData = {
-          items: combinedCart,
-          subtotal,
-          shipping: currentShippingCost,
-          total,
-          weight,
-          deliveryType: getVal('delivery-type'),
-          paymentMethod: 'online',
-          customerInfo: {
-            name: getVal('full-name'),
-            phone: getVal('phone'),
-            address: [getVal('address'), getVal('city'), stateVal, getVal('pincode'), getVal('landmark')].join(', ')
-          }
-        };
-
-        isProcessingOrder = true;
-        this.disabled = true;
-        this.innerHTML = '<span class="loading-spinner"></span> Processing...';
-
-        try {
-          // 1. Create order in your DB
-          const orderRes = await fetch('/api/orders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(orderData)
-          });
-          
-          if (!orderRes.ok) {
-            const errorData = await orderRes.json();
-            throw new Error(errorData.error || "Failed to create order");
-          }
-          
-          const orderResult = await orderRes.json();
-
-          // 2. Create Razorpay order
-          const razorpayRes = await fetch('/api/orders/create-order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              amount: total,
-              order_id: orderResult.orderId
-            })
-          });
-          
-          if (!razorpayRes.ok) {
-            const errorData = await razorpayRes.json();
-            throw new Error(errorData.error || "Failed to create payment order");
-          }
-          
-          const razorpayData = await razorpayRes.json();
-
-          // 3. Initialize Razorpay checkout
-          const options = {
-            key: process.env.RAZORPAY_KEY_ID, // Use environment variable
-            amount: total * 100,
-            currency: "INR",
-            name: "Brahmin Foods",
-            description: "Order Payment",
-            order_id: razorpayData.order_id,
-            handler: async function (response) {
-              try {
-                const verifyRes = await fetch('/api/orders/verify-payment', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_order_id: response.razorpay_order_id,
-                    razorpay_signature: response.razorpay_signature,
-                    order_id: orderResult.orderId
-                  })
-                });
-
-                if (!verifyRes.ok) throw new Error("Payment verification failed");
-
-                showToast("Order placed successfully!");
-                localStorage.removeItem("brahminFoodsCart");
-                setTimeout(() => window.location.href = `order_confirmation.html?orderId=${orderResult.orderId}`, 1500);
-              } catch (err) {
-                showToast("Payment confirmation failed. Contact support.", true);
-                resetOrderButton();
-              }
-            },
-            modal: {
-              ondismiss: function() {
-                showToast("Payment cancelled", true);
-                resetOrderButton();
-              }
-            },
-            prefill: {
-              name: orderData.customerInfo.name,
-              contact: orderData.customerInfo.phone
-            },
-            theme: {
-              color: "#1A5D1A"
-            }
-          };
-
-          const rzp = new Razorpay(options);
-          rzp.open();
-
-        } catch (err) {
-          console.error("Checkout error:", err);
-          showToast(err.message || "Something went wrong. Try again.", true);
-          resetOrderButton();
+      // Event Listeners for form fields to update summary
+      ['full-name', 'phone', 'address', 'city', 'pincode', 'other-state', 'delivery-type', 'state'].forEach(id => {
+        const element = el(id);
+        if (element) {
+          const eventType = element.tagName === 'SELECT' ? 'change' : 'input';
+          element.addEventListener(eventType, updateOrderSummary);
         }
       });
 
-      updateOrderSummary();
+      el('state').addEventListener('change', function () {
+        el('other-state-container').classList.toggle('hidden', this.value !== 'Other');
+        if (this.value !== 'Other') el('other-state').value = ''; // Clear if not "Other"
+        updateOrderSummary();
+      });
+      
+      el('delivery-type').addEventListener('change', function () {
+        const isCourier = this.value === 'courier';
+        el('courier-fields').classList.toggle('hidden', !isCourier);
+        if (!isCourier) el('agree-courier').checked = false; // Uncheck if not courier
+        updateOrderSummary();
+      });
+
+      el('phone').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+      el('pincode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
+
+      placeOrderBtn.addEventListener('click', handlePlaceOrder);
+      updateOrderSummary(); // Initial calculation
     });
+
+    async function handlePlaceOrder() {
+      if (isProcessingOrder) return;
+      if (!razorpayKeyId) {
+          showToast("Payment system is not ready. Please refresh or try again later.", true);
+          return;
+      }
+      if (!validateForm()) {
+        showToast("Please correct the errors in the form.", true);
+        return;
+      }
+      if (currentGrandTotal <= 0 && cart.length > 0) { // Check for non-zero total if cart has items
+          showToast("Order total is zero. Cannot proceed with payment.", true);
+          return;
+      }
+
+
+      setOrderButtonState(true, "Initiating Order...");
+
+      const stateValue = el('state').value === 'Other' ? el('other-state').value.trim() : el('state').value;
+      const fullAddress = `${el('address').value.trim()}, ${el('city').value.trim()}, ${stateValue}, ${el('pincode').value.trim()}${el('landmark').value.trim() ? ', Landmark: ' + el('landmark').value.trim() : ''}`;
+      
+      const orderPayload = {
+        items: cart.map(item => ({ // Send clean item data
+            id: item.id,
+            name: item.name?.en || item.name, // Handle localized name if present
+            price: item.price,
+            quantity: item.quantity,
+            weight: item.weight
+        })),
+        subtotal: currentSubtotal,
+        shipping: currentShippingCost,
+        total: currentGrandTotal,
+        weight: currentTotalWeight,
+        deliveryType: el('delivery-type').value,
+        paymentMethod: el('online-payment').checked ? 'Online' : 'Other', // Assuming online for now
+        customerInfo: {
+          name: el('full-name').value.trim(),
+          phone: el('phone').value.trim(),
+          address: fullAddress,
+          // Could add city, state, pincode separately if your backend needs them
+        }
+      };
+      console.log("Order Payload to Backend (Step 1):", JSON.stringify(orderPayload, null, 2));
+
+      let internalDbOrderId; // To store the ID from our database
+
+      try {
+        // Step 1: Create order in your DB
+        setOrderButtonState(true, "Saving Order...");
+        const orderRes = await fetch(`${API_BASE_URL}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload)
+        });
+        
+        const orderResult = await orderRes.json();
+        if (!orderRes.ok || !orderResult.success) {
+          throw new Error(orderResult.error || orderResult.details || "Failed to save order details. Please try again.");
+        }
+        internalDbOrderId = orderResult.orderId; // Get the internal order ID
+        console.log("DB Order Created (Step 1 Result):", orderResult);
+
+
+        // Step 2: Create Razorpay order linked to your DB order
+        setOrderButtonState(true, "Preparing Payment...");
+        const razorpayOrderRes = await fetch(`${API_BASE_URL}/api/orders/create-razorpay-order`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: currentGrandTotal, // Send the final grand total
+            internal_order_id: internalDbOrderId 
+          })
+        });
+        
+        const razorpayOrderResult = await razorpayOrderRes.json();
+        if (!razorpayOrderRes.ok || !razorpayOrderResult.success) {
+          throw new Error(razorpayOrderResult.error || razorpayOrderResult.details || "Failed to prepare payment gateway. Please try again.");
+        }
+        console.log("Razorpay Order Created (Step 2 Result):", razorpayOrderResult);
+
+        // Step 3: Initialize Razorpay Checkout
+        const options = {
+          key: razorpayKeyId, // Fetched at page load
+          amount: razorpayOrderResult.amount, // Amount in paise from Razorpay order
+          currency: razorpayOrderResult.currency || "INR",
+          name: "Brahmin Foods",
+          description: `Order Payment for #${internalDbOrderId}`,
+          order_id: razorpayOrderResult.razorpay_order_id, // Razorpay's order_id
+          handler: async function (response) {
+            // This function is called when payment is successful
+            setOrderButtonState(true, "Verifying Payment...");
+            console.log("Razorpay Payment Response (Handler):", response);
+            try {
+              const verifyRes = await fetch(`${API_BASE_URL}/api/orders/verify-payment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_signature: response.razorpay_signature,
+                  internal_order_id: internalDbOrderId // Pass your DB order ID
+                })
+              });
+              
+              const verificationResult = await verifyRes.json();
+              if (!verifyRes.ok || !verificationResult.success) {
+                throw new Error(verificationResult.error || verificationResult.details || "Payment verification failed on server.");
+              }
+
+              showToast("Payment successful! Your order is confirmed.", false, 5000);
+              localStorage.removeItem("brahminFoodsCart"); // Clear cart on success
+              cart = [];
+              updateOrderSummary();
+              // Redirect to an order confirmation page
+              setTimeout(() => window.location.href = `order_confirmation.html?orderId=${internalDbOrderId}&paymentId=${response.razorpay_payment_id}`, 1500);
+            } catch (err) {
+              console.error("Payment Verification Error (handler):", err);
+              showToast(`Payment verification failed: ${err.message}. Please contact support with Order ID: ${internalDbOrderId} and Payment ID: ${response.razorpay_payment_id}`, true, 8000);
+              setOrderButtonState(false, "Retry Payment"); // Allow retry or guide user
+            }
+          },
+          modal: {
+            ondismiss: function() {
+              console.log("Razorpay modal dismissed by user.");
+              showToast("Payment was cancelled.", true);
+              setOrderButtonState(false, "Proceed to Secure Payment");
+              // Optionally, you might want to mark the order as 'Payment Cancelled' on your backend.
+            }
+          },
+          prefill: {
+            name: orderPayload.customerInfo.name,
+            email: "", // Optional: el('email') ? el('email').value : undefined,
+            contact: orderPayload.customerInfo.phone
+          },
+          theme: { color: "#1A5D1A" }
+        };
+
+        const rzpInstance = new Razorpay(options);
+        
+        // Handle Razorpay errors more gracefully
+        rzpInstance.on('payment.failed', function (response){
+            console.error("Razorpay Payment Failed Event:", response.error);
+            showToast(
+                `Payment Failed: ${response.error.description} (Reason: ${response.error.reason}). Please try again or contact support. Error Code: ${response.error.code}`,
+                true, 8000
+            );
+            // Log detailed error to your server if possible
+            // fetch(`${API_BASE_URL}/api/log-payment-failure`, { method: 'POST', body: JSON.stringify({orderId: internalDbOrderId, error: response.error})});
+            setOrderButtonState(false, "Retry Payment");
+        });
+        
+        setOrderButtonState(true, "Redirecting to Payment...");
+        rzpInstance.open();
+
+      } catch (err) {
+        console.error("Checkout Process Error:", err);
+        showToast(`Error: ${err.message || "Something went wrong. Please try again."}`, true, 6000);
+        setOrderButtonState(false, "Try Placing Order Again");
+      }
+    }
+
   </script>
 </body>
 </html>
