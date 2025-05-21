@@ -19,7 +19,7 @@
     .logo-text { font-size: 2rem; font-weight: bold; margin-bottom: 0.25rem; letter-spacing: 0.5px; }
     .telugu-text { font-size: 1.1rem; margin-bottom: 0.5rem; opacity: 0.9; }
     .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr; gap: 2rem; }
-    @media (min-width: 992px) { .container { grid-template-columns: 3fr 2fr; } } /* Adjusted for better form/summary layout */
+    @media (min-width: 992px) { .container { grid-template-columns: 3fr 2fr; } }
     .checkout-section { background-color: white; border-radius: 0.75rem; padding: 1.75rem; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08); border: 1px solid rgba(0, 0, 0, 0.05); }
     .section-title { font-size: 1.35rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; position: relative; }
     .section-title::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 50px; height: 2px; background-color: var(--secondary); }
@@ -28,7 +28,7 @@
     .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; transition: all 0.3s; background-color: #f9f9f9; }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(78, 159, 61, 0.2); background-color: white; }
     .form-group input.error, .form-group textarea.error, .form-group select.error { border-color: var(--error); }
-    .error-message { color: var(--error); font-size: 0.8rem; margin-top: 0.25rem; display: none; } /* Smaller font for errors */
+    .error-message { color: var(--error); font-size: 0.8rem; margin-top: 0.25rem; display: none; }
     .form-row { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
     @media (min-width: 576px) { .form-row { grid-template-columns: 1fr 1fr; } }
     .order-summary-item { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #e5e7eb; font-size: 0.95rem;}
@@ -125,11 +125,11 @@
         <div class="form-group">
           <label for="delivery-type">Delivery Type <span class="text-red-500">*</span></label>
           <select id="delivery-type" required>
-            <option value="" disabled selected>-- Select Delivery Type --</option> {/* Changed */}
+            <option value="" disabled selected>-- Select Delivery Type --</option>
             <option value="guntur">Within Guntur (Local Delivery)</option>
             <option value="courier">Courier (Outside Guntur)</option>
           </select>
-          <div class="error-message" id="delivery-type-error">Please select a delivery type.</div> {/* Added */}
+          <div class="error-message" id="delivery-type-error">Please select a delivery type.</div>
         </div>
         <div id="courier-fields" class="hidden">
           <div class="form-group">
@@ -148,8 +148,8 @@
           <p><strong>Indicative Shipping Charges:</strong></p>
           <ul class="list-disc pl-5 mt-1 text-sm">
             <li>Within Guntur: Min. ₹50 (₹50 per kg, calculated on actual weight).</li>
-            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg (charged per full kg block).</li>
-            <li>Other States (Courier): Approx. ₹150 per kg (charged per full kg block).</li>
+            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg (calculated on actual weight).</li> {/* Updated Text */}
+            <li>Other States (Courier): Approx. ₹150 per kg (calculated on actual weight).</li> {/* Updated Text */}
             <li>Actual charges will be calculated and shown in Order Summary.</li>
           </ul>
         </div>
@@ -219,6 +219,12 @@
     const btnSpinner = el('btn-spinner');
     const btnIcon = el('btn-icon');
     const btnText = el('btn-text');
+    const cityInput = el('city');
+    const stateSelect = el('state');
+    const deliveryTypeSelect = el('delivery-type');
+    const courierFieldsDiv = el('courier-fields');
+    const agreeCourierCheckbox = el('agree-courier');
+
 
     function parseWeightToGrams(weightInput) {
         if (weightInput === null || typeof weightInput === 'undefined') return 1000;
@@ -263,32 +269,27 @@
         const ct = (city || "").toLowerCase().trim();
         let cost = 0;
 
-        // Check deliveryType first as it's more explicit
         if (deliveryType === 'guntur') {
-            // For Guntur: Min. ₹50. Then ₹50 per actual kg.
-            cost = weightInKg * 50;
+            cost = weightInKg * 50; // Rate per actual kg for Guntur
             cost = Math.max(cost, 50); // Ensure minimum of ₹50
         } else if (deliveryType === 'courier') {
-            // Courier charges for outside Guntur
             if (st.includes("andhra pradesh") || st.includes("telangana")) {
-                // For other AP/Telangana: ₹80 per kg (charged per full kg block)
-                cost = Math.ceil(weightInKg) * 80;
+                cost = weightInKg * 80; // Rate per actual kg for AP/Telangana courier
             } else {
-                // Other states: ₹150 per kg (charged per full kg block)
-                cost = Math.ceil(weightInKg) * 150;
+                cost = weightInKg * 150; // Rate per actual kg for Other states courier
             }
         } else {
-             // Fallback if deliveryType is somehow not set (though it's now required)
-             // This logic might be redundant if deliveryType is always selected.
+            // Fallback if deliveryType is not set (should not happen with mandatory selection)
+            // This logic can be simplified or removed if deliveryType is always one of the two.
             if (ct.includes("guntur") && st.includes("andhra pradesh")) {
                 cost = Math.max(weightInKg * 50, 50);
             } else if (st.includes("andhra pradesh") || st.includes("telangana")) {
-                cost = Math.ceil(weightInKg) * 80;
+                cost = weightInKg * 80;
             } else {
-                cost = Math.ceil(weightInKg) * 150;
+                cost = weightInKg * 150;
             }
         }
-        return parseFloat(cost.toFixed(2));
+        return parseFloat(cost.toFixed(2)); // Return as a number with 2 decimal places
     }
 
 
@@ -313,7 +314,7 @@
         { id: 'city', errId: 'city-error', test: v => v.trim().length >= 2, msg: "City must be at least 2 characters." },
         { id: 'pincode', errId: 'pincode-error', test: v => /^[1-9][0-9]{5}$/.test(v.trim()), msg: "Please enter a valid 6-digit pincode." },
         { id: 'state', errId: 'state-error', test: v => v !== '', msg: "Please select your state." },
-        { id: 'delivery-type', errId: 'delivery-type-error', test: v => v !== '', msg: "Please select a delivery type."} // Added validation
+        { id: 'delivery-type', errId: 'delivery-type-error', test: v => v !== '', msg: "Please select a delivery type."}
       ];
 
       fieldsToValidate.forEach(f => {
@@ -341,10 +342,25 @@
       setTimeout(() => toast.classList.remove('show'), duration);
     }
 
+    function autoFillDeliveryType() {
+        const cityVal = cityInput.value.toLowerCase().trim();
+        const stateVal = stateSelect.value; // No need to toLowerCase for "Andhra Pradesh" exact match
+
+        if (cityVal === "guntur" && stateVal === "Andhra Pradesh") {
+            deliveryTypeSelect.value = "guntur";
+        } else if (cityVal || stateVal) { // If either city or state has a value (and not Guntur, AP)
+            deliveryTypeSelect.value = "courier";
+        }
+        // Trigger change event manually to update courier fields visibility
+        deliveryTypeSelect.dispatchEvent(new Event('change'));
+        updateOrderSummary(); // Recalculate everything after delivery type might have changed
+    }
+
+
     function updateOrderSummary() {
-      const stateVal = el('state').value === 'Other' ? el('other-state').value : el('state').value;
-      const cityVal = el('city').value;
-      const deliveryTypeVal = el('delivery-type').value;
+      const stateVal = stateSelect.value === 'Other' ? el('other-state').value : stateSelect.value;
+      const cityVal = cityInput.value;
+      const deliveryTypeVal = deliveryTypeSelect.value;
 
       if (!cart || cart.length === 0) {
         el('order-items-container').innerHTML = '<div class="text-center py-4 text-gray-500">Your cart is empty.</div>';
@@ -377,7 +393,7 @@
 
       currentSubtotal = combinedCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
       currentTotalWeight = calculateTotalWeight(); 
-      currentShippingCost = (stateVal && cityVal && deliveryTypeVal) ? calculateShippingCost(stateVal, cityVal, deliveryTypeVal) : 0; // Check deliveryTypeVal
+      currentShippingCost = (stateVal && cityVal && deliveryTypeVal) ? calculateShippingCost(stateVal, cityVal, deliveryTypeVal) : 0;
       currentGrandTotal = currentSubtotal + currentShippingCost;
 
       el('order-subtotal').textContent = `₹${currentSubtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
@@ -425,32 +441,41 @@
         return;
       }
 
-      ['full-name', 'phone', 'address', 'city', 'pincode', 'other-state', 'delivery-type', 'state', 'agree-courier'].forEach(id => {
+      // Event listeners for fields that affect shipping or delivery type
+      cityInput.addEventListener('input', autoFillDeliveryType);
+      stateSelect.addEventListener('change', autoFillDeliveryType);
+      
+      // General listeners for updating summary (some might be redundant if covered by autoFillDeliveryType's updateOrderSummary call)
+      ['full-name', 'phone', 'address', 'pincode', 'other-state', 'delivery-type', 'agree-courier'].forEach(id => {
         const element = el(id);
-        if (element) {
+        if (element && id !== 'city' && id !== 'state') { // Avoid double-binding city and state
           const eventType = (element.tagName === 'SELECT' || element.type === 'checkbox') ? 'change' : 'input';
           element.addEventListener(eventType, updateOrderSummary);
         }
       });
+      
+      // Listener for delivery-type to show/hide courier fields (already included in autoFillDeliveryType logic too)
+      deliveryTypeSelect.addEventListener('change', function () {
+        const isCourier = this.value === 'courier';
+        courierFieldsDiv.classList.toggle('hidden', !isCourier);
+        if (!isCourier) agreeCourierCheckbox.checked = false; 
+        updateOrderSummary(); // Explicitly update summary when delivery type changes manually
+      });
 
-      el('state').addEventListener('change', function () {
+      el('state').addEventListener('change', function () { // For 'Other' state input visibility
         el('other-state-container').classList.toggle('hidden', this.value !== 'Other');
         if (this.value !== 'Other') el('other-state').value = '';
-        updateOrderSummary();
-      });
-      
-      el('delivery-type').addEventListener('change', function () {
-        const isCourier = this.value === 'courier';
-        el('courier-fields').classList.toggle('hidden', !isCourier);
-        if (!isCourier) el('agree-courier').checked = false; 
-        updateOrderSummary();
+        // autoFillDeliveryType already calls updateOrderSummary
       });
 
       el('phone').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
       el('pincode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
 
       placeOrderBtn.addEventListener('click', handlePlaceOrder);
-      updateOrderSummary(); 
+      
+      // Initial calls
+      autoFillDeliveryType(); // Initial auto-fill based on any pre-filled city/state
+      updateOrderSummary(); // Initial summary calculation
     });
 
     async function handlePlaceOrder() {
@@ -470,8 +495,8 @@
 
       setOrderButtonState(true, "Initiating Order...");
 
-      const stateValue = el('state').value === 'Other' ? el('other-state').value.trim() : el('state').value;
-      const fullAddress = `${el('address').value.trim()}, ${el('city').value.trim()}, ${stateValue}, ${el('pincode').value.trim()}${el('landmark').value.trim() ? ', Landmark: ' + el('landmark').value.trim() : ''}`;
+      const stateValue = stateSelect.value === 'Other' ? el('other-state').value.trim() : stateSelect.value;
+      const fullAddress = `${el('address').value.trim()}, ${cityInput.value.trim()}, ${stateValue}, ${el('pincode').value.trim()}${el('landmark').value.trim() ? ', Landmark: ' + el('landmark').value.trim() : ''}`;
       
       const orderPayload = {
         items: cart.map(item => ({ 
@@ -485,7 +510,7 @@
         shipping: currentShippingCost,
         total: currentGrandTotal,
         weight: currentTotalWeight,
-        deliveryType: el('delivery-type').value, // This is now guaranteed to be selected
+        deliveryType: deliveryTypeSelect.value,
         paymentMethod: el('online-payment').checked ? 'Online' : 'Other', 
         customerInfo: {
           name: el('full-name').value.trim(),
