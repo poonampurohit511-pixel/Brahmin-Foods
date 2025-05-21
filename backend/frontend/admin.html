@@ -7,291 +7,152 @@
   <title>Admin Panel - Brahmin Foods</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-  <style>
-    .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
-    .modal-content { background-color: #fefefe; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 8px; }
-    .close-button { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
-    .close-button:hover, .close-button:focus { color: black; text-decoration: none; cursor: pointer; }
-    .input-group { margin-bottom: 1rem; }
-    .input-group label { display: block; margin-bottom: .25rem; font-weight: 500; }
-    .input-group input, .input-group select, .input-group textarea { width: 100%; padding: .5rem; border: 1px solid #ccc; border-radius: .25rem; }
-  </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-50 min-h-screen">
 <div class="container mx-auto px-4 py-8">
-  <!-- Login Section -->
-  <div id="login-section" class="max-w-md mx-auto bg-white rounded-xl shadow-lg p-8">
-    <div class="text-center mb-8">
-      <h1 class="text-3xl font-bold text-gray-800">Brahmin Foods</h1>
-      <p class="text-gray-600 mt-1">Admin Dashboard</p>
+  <!-- 🔐 Login Section -->
+  <div id="login-section" class="max-w-md mx-auto bg-white rounded-xl shadow-md p-8">
+    <div class="text-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">Brahmin Foods</h1>
+      <p class="text-gray-600">Admin Dashboard</p>
     </div>
-    <form id="loginForm" class="space-y-6">
+    <form id="loginForm" class="space-y-4">
       <div>
         <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
-        <input type="text" id="username" name="username" required autocomplete="username"
-               class="mt-1 block w-full px-4 py-2.5 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" />
+        <input type="text" id="username" required class="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm" />
       </div>
       <div>
         <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
-        <input type="password" id="password" name="password" required autocomplete="current-password"
-               class="mt-1 block w-full px-4 py-2.5 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500 sm:text-sm" />
+        <input type="password" id="password" required class="mt-1 block w-full px-3 py-2 border rounded-md shadow-sm" />
       </div>
-      <button type="submit" id="login-btn"
-              class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-        Login
-      </button>
-      <div id="login-error" class="text-red-600 text-sm text-center mt-2 hidden"></div>
+      <button type="submit" id="login-btn" class="w-full py-2 px-4 bg-green-600 text-white rounded-md">Login</button>
+      <div id="login-error" class="text-red-500 text-sm text-center hidden"></div>
     </form>
   </div>
 
-  <!-- Orders Section -->
+  <!-- 📦 Orders Section -->
   <div id="orders-section" class="hidden">
-    <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-300">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-800"><i class="fas fa-clipboard-list mr-3 text-green-600"></i>Order Management</h1>
-        <p id="admin-user-info" class="text-sm text-gray-500"></p>
-      </div>
-      <button id="logoutButton" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition duration-150">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-clipboard-list mr-2"></i>Order Management</h1>
+      <button id="logoutButton" class="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600">
         <i class="fas fa-sign-out-alt mr-2"></i>Logout
       </button>
     </div>
-    <div class="bg-white shadow-xl overflow-hidden rounded-lg">
+    <div class="bg-white shadow overflow-hidden rounded-lg">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total (₹)</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weight (kg)</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order Status</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delivery Type</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Order ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Customer</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Phone</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Address</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Items</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Total</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Weight (kg)</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Payment</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Delivery</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Actions</th>
             </tr>
           </thead>
-          <tbody id="orders-table-body" class="bg-white divide-y divide-gray-200">
-            <!-- Order rows will be injected here -->
-          </tbody>
+          <tbody id="orders-table-body" class="bg-white divide-y divide-gray-200"></tbody>
         </table>
       </div>
-      <div id="loading-indicator" class="p-6 text-center text-gray-500 hidden">
-        <i class="fas fa-circle-notch fa-spin text-2xl text-green-500 mr-2"></i>Loading orders...
+      <div id="loading-indicator" class="p-4 text-center hidden">
+        <i class="fas fa-circle-notch fa-spin text-green-500 mr-2"></i>Loading orders...
       </div>
       <div id="no-orders" class="p-8 text-center text-gray-500 hidden">
-        <i class="fas fa-folder-open text-5xl mb-3 text-gray-400"></i>
-        <p class="text-lg">No orders found at the moment.</p>
-      </div>
-       <div id="fetch-error" class="p-6 text-center text-red-500 hidden">
-        <i class="fas fa-exclamation-triangle text-2xl mr-2"></i><span id="fetch-error-message"></span>
+        <i class="fas fa-clipboard text-4xl mb-2"></i>
+        <p>No orders found</p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Edit Order Modal -->
-<div id="editOrderModal" class="modal">
-  <div class="modal-content">
-    <span class="close-button" onclick="closeModal()">&times;</span>
-    <h2 class="text-xl font-bold mb-4">Edit Order <span id="editOrderId"></span></h2>
-    <form id="editOrderForm">
-      <input type="hidden" id="editingOrderId">
-      <div class="input-group">
-        <label for="edit-customer-name">Customer Name:</label>
-        <input type="text" id="edit-customer-name">
-      </div>
-      <div class="input-group">
-        <label for="edit-phone">Phone:</label>
-        <input type="text" id="edit-phone">
-      </div>
-      <div class="input-group">
-        <label for="edit-address">Address:</label>
-        <textarea id="edit-address" rows="3"></textarea>
-      </div>
-      <div class="input-group">
-        <label for="edit-total-price">Total Price (₹):</label>
-        <input type="number" step="0.01" id="edit-total-price">
-      </div>
-      <div class="input-group">
-        <label for="edit-weight">Weight (kg):</label>
-        <input type="number" step="0.01" id="edit-weight">
-      </div>
-      <div class="input-group">
-        <label for="edit-status">Order Status:</label>
-        <select id="edit-status">
-          <option value="Pending">Pending</option>
-          <option value="Processing">Processing</option>
-          <option value="Shipped">Shipped</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
-          <option value="Payment Failed">Payment Failed</option>
-        </select>
-      </div>
-      <div class="input-group">
-        <label for="edit-payment-status">Payment Status:</label>
-        <select id="edit-payment-status">
-            <option value="pending">Pending</option>
-            <option value="completed">Completed</option>
-            <option value="failed">Failed</option>
-            <option value="refunded">Refunded</option>
-        </select>
-      </div>
-      <div class="input-group">
-        <label for="edit-items">Items (JSON format):</label>
-        <textarea id="edit-items" rows="5" placeholder='[{"id": "item1", "name":"Product A", "price": 100, "quantity": 1, "weight": "0.5kg"}, ...]'></textarea>
-        <small class="text-gray-500">Be careful when editing items directly. Ensure valid JSON.</small>
-      </div>
-      <button type="submit" class="mt-4 py-2 px-4 bg-green-600 text-white rounded-md hover:bg-green-700">Save Changes</button>
-      <div id="edit-error" class="text-red-500 text-sm mt-2 hidden"></div>
-    </form>
-  </div>
-</div>
-
-
 <script>
-  const API_BASE_URL = window.location.origin; // Simpler for same-origin deployments
-                                            // For local dev with different ports:
-                                            // const API_BASE_URL = window.location.origin.includes("localhost") || window.location.origin.includes("127.0.0.1")
-                                            //  ? "http://localhost:10000" // Your backend port
-                                            //  : window.location.origin;
-
+  const API_BASE_URL = window.location.origin.includes("localhost")
+    ? "http://localhost:10000"
+    : window.location.origin;
 
   const loginSection = document.getElementById('login-section');
   const ordersSection = document.getElementById('orders-section');
   const loginForm = document.getElementById('loginForm');
   const loginBtn = document.getElementById('login-btn');
-  const loginErrorEl = document.getElementById('login-error');
+  const loginError = document.getElementById('login-error');
   const ordersTableBody = document.getElementById('orders-table-body');
   const loadingIndicator = document.getElementById('loading-indicator');
-  const noOrdersEl = document.getElementById('no-orders');
-  const fetchErrorEl = document.getElementById('fetch-error');
-  const fetchErrorMessageEl = document.getElementById('fetch-error-message');
-  const adminUserInfoEl = document.getElementById('admin-user-info');
+  const noOrders = document.getElementById('no-orders');
 
-  const editOrderModal = document.getElementById('editOrderModal');
-  const editOrderForm = document.getElementById('editOrderForm');
-  const editErrorEl = document.getElementById('edit-error');
-
-  let autoRefreshIntervalId = null;
-
-  const formatCurrency = (amount) => {
-    if (amount === null || amount === undefined || isNaN(parseFloat(amount))) return 'N/A';
-    return parseFloat(amount).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    try {
-      return new Date(dateString).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-    } catch (e) {
-      return dateString; // Fallback
-    }
-  };
+  const formatCurrency = (amount) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
 
   const setLoading = (isLoading) => {
     loadingIndicator.classList.toggle('hidden', !isLoading);
     ordersTableBody.classList.toggle('hidden', isLoading);
-    noOrdersEl.classList.add('hidden'); // Hide initially
-    fetchErrorEl.classList.add('hidden');
+    noOrders.classList.add('hidden');
   };
 
-  const showFetchError = (message) => {
-    fetchErrorMessageEl.textContent = message;
-    fetchErrorEl.classList.remove('hidden');
-    loadingIndicator.classList.add('hidden');
-    ordersTableBody.classList.add('hidden');
-    noOrdersEl.classList.add('hidden');
-  };
-  
   const renderOrders = (orders) => {
-    ordersTableBody.innerHTML = ''; // Clear existing rows
-    if (!Array.isArray(orders) || orders.length === 0) {
-      noOrdersEl.classList.remove('hidden');
-      ordersTableBody.classList.add('hidden');
-      return;
-    }
-    noOrdersEl.classList.add('hidden');
-    ordersTableBody.classList.remove('hidden');
-
+    ordersTableBody.innerHTML = '';
     orders.forEach(order => {
-      // Items should be an array of objects from the backend now
-      const itemsToRender = Array.isArray(order.items) ? order.items : [];
+      let items = [];
+      try {
+        items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
+      } catch (e) {
+        items = [];
+      }
 
-      const itemsList = itemsToRender.length
-        ? itemsToRender.map(item => `
-            <div class="text-xs py-0.5">
-              ${item.quantity || 1}x ${item.name || 'Unnamed Item'}
-              ${item.weight ? `(${item.weight})` : ''}
-              <span class="text-gray-500">- ${formatCurrency(item.price)}</span>
+      const itemsList = items.length
+        ? items.map(item => `
+            <div class="text-sm py-1">
+              ${item.quantity || 1}x ${item.name?.en || item.name || 'Unnamed'}
+              (${item.weight || 'N/A'}) -
+              <span class="text-gray-500">${formatCurrency(item.price || 0)}</span>
             </div>`).join('')
-        : '<span class="text-gray-400 italic text-xs">No items</span>';
+        : '<span class="text-gray-400 italic">No items</span>';
 
       const row = document.createElement('tr');
-      row.className = 'order-row hover:bg-green-50 transition-colors duration-150';
+      row.className = 'order-row hover:bg-green-50';
       row.innerHTML = `
-        <td class="px-4 py-3 text-sm font-semibold text-gray-900">#${order.id}</td>
-        <td class="px-4 py-3 text-sm text-gray-600">${order.customer_name || 'N/A'}</td>
-        <td class="px-4 py-3 text-sm text-green-700 hover:text-green-900"><a href="tel:${order.phone}">${order.phone || 'N/A'}</a></td>
-        <td class="px-4 py-3 text-sm text-gray-500 max-w-xs truncate" title="${order.address || ''}">${order.address || '—'}</td>
-        <td class="px-4 py-3 text-sm text-gray-500">${itemsList}</td>
-        <td class="px-4 py-3 text-sm font-medium text-gray-900">${formatCurrency(order.total_price)}</td>
-        <td class="px-4 py-3 text-sm text-gray-700">${(order.weight && !isNaN(parseFloat(order.weight))) ? parseFloat(order.weight).toFixed(2) + ' kg' : '—'}</td>
-        <td class="px-4 py-3 text-sm"><span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(order.status)}">${order.status || 'Processing'}</span></td>
-        <td class="px-4 py-3 text-sm text-gray-600">${order.payment_method || '—'} (${order.payment_status || 'N/A'})</td>
-        <td class="px-4 py-3 text-sm text-gray-600">${order.delivery_type || '—'}</td>
-        <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">${formatDate(order.created_at)}</td>
-        <td class="px-4 py-3 text-sm font-medium space-x-2 whitespace-nowrap">
-          <button onclick="openEditModal(${order.id})" class="text-blue-600 hover:text-blue-900" title="Edit Order"><i class="fas fa-edit"></i></button>
-          <button onclick="deleteOrder(${order.id})" class="text-red-600 hover:text-red-900" title="Delete Order"><i class="fas fa-trash"></i></button>
+        <td class="px-6 py-4 text-sm font-medium text-gray-900">#${order.id}</td>
+        <td class="px-6 py-4 text-sm text-gray-500">${order.customer_name}</td>
+        <td class="px-6 py-4 text-sm text-green-600"><a href="tel:${order.phone}">${order.phone}</a></td>
+        <td class="px-6 py-4 text-sm text-gray-500">${order.address || '—'}</td>
+        <td class="px-6 py-4 text-sm text-gray-500">${itemsList}</td>
+        <td class="px-6 py-4 text-sm font-medium text-gray-900">${formatCurrency(order.total_price)}</td>
+        <td class="px-6 py-4 text-sm text-gray-900">${order.weight ? order.weight.toFixed(2) + ' kg' : '—'}</td>
+        <td class="px-6 py-4 text-sm">${order.status || 'Processing'}</td>
+        <td class="px-6 py-4 text-sm text-gray-600">${order.payment_method || '—'}</td>
+        <td class="px-6 py-4 text-sm text-gray-600">${order.delivery_type || '—'}</td>
+        <td class="px-6 py-4 text-right text-sm font-medium space-x-2">
+          <button onclick="editOrder(${order.id})" class="text-green-600 hover:text-green-900"><i class="fas fa-edit"></i></button>
+          <button onclick="deleteOrder(${order.id})" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
         </td>`;
       ordersTableBody.appendChild(row);
     });
   };
 
-  function getStatusColor(status) {
-    status = (status || '').toLowerCase();
-    if (status === 'delivered' || status === 'completed') return 'bg-green-100 text-green-800';
-    if (status === 'shipped' || status === 'processing') return 'bg-yellow-100 text-yellow-800';
-    if (status === 'cancelled' || status === 'failed' || status === 'payment failed') return 'bg-red-100 text-red-800';
-    if (status === 'pending') return 'bg-gray-100 text-gray-800';
-    return 'bg-blue-100 text-blue-800'; // Default for other statuses
-  }
-
   const fetchOrders = async () => {
-    console.log("Fetching orders...");
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/orders`, {
-        credentials: 'include', // Crucial for sending session cookies
-        cache: 'no-store'     // Ensure fresh data
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ error: 'Failed to fetch orders and parse error response.' }));
-        throw new Error(errorData.error || `Server error: ${res.status} ${res.statusText}`);
-      }
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders`, { credentials: 'include',cache: 'no-store' } );
+      if (!res.ok) throw new Error('Failed to fetch orders');
       const orders = await res.json();
-      console.log("Orders received:", orders);
       renderOrders(orders);
+      noOrders.classList.toggle('hidden', orders.length !== 0);
     } catch (err) {
-      console.error("Fetch orders error:", err);
-      showFetchError(err.message || "Failed to load orders. Check connection or try logging in again.");
-      if (err.message.toLowerCase().includes('unauthorized') || err.message.includes('403')) {
-        logout(); // If unauthorized, force logout
-      }
+      showError("Failed to load orders.");
+      //logout();
     } finally {
       setLoading(false);
     }
   };
 
-  const showLoginError = (msg) => {
-    loginErrorEl.textContent = msg;
-    loginErrorEl.classList.remove('hidden');
-    setTimeout(() => loginErrorEl.classList.add('hidden'), 5000);
+  const showError = (msg) => {
+    loginError.textContent = msg;
+    loginError.classList.remove('hidden');
+    setTimeout(() => loginError.classList.add('hidden'), 5000);
   };
 
   loginForm.addEventListener('submit', async (e) => {
@@ -300,32 +161,21 @@
     const password = document.getElementById('password').value;
     loginBtn.disabled = true;
     loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Logging in...';
-    loginErrorEl.classList.add('hidden');
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Send cookies
+        credentials: 'include',
         body: JSON.stringify({ username, password })
       });
-      
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || `Login failed: ${res.status}`);
-      }
-      
-      console.log("Login successful:", data);
+      if (!res.ok) throw new Error('Invalid login');
       loginSection.classList.add('hidden');
       ordersSection.classList.remove('hidden');
-      adminUserInfoEl.textContent = `Logged in as: ${data.username || 'Admin'}`;
       await fetchOrders();
-      if (autoRefreshIntervalId) clearInterval(autoRefreshIntervalId); // Clear previous interval if any
-      autoRefreshIntervalId = setInterval(fetchOrders, 90000); // Refresh every 90 seconds
+      setInterval(fetchOrders, 90000);
     } catch (err) {
-      console.error("Login error:", err);
-      showLoginError(err.message || "An unexpected error occurred during login.");
+      showError(err.message);
     } finally {
       loginBtn.disabled = false;
       loginBtn.innerHTML = 'Login';
@@ -333,166 +183,76 @@
   });
 
   document.getElementById('logoutButton').addEventListener('click', async () => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/logout`, {
-        method: 'POST',
-        credentials: 'include' // Send cookies
-      });
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        console.warn("Logout request failed on server:", errorData.error || res.status);
-      }
-    } catch (err) {
-      console.error("Error during logout fetch:", err);
-    } finally {
-      logout(); // Always perform client-side logout
-    }
+    await fetch(`${API_BASE_URL}/api/admin/logout`, {
+      method: 'POST',
+      credentials: 'include'
+    });
+    logout();
   });
 
   function logout() {
-    if (autoRefreshIntervalId) clearInterval(autoRefreshIntervalId);
-    autoRefreshIntervalId = null;
     ordersSection.classList.add('hidden');
     loginSection.classList.remove('hidden');
-    adminUserInfoEl.textContent = '';
     loginForm.reset();
-    console.log("Logged out from client-side.");
   }
 
-  window.deleteOrder = async (id) => { // Make it globally accessible
-    if (!confirm(`Are you sure you want to delete order #${id}? This action cannot be undone.`)) return;
+  async function deleteOrder(id) {
+    if (!confirm("Are you sure to delete this order?")) return;
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/orders/${id}`, {
         method: 'DELETE',
         credentials: 'include'
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || `Failed to delete order: ${res.status}`);
+      if (!res.ok) throw new Error("Failed to delete order");
+      await fetchOrders();
+    } catch (err) {
+      alert("Delete failed");
+    }
+  }
+
+  async function editOrder(id) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders/${id}`, {
+        credentials: 'include'
+      });
+      if (!res.ok) throw new Error("Failed to fetch order");
+      const order = await res.json();
+
+      const newAddress = prompt("Enter new address:", order.address || '');
+      const newStatus = prompt("Enter new status (Processing / Delivered):", order.status || 'Processing');
+      const newTotal = prompt("Enter new total price:", order.total_price);
+      const newWeight = prompt("Enter new weight (kg):", order.weight || '0');
+
+      if (newAddress === null || newStatus === null || newTotal === null || newWeight === null) return;
+
+      const updatedData = {
+        items: order.items,
+        address: newAddress.trim() || order.address,
+        status: newStatus.trim() || order.status,
+        total_price: newTotal.trim() ? parseFloat(newTotal) : order.total_price,
+        weight: newWeight.trim() ? parseFloat(newWeight) : order.weight
+      };
+
+      const updateRes = await fetch(`${API_BASE_URL}/api/admin/orders/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(updatedData)
+      });
+
+      if (!updateRes.ok) {
+        const errorData = await updateRes.json();
+        throw new Error(errorData.error || 'Failed to update order');
       }
-      alert(data.message || 'Order deleted successfully!');
-      await fetchOrders(); // Refresh the list
+
+      const data = await updateRes.json();
+      alert(data.message || 'Order updated!');
+      fetchOrders();
     } catch (err) {
-      console.error("Delete order error:", err);
-      alert("Delete failed: " + err.message);
+      console.error(err);
+      alert("Failed to edit order. " + err.message);
     }
   }
-
-  // --- Edit Modal Logic ---
-  function closeModal() {
-    editOrderModal.style.display = "none";
-    editOrderForm.reset();
-    editErrorEl.classList.add('hidden');
-  }
-
-  window.onclick = function(event) {
-    if (event.target == editOrderModal) {
-      closeModal();
-    }
-  }
-  
-  window.openEditModal = async (orderId) => {
-    document.getElementById('editingOrderId').value = orderId;
-    document.getElementById('editOrderId').textContent = `#${orderId}`;
-    editErrorEl.classList.add('hidden');
-
-    try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/orders/${orderId}`, { credentials: 'include' });
-        if (!res.ok) {
-            const errData = await res.json();
-            throw new Error(errData.error || `Failed to fetch order details: ${res.status}`);
-        }
-        const order = await res.json();
-
-        document.getElementById('edit-customer-name').value = order.customer_name || '';
-        document.getElementById('edit-phone').value = order.phone || '';
-        document.getElementById('edit-address').value = order.address || '';
-        document.getElementById('edit-total-price').value = order.total_price !== null ? parseFloat(order.total_price).toFixed(2) : '';
-        document.getElementById('edit-weight').value = order.weight !== null ? parseFloat(order.weight).toFixed(2) : '';
-        document.getElementById('edit-status').value = order.status || 'Processing';
-        document.getElementById('edit-payment-status').value = order.payment_status || 'pending';
-        document.getElementById('edit-items').value = JSON.stringify(order.items || [], null, 2);
-
-        editOrderModal.style.display = "block";
-    } catch (err) {
-        console.error("Error fetching order for edit:", err);
-        alert("Failed to load order details for editing: " + err.message);
-    }
-  };
-
-  editOrderForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const orderId = document.getElementById('editingOrderId').value;
-    editErrorEl.classList.add('hidden');
-    
-    let itemsPayload;
-    try {
-        itemsPayload = JSON.parse(document.getElementById('edit-items').value);
-        if (!Array.isArray(itemsPayload)) throw new Error("Items must be an array.");
-    } catch (parseError) {
-        editErrorEl.textContent = "Items field contains invalid JSON: " + parseError.message;
-        editErrorEl.classList.remove('hidden');
-        return;
-    }
-
-    const updatedData = {
-        customer_name: document.getElementById('edit-customer-name').value.trim(),
-        phone: document.getElementById('edit-phone').value.trim(),
-        address: document.getElementById('edit-address').value.trim(),
-        total_price: parseFloat(document.getElementById('edit-total-price').value),
-        weight: parseFloat(document.getElementById('edit-weight').value),
-        status: document.getElementById('edit-status').value,
-        payment_status: document.getElementById('edit-payment-status').value,
-        items: itemsPayload
-    };
-
-    try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/orders/${orderId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(updatedData)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            throw new Error(data.error || `Failed to update order: ${res.status}`);
-        }
-        alert(data.message || 'Order updated successfully!');
-        closeModal();
-        await fetchOrders();
-    } catch (err) {
-        console.error("Update order error:", err);
-        editErrorEl.textContent = "Update failed: " + err.message;
-        editErrorEl.classList.remove('hidden');
-    }
-  });
-
-  // Initial check: if already "logged in" (e.g. session cookie exists and is valid)
-  // This can be done by trying to fetch some protected admin data.
-  async function checkInitialLoginState() {
-    try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/dashboard`, { credentials: 'include' }); // A simple protected route
-        if (res.ok) {
-            const data = await res.json();
-            console.log("Session seems active:", data);
-            loginSection.classList.add('hidden');
-            ordersSection.classList.remove('hidden');
-            adminUserInfoEl.textContent = `Logged in as: ${data.user || 'Admin'}`;
-            await fetchOrders();
-            if (autoRefreshIntervalId) clearInterval(autoRefreshIntervalId);
-            autoRefreshIntervalId = setInterval(fetchOrders, 90000);
-        } else {
-            console.log("No active session or session expired.");
-            logout(); // Ensure clean state if check fails
-        }
-    } catch (err) {
-        console.error("Error checking initial login state:", err);
-        logout(); // Ensure clean state on error
-    }
-  }
-
-  checkInitialLoginState();
-
 </script>
 </body>
 </html>

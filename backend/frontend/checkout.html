@@ -145,10 +145,10 @@
         <div class="shipping-info">
           <p><strong>Indicative Shipping Charges:</strong></p>
           <ul class="list-disc pl-5 mt-1 text-sm">
-            <li>Within Guntur: ₹50 per kg (min charge ₹50).</li>
-            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg.</li>
-            <li>Other States (Courier): Approx. ₹150 per kg.</li>
-            <li>Actual charges may vary and will be confirmed.</li>
+            <li>Within Guntur: Min. ₹50 (₹50 per kg, actual weight).</li>
+            <li>Andhra Pradesh / Telangana (Courier): Approx. ₹80 per kg (charged per full kg).</li>
+            <li>Other States (Courier): Approx. ₹150 per kg (charged per full kg).</li>
+            <li>Actual charges will be calculated and shown in Order Summary.</li>
           </ul>
         </div>
       </form>
@@ -184,14 +184,13 @@
             <span>Online Payment (Cards, UPI, NetBanking via Razorpay)</span>
           </label>
         </div>
-        <!-- Add other payment methods like COD if needed -->
       </div>
       <button type="button" id="place-order-btn" class="place-order-btn">
         <span id="btn-spinner" class="loading-spinner hidden"></span>
         <i id="btn-icon" class="fas fa-shield-alt mr-2"></i>
         <span id="btn-text">Proceed to Secure Payment</span>
       </button>
-      <a href="menu.html" class="back-to-cart"> <!-- Changed to menu.html, assuming cart is part of menu or separate -->
+      <a href="menu.html" class="back-to-cart"> 
         <i class="fas fa-arrow-left mr-1"></i> Back to Menu
       </a>
     </div>
@@ -211,30 +210,31 @@
     let currentTotalWeight = 0;
     let currentGrandTotal = 0;
     let isProcessingOrder = false;
-    let razorpayKeyId = ''; // To be fetched
+    let razorpayKeyId = ''; 
 
-    // DOM Elements
     const el = (id) => document.getElementById(id);
     const placeOrderBtn = el('place-order-btn');
     const btnSpinner = el('btn-spinner');
     const btnIcon = el('btn-icon');
     const btnText = el('btn-text');
 
-    // Utility to safely parse weight string (e.g., "500g", "1kg", "1 kg", "0.5 kg") to grams
-    function parseWeightToGrams(weightStr) {
-        if (typeof weightStr !== 'string' && typeof weightStr !== 'number') return 1000; // Default 1kg if invalid
-        if (typeof weightStr === 'number') return weightStr >= 50 ? weightStr : weightStr * 1000; // Assume grams if > 50, else kg
+    function parseWeightToGrams(weightInput) {
+        if (weightInput === null || typeof weightInput === 'undefined') return 1000; // Default to 1kg if undefined
+        
+        let weightStr = String(weightInput).toLowerCase().trim();
+        let value = parseFloat(weightStr.replace(/[^0-9.]/g, '')); // Extract numeric part
 
-        const cleanedStr = weightStr.toLowerCase().replace(/\s+/g, '');
-        let value = parseFloat(cleanedStr);
-        if (isNaN(value)) return 1000; // Default if number parsing fails
+        if (isNaN(value)) return 1000; // Default if no valid number found
 
-        if (cleanedStr.includes('kg')) return value * 1000;
-        if (cleanedStr.includes('g')) return value;
-        // If no unit, assume grams if value seems like grams (e.g., > 50), else assume kg
-        return value > 50 ? value : value * 1000;
+        if (weightStr.includes('kg')) {
+            return value * 1000;
+        } else if (weightStr.includes('g')) {
+            return value;
+        }
+        // If no unit, try to infer: if value is small (e.g. < 50), assume kg, else grams
+        // This heuristic might need adjustment based on typical product weights
+        return value < 50 ? value * 1000 : value; 
     }
-
 
     async function fetchRazorpayConfig() {
         try {
@@ -243,10 +243,10 @@
             const config = await response.json();
             if (!config.razorpayKeyId) throw new Error('Razorpay Key ID not found in config.');
             razorpayKeyId = config.razorpayKeyId;
-            console.log("Razorpay Key ID fetched:", razorpayKeyId.substring(0,10) + "...");
+            console.log("Razorpay Key ID fetched:", razorpayKeyId ? razorpayKeyId.substring(0,10) + "..." : "NOT FOUND");
         } catch (error) {
             console.error("Error fetching Razorpay config:", error);
-            showToast("Error initializing payment system. Please try refreshing. " + error.message, true);
+            showToast("Error initializing payment system. Please refresh. " + error.message, true, 5000);
             disableOrderButton("Payment system error");
         }
     }
@@ -254,29 +254,36 @@
     function calculateTotalWeight() {
       if (!cart || cart.length === 0) return 0;
       const totalGrams = cart.reduce((sum, item) => {
-        const itemWeightInGrams = parseWeightToGrams(item.weight); // Use robust parsing
+        const itemWeightInGrams = parseWeightToGrams(item.weight);
         const quantity = Number(item.quantity) || 1;
         return sum + (itemWeightInGrams * quantity);
       }, 0);
-      return Math.max(0.1, totalGrams / 1000); // Return in KG, ensure minimum 0.1kg if items exist
+      // Return in KG, ensure minimum non-zero if items exist but weight is tiny
+      return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0; 
     }
 
     function calculateShippingCost(state, city, deliveryType) {
-      const weightInKg = currentTotalWeight;
-      if (weightInKg === 0) return 0;
+        const weightInKg = currentTotalWeight; // Uses the globally stored currentTotalWeight
+        if (weightInKg <= 0) return 0; // No shipping for zero or negative weight
 
-      const st = (state || "").toLowerCase().trim();
-      const ct = (city || "").toLowerCase().trim();
+        const st = (state || "").toLowerCase().trim();
+        const ct = (city || "").toLowerCase().trim();
+        let cost = 0;
 
-      if (deliveryType === 'guntur' || (ct.includes("guntur") && st.includes("andhra pradesh"))) {
-        return Math.max(50, Math.ceil(weightInKg) * 50); // Min 50, then 50 per kg (rounded up)
-      }
-      // Courier charges
-      if (st.includes("andhra pradesh") || st.includes("telangana")) {
-        return Math.ceil(weightInKg) * 80; // 80 per kg (rounded up)
-      }
-      return Math.ceil(weightInKg) * 150; // 150 per kg for other states (rounded up)
+        if (deliveryType === 'guntur' || (ct.includes("guntur") && st.includes("andhra pradesh"))) {
+            // For Guntur: Min. ₹50. Then ₹50 per actual kg.
+            cost = weightInKg * 50;
+            cost = Math.max(cost, 50); // Ensure minimum of ₹50
+        } else if (st.includes("andhra pradesh") || st.includes("telangana")) {
+            // For other AP/Telangana: ₹80 per kg (charged per full kg block)
+            cost = Math.ceil(weightInKg) * 80;
+        } else {
+            // Other states: ₹150 per kg (charged per full kg block)
+            cost = Math.ceil(weightInKg) * 150;
+        }
+        return parseFloat(cost.toFixed(2)); // Return as a number with 2 decimal places
     }
+
 
     function validateField(elementId, errorElementId, validationFn, errorMessage) {
         const element = el(elementId);
@@ -319,7 +326,7 @@
       const icon = toast.querySelector('.toast-icon');
       const msgEl = toast.querySelector('.toast-message');
 
-      toast.className = 'toast'; // Reset classes
+      toast.className = 'toast'; 
       if (isError) toast.classList.add('error');
       
       msgEl.textContent = message;
@@ -339,20 +346,20 @@
         ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).textContent = '₹0.00');
         el('order-weight').textContent = '0.00 kg';
         disableOrderButton("Cart is empty");
+        currentTotalWeight = 0; // Reset global weight
         return;
       }
       enableOrderButton();
 
-
-      // Use a map to combine items with the same ID and weight for display and subtotal calculation
       const combinedCartMap = new Map();
       cart.forEach(item => {
-        const key = `${item.id}-${item.weight || 'standard'}`; // Create a unique key
+        const key = `${item.id}-${item.weight || 'standard'}`; 
         const qty = Number(item.quantity) || 1;
+        const price = Number(item.price) || 0;
         if (combinedCartMap.has(key)) {
           combinedCartMap.get(key).quantity += qty;
         } else {
-          combinedCartMap.set(key, { ...item, quantity: qty });
+          combinedCartMap.set(key, { ...item, quantity: qty, price: price });
         }
       });
       const combinedCart = Array.from(combinedCartMap.values());
@@ -364,7 +371,7 @@
         </div>`).join('');
 
       currentSubtotal = combinedCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-      currentTotalWeight = calculateTotalWeight();
+      currentTotalWeight = calculateTotalWeight(); // This must be called before calculateShippingCost
       currentShippingCost = (stateVal && cityVal) ? calculateShippingCost(stateVal, cityVal, deliveryTypeVal) : 0;
       currentGrandTotal = currentSubtotal + currentShippingCost;
 
@@ -382,19 +389,18 @@
         btnText.textContent = processing ? "Processing..." : text;
     }
     function disableOrderButton(text = "Cannot Place Order") {
-        setOrderButtonState(true, text); // Uses processing state to also disable
-        placeOrderBtn.disabled = true; // Ensure it's truly disabled
+        setOrderButtonState(true, text); 
+        placeOrderBtn.disabled = true; 
         btnText.textContent = text;
-        btnSpinner.classList.add('hidden'); // No spinner if just disabled
-        btnIcon.classList.remove('hidden'); // Show icon
+        btnSpinner.classList.add('hidden'); 
+        btnIcon.classList.remove('hidden'); 
     }
     function enableOrderButton() {
         setOrderButtonState(false);
     }
 
-
     document.addEventListener('DOMContentLoaded', async () => {
-      await fetchRazorpayConfig(); // Fetch key early
+      await fetchRazorpayConfig(); 
 
       try {
         const cartData = localStorage.getItem("brahminFoodsCart");
@@ -408,31 +414,30 @@
 
       if (!cart || cart.length === 0) {
         showToast("Your cart is empty. Redirecting to menu...", true, 4000);
-        setTimeout(() => window.location.href = 'menu.html', 3000); // Or your main product page
+        setTimeout(() => window.location.href = 'menu.html', 3000);
         disableOrderButton("Cart is empty");
-        updateOrderSummary(); // To show "Cart is empty" message in summary
+        updateOrderSummary(); 
         return;
       }
 
-      // Event Listeners for form fields to update summary
-      ['full-name', 'phone', 'address', 'city', 'pincode', 'other-state', 'delivery-type', 'state'].forEach(id => {
+      ['full-name', 'phone', 'address', 'city', 'pincode', 'other-state', 'delivery-type', 'state', 'agree-courier'].forEach(id => {
         const element = el(id);
         if (element) {
-          const eventType = element.tagName === 'SELECT' ? 'change' : 'input';
+          const eventType = (element.tagName === 'SELECT' || element.type === 'checkbox') ? 'change' : 'input';
           element.addEventListener(eventType, updateOrderSummary);
         }
       });
 
       el('state').addEventListener('change', function () {
         el('other-state-container').classList.toggle('hidden', this.value !== 'Other');
-        if (this.value !== 'Other') el('other-state').value = ''; // Clear if not "Other"
+        if (this.value !== 'Other') el('other-state').value = '';
         updateOrderSummary();
       });
       
       el('delivery-type').addEventListener('change', function () {
         const isCourier = this.value === 'courier';
         el('courier-fields').classList.toggle('hidden', !isCourier);
-        if (!isCourier) el('agree-courier').checked = false; // Uncheck if not courier
+        if (!isCourier) el('agree-courier').checked = false; 
         updateOrderSummary();
       });
 
@@ -440,7 +445,7 @@
       el('pincode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
 
       placeOrderBtn.addEventListener('click', handlePlaceOrder);
-      updateOrderSummary(); // Initial calculation
+      updateOrderSummary(); 
     });
 
     async function handlePlaceOrder() {
@@ -453,11 +458,10 @@
         showToast("Please correct the errors in the form.", true);
         return;
       }
-      if (currentGrandTotal <= 0 && cart.length > 0) { // Check for non-zero total if cart has items
+      if (currentGrandTotal <= 0 && cart.length > 0) {
           showToast("Order total is zero. Cannot proceed with payment.", true);
           return;
       }
-
 
       setOrderButtonState(true, "Initiating Order...");
 
@@ -465,32 +469,30 @@
       const fullAddress = `${el('address').value.trim()}, ${el('city').value.trim()}, ${stateValue}, ${el('pincode').value.trim()}${el('landmark').value.trim() ? ', Landmark: ' + el('landmark').value.trim() : ''}`;
       
       const orderPayload = {
-        items: cart.map(item => ({ // Send clean item data
+        items: cart.map(item => ({ 
             id: item.id,
-            name: item.name?.en || item.name, // Handle localized name if present
-            price: item.price,
-            quantity: item.quantity,
-            weight: item.weight
+            name: item.name?.en || item.name, 
+            price: parseFloat(item.price) || 0, // Ensure price is a number
+            quantity: parseInt(item.quantity, 10) || 1, // Ensure quantity is an int
+            weight: item.weight // Keep weight as is, backend might parse or use as string
         })),
         subtotal: currentSubtotal,
         shipping: currentShippingCost,
         total: currentGrandTotal,
         weight: currentTotalWeight,
         deliveryType: el('delivery-type').value,
-        paymentMethod: el('online-payment').checked ? 'Online' : 'Other', // Assuming online for now
+        paymentMethod: el('online-payment').checked ? 'Online' : 'Other', 
         customerInfo: {
           name: el('full-name').value.trim(),
           phone: el('phone').value.trim(),
           address: fullAddress,
-          // Could add city, state, pincode separately if your backend needs them
         }
       };
       console.log("Order Payload to Backend (Step 1):", JSON.stringify(orderPayload, null, 2));
 
-      let internalDbOrderId; // To store the ID from our database
+      let internalDbOrderId; 
 
       try {
-        // Step 1: Create order in your DB
         setOrderButtonState(true, "Saving Order...");
         const orderRes = await fetch(`${API_BASE_URL}/api/orders`, {
           method: 'POST',
@@ -500,39 +502,38 @@
         
         const orderResult = await orderRes.json();
         if (!orderRes.ok || !orderResult.success) {
-          throw new Error(orderResult.error || orderResult.details || "Failed to save order details. Please try again.");
+          // Use details from backend if available, otherwise fallback
+          const errorDetail = orderResult.details || orderResult.error || (orderRes.statusText || "Failed to save order details. Please try again.");
+          throw new Error(errorDetail);
         }
-        internalDbOrderId = orderResult.orderId; // Get the internal order ID
+        internalDbOrderId = orderResult.orderId; 
         console.log("DB Order Created (Step 1 Result):", orderResult);
 
-
-        // Step 2: Create Razorpay order linked to your DB order
         setOrderButtonState(true, "Preparing Payment...");
         const razorpayOrderRes = await fetch(`${API_BASE_URL}/api/orders/create-razorpay-order`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            amount: currentGrandTotal, // Send the final grand total
+            amount: currentGrandTotal, 
             internal_order_id: internalDbOrderId 
           })
         });
         
         const razorpayOrderResult = await razorpayOrderRes.json();
         if (!razorpayOrderRes.ok || !razorpayOrderResult.success) {
-          throw new Error(razorpayOrderResult.error || razorpayOrderResult.details || "Failed to prepare payment gateway. Please try again.");
+          const errorDetail = razorpayOrderResult.details || razorpayOrderResult.error || (razorpayOrderRes.statusText || "Failed to prepare payment gateway. Please try again.");
+          throw new Error(errorDetail);
         }
         console.log("Razorpay Order Created (Step 2 Result):", razorpayOrderResult);
 
-        // Step 3: Initialize Razorpay Checkout
         const options = {
-          key: razorpayKeyId, // Fetched at page load
-          amount: razorpayOrderResult.amount, // Amount in paise from Razorpay order
+          key: razorpayKeyId, 
+          amount: razorpayOrderResult.amount, 
           currency: razorpayOrderResult.currency || "INR",
           name: "Brahmin Foods",
           description: `Order Payment for #${internalDbOrderId}`,
-          order_id: razorpayOrderResult.razorpay_order_id, // Razorpay's order_id
+          order_id: razorpayOrderResult.razorpay_order_id, 
           handler: async function (response) {
-            // This function is called when payment is successful
             setOrderButtonState(true, "Verifying Payment...");
             console.log("Razorpay Payment Response (Handler):", response);
             try {
@@ -543,25 +544,25 @@
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_signature: response.razorpay_signature,
-                  internal_order_id: internalDbOrderId // Pass your DB order ID
+                  internal_order_id: internalDbOrderId 
                 })
               });
               
               const verificationResult = await verifyRes.json();
               if (!verifyRes.ok || !verificationResult.success) {
-                throw new Error(verificationResult.error || verificationResult.details || "Payment verification failed on server.");
+                 const errorDetail = verificationResult.details || verificationResult.error || (verifyRes.statusText || "Payment verification failed on server.");
+                throw new Error(errorDetail);
               }
 
               showToast("Payment successful! Your order is confirmed.", false, 5000);
-              localStorage.removeItem("brahminFoodsCart"); // Clear cart on success
+              localStorage.removeItem("brahminFoodsCart"); 
               cart = [];
               updateOrderSummary();
-              // Redirect to an order confirmation page
               setTimeout(() => window.location.href = `order_confirmation.html?orderId=${internalDbOrderId}&paymentId=${response.razorpay_payment_id}`, 1500);
             } catch (err) {
               console.error("Payment Verification Error (handler):", err);
               showToast(`Payment verification failed: ${err.message}. Please contact support with Order ID: ${internalDbOrderId} and Payment ID: ${response.razorpay_payment_id}`, true, 8000);
-              setOrderButtonState(false, "Retry Payment"); // Allow retry or guide user
+              setOrderButtonState(false, "Retry Payment"); 
             }
           },
           modal: {
@@ -569,12 +570,11 @@
               console.log("Razorpay modal dismissed by user.");
               showToast("Payment was cancelled.", true);
               setOrderButtonState(false, "Proceed to Secure Payment");
-              // Optionally, you might want to mark the order as 'Payment Cancelled' on your backend.
             }
           },
           prefill: {
             name: orderPayload.customerInfo.name,
-            email: "", // Optional: el('email') ? el('email').value : undefined,
+            email: "", 
             contact: orderPayload.customerInfo.phone
           },
           theme: { color: "#1A5D1A" }
@@ -582,15 +582,12 @@
 
         const rzpInstance = new Razorpay(options);
         
-        // Handle Razorpay errors more gracefully
         rzpInstance.on('payment.failed', function (response){
             console.error("Razorpay Payment Failed Event:", response.error);
             showToast(
-                `Payment Failed: ${response.error.description} (Reason: ${response.error.reason}). Please try again or contact support. Error Code: ${response.error.code}`,
+                `Payment Failed: ${response.error.description || 'Unknown error'} (Reason: ${response.error.reason || 'N/A'}). Please try again or contact support. Error Code: ${response.error.code || 'N/A'}`,
                 true, 8000
             );
-            // Log detailed error to your server if possible
-            // fetch(`${API_BASE_URL}/api/log-payment-failure`, { method: 'POST', body: JSON.stringify({orderId: internalDbOrderId, error: response.error})});
             setOrderButtonState(false, "Retry Payment");
         });
         
@@ -603,7 +600,6 @@
         setOrderButtonState(false, "Try Placing Order Again");
       }
     }
-
   </script>
 </body>
 </html>
