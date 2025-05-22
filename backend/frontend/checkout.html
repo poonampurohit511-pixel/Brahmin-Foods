@@ -133,7 +133,10 @@
           <div class="error-message" id="delivery-type-error">Please select a delivery type.</div>
         </div>
         <div id="courier-fields" class="hidden">
-          <!-- Courier Preference Field Removed -->
+          <div class="form-group">
+            <label for="courier-preference">Courier Preference (Optional)</label>
+            <input type="text" id="courier-preference" placeholder="e.g. DTDC, BlueDart, India Post">
+          </div>
           <div class="form-group">
             <label class="flex items-center">
               <input type="checkbox" id="agree-courier">
@@ -210,7 +213,7 @@
     let currentTotalWeight = 0;
     let currentGrandTotal = 0;
     let isProcessingOrder = false;
-    let razorpayKeyId = '';
+    let razorpayKeyId = ''; 
 
     const el = (id) => document.getElementById(id);
     const placeOrderBtn = el('place-order-btn');
@@ -223,12 +226,6 @@
     const courierFieldsDiv = el('courier-fields');
     const agreeCourierCheckbox = el('agree-courier');
 
-    function generateUUIDv4() {
-        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-            const r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-            return v.toString(16);
-        });
-    }
 
     function parseWeightToGrams(weightInput) {
         if (weightInput === null || typeof weightInput === 'undefined') return 1000;
@@ -240,6 +237,21 @@
         return value < 50 ? value * 1000 : value; 
     }
 
+    async function fetchRazorpayConfig() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/config`);
+            if (!response.ok) throw new Error('Failed to fetch payment configuration.');
+            const config = await response.json();
+            if (!config.razorpayKeyId) throw new Error('Razorpay Key ID not found in config.');
+            razorpayKeyId = config.razorpayKeyId;
+            console.log("Razorpay Key ID fetched:", razorpayKeyId ? razorpayKeyId.substring(0,10) + "..." : "NOT FOUND");
+        } catch (error) {
+            console.error("Error fetching Razorpay config:", error);
+            showToast("Error initializing payment system. Please refresh. " + error.message, true, 5000);
+            disableOrderButton("Payment system error");
+        }
+    }
+
     function calculateTotalWeight() {
       if (!cart || cart.length === 0) return 0;
       const totalGrams = cart.reduce((sum, item) => {
@@ -247,12 +259,13 @@
         const quantity = Number(item.quantity) || 1;
         return sum + (itemWeightInGrams * quantity);
       }, 0);
-      return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0;
+      return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0; 
     }
 
     function calculateShippingCost(state, city, deliveryType) {
         const weightInKg = currentTotalWeight;
         if (weightInKg <= 0) return 0;
+
         const st = (state || "").toLowerCase().trim();
         const ct = (city || "").toLowerCase().trim();
         let cost = 0;
@@ -261,30 +274,50 @@
         const rateOthers = 150;
 
         if (deliveryType === 'guntur') {
-            cost = Math.max(rateGuntur, Math.ceil(weightInKg) * rateGuntur);
+            if (weightInKg <= 1) {
+                cost = rateGuntur; // Flat rate up to 1kg
+            } else {
+                cost = weightInKg * rateGuntur; // Per kg rate for > 1kg
+            }
+            cost = Math.max(cost, rateGuntur); // Ensure minimum if weight is very low but >0
         } else if (deliveryType === 'courier') {
             if (st.includes("andhra pradesh") || st.includes("telangana")) {
-                cost = Math.max(rateApTs, Math.ceil(weightInKg) * rateApTs);
-            } else {
-                cost = Math.max(rateOthers, Math.ceil(weightInKg) * rateOthers);
+                if (weightInKg <= 1) {
+                    cost = rateApTs; // Flat rate up to 1kg
+                } else {
+                    cost = weightInKg * rateApTs; // Per kg rate for > 1kg
+                }
+            } else { // Other states
+                if (weightInKg <= 1) {
+                    cost = rateOthers; // Flat rate up to 1kg
+                } else {
+                    cost = weightInKg * rateOthers; // Per kg rate for > 1kg
+                }
             }
         } else {
+            // Fallback for unselected/invalid delivery type - should ideally not be reached
+            // if validation for deliveryType is in place.
+            // For safety, apply a generic courier logic or a default.
+            // This specific fallback might need review based on how strictly you want to enforce selection.
              if (ct.includes("guntur") && st.includes("andhra pradesh")) {
-                cost = Math.max(rateGuntur, Math.ceil(weightInKg) * rateGuntur);
+                cost = (weightInKg <=1) ? rateGuntur : weightInKg * rateGuntur;
+                cost = Math.max(cost, rateGuntur);
             } else if (st.includes("andhra pradesh") || st.includes("telangana")) {
-                 cost = Math.max(rateApTs, Math.ceil(weightInKg) * rateApTs);
+                 cost = (weightInKg <=1) ? rateApTs : weightInKg * rateApTs;
             } else {
-                 cost = Math.max(rateOthers, Math.ceil(weightInKg) * rateOthers);
+                 cost = (weightInKg <=1) ? rateOthers : weightInKg * rateOthers;
             }
         }
         return parseFloat(cost.toFixed(2));
     }
+
 
     function validateField(elementId, errorElementId, validationFn, errorMessage) {
         const element = el(elementId);
         const errorElement = el(errorElementId);
         const value = element.type === 'checkbox' ? element.checked : element.value;
         const isValid = validationFn(value, element);
+
         element.classList.toggle('error', !isValid);
         if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
         if (errorElement && !isValid) errorElement.textContent = errorMessage;
@@ -302,9 +335,11 @@
         { id: 'state', errId: 'state-error', test: v => v !== '', msg: "Please select your state." },
         { id: 'delivery-type', errId: 'delivery-type-error', test: v => v !== '', msg: "Please select a delivery type."}
       ];
+
       fieldsToValidate.forEach(f => {
         if (!validateField(f.id, f.errId, f.test, f.msg)) isValid = false;
       });
+
       if (el('state').value === 'Other') {
         if (!validateField('other-state', 'other-state-error', v => v.trim().length >= 2, "State name must be at least 2 characters.")) isValid = false;
       }
@@ -329,16 +364,26 @@
     function autoFillDeliveryType() {
         const cityVal = cityInput.value.toLowerCase().trim();
         const stateVal = stateSelect.value; 
+
         if (cityVal === "guntur" && stateVal === "Andhra Pradesh") {
             deliveryTypeSelect.value = "guntur";
         } else if (cityVal || stateVal) { 
+            // Only set to courier if not Guntur, AP and some location info is present
+            // This prevents overriding to 'courier' if fields are initially empty
             if (!(cityVal === "guntur" && stateVal === "Andhra Pradesh") && (cityVal.length > 0 || stateVal.length > 0)) {
                  deliveryTypeSelect.value = "courier";
             }
         }
-        const event = new Event('change', { bubbles: true });
-        deliveryTypeSelect.dispatchEvent(event);
+        // If deliveryTypeSelect.value is still "", the "-- Select Delivery Type --" will remain
+        
+        // Manually trigger change for courier fields visibility
+        const isCourier = deliveryTypeSelect.value === 'courier';
+        courierFieldsDiv.classList.toggle('hidden', !isCourier);
+        if (!isCourier) agreeCourierCheckbox.checked = false;
+
+        updateOrderSummary(); 
     }
+
 
     function updateOrderSummary() {
       const stateVal = stateSelect.value === 'Other' ? el('other-state').value : stateSelect.value;
@@ -350,7 +395,7 @@
         ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).textContent = '₹0.00');
         el('order-weight').textContent = '0.00 kg';
         disableOrderButton("Cart is empty");
-        currentTotalWeight = 0;
+        currentTotalWeight = 0; 
         return;
       }
       enableOrderButton();
@@ -400,14 +445,12 @@
         btnIcon.classList.remove('hidden'); 
     }
     function enableOrderButton() {
-        if (cart && cart.length > 0) {
-            setOrderButtonState(false);
-        } else {
-            disableOrderButton("Cart is empty");
-        }
+        setOrderButtonState(false);
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      await fetchRazorpayConfig(); 
+
       try {
         const cartData = localStorage.getItem("brahminFoodsCart");
         cart = cartData ? JSON.parse(cartData) : [];
@@ -422,12 +465,13 @@
         showToast("Your cart is empty. Redirecting to menu...", true, 4000);
         setTimeout(() => window.location.href = 'menu.html', 3000);
         disableOrderButton("Cart is empty");
-      } else {
-        enableOrderButton();
+        updateOrderSummary(); 
+        return;
       }
 
       cityInput.addEventListener('input', autoFillDeliveryType);
       stateSelect.addEventListener('change', autoFillDeliveryType);
+      
       ['full-name', 'phone', 'address', 'pincode', 'other-state', 'delivery-type', 'agree-courier'].forEach(id => {
         const element = el(id);
         if (element && id !== 'city' && id !== 'state') { 
@@ -435,25 +479,34 @@
           element.addEventListener(eventType, updateOrderSummary);
         }
       });
+      
       deliveryTypeSelect.addEventListener('change', function () {
         const isCourier = this.value === 'courier';
         courierFieldsDiv.classList.toggle('hidden', !isCourier);
         if (!isCourier) agreeCourierCheckbox.checked = false; 
         updateOrderSummary(); 
       });
+
       el('state').addEventListener('change', function () { 
         el('other-state-container').classList.toggle('hidden', this.value !== 'Other');
         if (this.value !== 'Other') el('other-state').value = '';
       });
+
       el('phone').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
       el('pincode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
+
       placeOrderBtn.addEventListener('click', handlePlaceOrder);
+      
       autoFillDeliveryType(); 
-      updateOrderSummary();
+      updateOrderSummary(); 
     });
 
     async function handlePlaceOrder() {
       if (isProcessingOrder) return;
+      if (!razorpayKeyId) {
+          showToast("Payment system is not ready. Please refresh or try again later.", true);
+          return;
+      }
       if (!validateForm()) {
         showToast("Please correct the errors in the form.", true);
         return;
@@ -462,108 +515,140 @@
           showToast("Order total is zero. Cannot proceed with payment.", true);
           return;
       }
-       if (cart.length === 0) {
-          showToast("Your cart is empty. Cannot place an order.", true);
-          return;
-      }
-      setOrderButtonState(true, "Initiating Transaction...");
 
-      const clientTransactionRefId = generateUUIDv4();
+      setOrderButtonState(true, "Initiating Order...");
+
       const stateValue = stateSelect.value === 'Other' ? el('other-state').value.trim() : stateSelect.value;
       const fullAddress = `${el('address').value.trim()}, ${cityInput.value.trim()}, ${stateValue}, ${el('pincode').value.trim()}${el('landmark').value.trim() ? ', Landmark: ' + el('landmark').value.trim() : ''}`;
       
-      const checkoutAttemptDetails = { // No courierPreference here
+      const orderPayload = {
         items: cart.map(item => ({ 
-            id: item.id, name: item.name?.en || item.name, 
-            price: parseFloat(item.price) || 0, quantity: parseInt(item.quantity, 10) || 1, 
+            id: item.id,
+            name: item.name?.en || item.name, 
+            price: parseFloat(item.price) || 0, 
+            quantity: parseInt(item.quantity, 10) || 1, 
             weight: item.weight 
         })),
-        subtotal: currentSubtotal, shipping: currentShippingCost, total: currentGrandTotal,
-        weight: currentTotalWeight, deliveryType: deliveryTypeSelect.value,
-        paymentMethod: el('online-payment').checked ? 'Online' : 'Other',
+        subtotal: currentSubtotal,
+        shipping: currentShippingCost,
+        total: currentGrandTotal,
+        weight: currentTotalWeight,
+        deliveryType: deliveryTypeSelect.value,
+        paymentMethod: el('online-payment').checked ? 'Online' : 'Other', 
         customerInfo: {
-          name: el('full-name').value.trim(), phone: el('phone').value.trim(), address: fullAddress,
+          name: el('full-name').value.trim(),
+          phone: el('phone').value.trim(),
+          address: fullAddress,
         }
       };
-      console.log("Checkout Attempt Details (No Courier Preference):", JSON.stringify(checkoutAttemptDetails, null, 2));
-      console.log("Client Transaction Reference ID:", clientTransactionRefId);
+      console.log("Order Payload to Backend (Step 1):", JSON.stringify(orderPayload, null, 2));
+
+      let internalDbOrderId; 
 
       try {
-        setOrderButtonState(true, "Preparing Payment...");
-        const initPaymentRes = await fetch(`${API_BASE_URL}/api/orders/initiate-payment`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                checkoutDetails: checkoutAttemptDetails,
-                transactionReferenceId: clientTransactionRefId
-            })
+        setOrderButtonState(true, "Saving Order...");
+        const orderRes = await fetch(`${API_BASE_URL}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload)
         });
-        const initPaymentResult = await initPaymentRes.json();
-        if (!initPaymentRes.ok || !initPaymentResult.success) {
-          const errorDetail = initPaymentResult.message || initPaymentResult.details || initPaymentResult.error || "Failed to prepare payment.";
+        
+        const orderResult = await orderRes.json();
+        if (!orderRes.ok || !orderResult.success) {
+          const errorDetail = orderResult.details || orderResult.error || (orderRes.statusText || "Failed to save order details. Please try again.");
           throw new Error(errorDetail);
         }
-        console.log("Payment Initiation Result from Backend:", initPaymentResult);
-        if (initPaymentResult.key_id) razorpayKeyId = initPaymentResult.key_id;
-        else {
-            console.error("Razorpay Key ID not received.");
-            showToast("Payment system config error.", true);
-            setOrderButtonState(false, "Try Again"); return;
+        internalDbOrderId = orderResult.orderId; 
+        console.log("DB Order Created (Step 1 Result):", orderResult);
+
+        setOrderButtonState(true, "Preparing Payment...");
+        const razorpayOrderRes = await fetch(`${API_BASE_URL}/api/orders/create-razorpay-order`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: currentGrandTotal, 
+            internal_order_id: internalDbOrderId 
+          })
+        });
+        
+        const razorpayOrderResult = await razorpayOrderRes.json();
+        if (!razorpayOrderRes.ok || !razorpayOrderResult.success) {
+          const errorDetail = razorpayOrderResult.details || razorpayOrderResult.error || (razorpayOrderRes.statusText || "Failed to prepare payment gateway. Please try again.");
+          throw new Error(errorDetail);
         }
+        console.log("Razorpay Order Created (Step 2 Result):", razorpayOrderResult);
 
         const options = {
-          key: razorpayKeyId, amount: initPaymentResult.amount, currency: initPaymentResult.currency || "INR",
-          name: "Brahmin Foods", description: `Payment for Txn ID: ${clientTransactionRefId.substring(0,15)}...`,
-          order_id: initPaymentResult.razorpay_order_id,
+          key: razorpayKeyId, 
+          amount: razorpayOrderResult.amount, 
+          currency: razorpayOrderResult.currency || "INR",
+          name: "Brahmin Foods",
+          description: `Order Payment for #${internalDbOrderId}`,
+          order_id: razorpayOrderResult.razorpay_order_id, 
           handler: async function (response) {
             setOrderButtonState(true, "Verifying Payment...");
             console.log("Razorpay Payment Response (Handler):", response);
             try {
-              const completeOrderRes = await fetch(`${API_BASE_URL}/api/orders/complete-payment`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
+              const verifyRes = await fetch(`${API_BASE_URL}/api/orders/verify-payment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_signature: response.razorpay_signature,
-                  transactionReferenceId: clientTransactionRefId
+                  internal_order_id: internalDbOrderId 
                 })
               });
-              const completionResult = await completeOrderRes.json();
-              if (!completeOrderRes.ok || !completionResult.success) {
-                 const errorDetail = completionResult.message || "Order creation failed after payment.";
+              
+              const verificationResult = await verifyRes.json();
+              if (!verifyRes.ok || !verificationResult.success) {
+                 const errorDetail = verificationResult.details || verificationResult.error || (verifyRes.statusText || "Payment verification failed on server.");
                 throw new Error(errorDetail);
               }
-              console.log("Order Completion Result:", completionResult);
-              showToast("Payment successful! Order confirmed.", false, 5000);
+
+              showToast("Payment successful! Your order is confirmed.", false, 5000);
               localStorage.removeItem("brahminFoodsCart"); 
-              cart = []; updateOrderSummary();
-              setTimeout(() => window.location.href = `order_confirmation.html?orderId=${completionResult.orderId}&paymentId=${response.razorpay_payment_id}`, 1500);
+              cart = [];
+              updateOrderSummary();
+              setTimeout(() => window.location.href = `order_confirmation.html?orderId=${internalDbOrderId}&paymentId=${response.razorpay_payment_id}`, 1500);
             } catch (err) {
-              console.error("Order Completion Error (handler):", err);
-              const supportMessage = `Critical Error: ${err.message}. Payment might have succeeded. Contact support with Payment ID: ${response.razorpay_payment_id} & Txn Ref: ${clientTransactionRefId}`;
-              showToast(supportMessage, true, 15000);
-              setOrderButtonState(false, "Contact Support!"); 
+              console.error("Payment Verification Error (handler):", err);
+              showToast(`Payment verification failed: ${err.message}. Please contact support with Order ID: ${internalDbOrderId} and Payment ID: ${response.razorpay_payment_id}`, true, 8000);
+              setOrderButtonState(false, "Retry Payment"); 
             }
           },
-          modal: { ondismiss: function() {
-              console.log("Razorpay modal dismissed."); showToast("Payment cancelled.", true);
+          modal: {
+            ondismiss: function() {
+              console.log("Razorpay modal dismissed by user.");
+              showToast("Payment was cancelled.", true);
               setOrderButtonState(false, "Proceed to Secure Payment");
-          }},
-          prefill: { name: checkoutAttemptDetails.customerInfo.name, contact: checkoutAttemptDetails.customerInfo.phone },
+            }
+          },
+          prefill: {
+            name: orderPayload.customerInfo.name,
+            email: "", 
+            contact: orderPayload.customerInfo.phone
+          },
           theme: { color: "#1A5D1A" }
         };
+
         const rzpInstance = new Razorpay(options);
-        rzpInstance.on('payment.failed', function (rzpFailResponse){
-            console.error("Razorpay Payment Failed Event:", rzpFailResponse.error);
-            let readableError = `Payment Failed: ${rzpFailResponse.error.description || 'Unknown error'}`;
-            if (rzpFailResponse.error.reason) readableError += ` (Reason: ${rzpFailResponse.error.reason})`;
-            showToast(readableError, true, 8000);
+        
+        rzpInstance.on('payment.failed', function (response){
+            console.error("Razorpay Payment Failed Event:", response.error);
+            showToast(
+                `Payment Failed: ${response.error.description || 'Unknown error'} (Reason: ${response.error.reason || 'N/A'}). Please try again or contact support. Error Code: ${response.error.code || 'N/A'}`,
+                true, 8000
+            );
             setOrderButtonState(false, "Retry Payment");
         });
+        
         setOrderButtonState(true, "Redirecting to Payment...");
         rzpInstance.open();
+
       } catch (err) {
-        console.error("Checkout Process Error (Outer):", err);
-        showToast(`Error: ${err.message || "Error initiating payment."}`, true, 6000);
+        console.error("Checkout Process Error:", err);
+        showToast(`Error: ${err.message || "Something went wrong. Please try again."}`, true, 6000);
         setOrderButtonState(false, "Try Placing Order Again");
       }
     }
