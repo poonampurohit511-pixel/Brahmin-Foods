@@ -1,7 +1,7 @@
 // routes/orders.js
 const express = require('express');
 const router = express.Router();
-const db = require('../db');
+const db = require('../db'); // Assuming your db.js exports a promise-based connection pool
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
@@ -10,56 +10,157 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET
 });
 
+// --- Temporary Store (DEMO ONLY - REPLACE WITH REDIS/DB FOR PRODUCTION) ---
+const temporaryCheckoutStore = {
+    data: {},
+    set: function(key, value, ttl = 900000) { // 15 minutes
+        this.data[key] = { value, expires: Date.now() + ttl };
+        console.log(`[TempStore] SET: ${key}`);
+    },
+    get: function(key) {
+        const entry = this.data[key];
+        if (entry) {
+            if (Date.now() < entry.expires) {
+                console.log(`[TempStore] GET: ${key}`);
+                return entry.value;
+            } else {
+                console.log(`[TempStore] GET EXPIRED: ${key}`);
+                delete this.data[key]; return null;
+            }
+        }
+        console.log(`[TempStore] GET NOT FOUND: ${key}`);
+        return null;
+    },
+    delete: function(key) {
+        console.log(`[TempStore] DELETE: ${key}`);
+        delete this.data[key];
+    }
+};
+setInterval(() => { // Basic cleanup
+    const now = Date.now(); let cleanedCount = 0;
+    for (const key in temporaryCheckoutStore.data) {
+        if (temporaryCheckoutStore.data[key] && temporaryCheckoutStore.data[key].expires < now) {
+            delete temporaryCheckoutStore.data[key]; cleanedCount++;
+        }
+    }
+    if (cleanedCount > 0) console.log(`[TempStore Cleanup] Removed ${cleanedCount} expired entries.`);
+}, 5 * 60 * 1000);
+// --- END Temporary Store ---
+
 const safeParseFloat = (value, fallback = 0) => {
   const num = parseFloat(value);
   return isNaN(num) ? fallback : num;
 };
 
-const validateOrderData = (data) => {
-  if (!data.items || !Array.isArray(data.items) || data.items.length === 0) return 'Items are required and must be a non-empty array.';
+const validateCheckoutDetails = (data) => {
+  if (!data.items || !Array.isArray(data.items) || data.items.length === 0) return 'Items are required.';
   for (const item of data.items) {
-    if (!item.name || (item.price === undefined || item.price === null) || !item.quantity) return 'Each item must have name, price, and quantity.';
-    if (isNaN(parseFloat(item.price)) || isNaN(parseInt(item.quantity))) return 'Item price and quantity must be valid numbers.';
+    if (!item.name || (item.price === undefined) || !item.quantity) return 'Item missing name, price, or quantity.';
+    if (isNaN(parseFloat(item.price)) || isNaN(parseInt(item.quantity))) return 'Item price/quantity not numbers.';
+    if (parseFloat(item.price) < 0 || parseInt(item.quantity) <=0 ) return 'Item price/quantity invalid values.';
   }
   if (!data.customerInfo) return 'Customer information is required.';
-  if (!data.customerInfo.name || data.customerInfo.name.trim() === '') return 'Customer name is required.';
-  if (!data.customerInfo.phone || !/^[0-9]{10}$/.test(data.customerInfo.phone.trim())) return 'Valid 10-digit customer phone is required.';
-  if (!data.customerInfo.address || data.customerInfo.address.trim() === '') return 'Customer address is required.';
-  if (data.total === undefined || data.total === null || isNaN(safeParseFloat(data.total, -1)) || safeParseFloat(data.total, -1) < 0) return 'Total amount is invalid.';
-  if (!data.deliveryType || data.deliveryType.trim() === '') return 'Delivery type is required.';
+  if (!data.customerInfo.name || data.customerInfo.name.trim().length < 3) return 'Customer name (min 3 chars) required.';
+  if (!data.customerInfo.phone || !/^[6-9][0-9]{9}$/.test(data.customerInfo.phone.trim())) return 'Valid 10-digit phone required.';
+  if (!data.customerInfo.address || data.customerInfo.address.trim().length < 10) return 'Address (min 10 chars) required.';
+  if (data.total === undefined || isNaN(safeParseFloat(data.total, -1)) || safeParseFloat(data.total, -1) < 0) return 'Total amount invalid.';
+   if (data.total === 0 && data.items.length > 0) return 'Total cannot be zero for a non-empty cart.';
+  if (!data.deliveryType || data.deliveryType.trim() === '') return 'Delivery type required.';
   return null;
 };
 
-// =====================
-// Place a new order in DB (Step 1 of checkout)
-// =====================
-router.post('/', async (req, res) => {
-  console.log("🛒 Received request to create order in DB (first 500 chars):", JSON.stringify(req.body, null, 2).substring(0, 500) + "...");
+// STEP 1: Initiate Payment
+router.post('/initiate-payment', async (req, res) => {
+  const { checkoutDetails, transactionReferenceId } = req.body;
+  console.log(`[API /initiate-payment] TRID: ${transactionReferenceId}`);
+
+  if (!checkoutDetails || !transactionReferenceId) {
+    return res.status(400).json({ success: false, message: "Missing details or transaction ID." });
+  }
+  const validationError = validateCheckoutDetails(checkoutDetails);
+  if (validationError) {
+    console.warn("[API /initiate-payment] Validation failed:", validationError);
+    return res.status(400).json({ success: false, message: validationError });
+  }
+
   try {
-    const {
-      items, subtotal, shipping, total,
-      customerInfo, deliveryType, paymentMethod, weight
-    } = req.body;
-
-    const validationError = validateOrderData(req.body);
-    if (validationError) {
-      console.warn("🚫 Order validation failed:", validationError, "Request Body:", req.body);
-      return res.status(400).json({ error: validationError, details: "Validation failed for order data." });
+    temporaryCheckoutStore.set(transactionReferenceId, checkoutDetails);
+    const options = {
+      amount: Math.round(safeParseFloat(checkoutDetails.total) * 100),
+      currency: "INR", receipt: transactionReferenceId,
+      notes: { description: `Payment for Brahmin Foods Txn: ${transactionReferenceId}` }
+    };
+    const razorpayOrder = await razorpay.orders.create(options);
+    if (!razorpayOrder || !razorpayOrder.id) {
+      temporaryCheckoutStore.delete(transactionReferenceId);
+      throw new Error('Razorpay order creation failed.');
     }
+    console.log("[API /initiate-payment] Rzp order created:", razorpayOrder.id);
+    return res.json({
+      success: true, message: "Payment initiation successful.",
+      razorpay_order_id: razorpayOrder.id, amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency, key_id: process.env.RAZORPAY_KEY_ID
+    });
+  } catch (error) {
+    console.error("[API /initiate-payment] Error:", error.message, error.stack);
+    temporaryCheckoutStore.delete(transactionReferenceId);
+    const errMsg = (error.error && error.error.description) ? error.error.description : "Failed to create Razorpay order.";
+    return res.status(error.statusCode || 500).json({ success: false, message: errMsg });
+  }
+});
 
-    let serializedItems;
-    try {
-      if (Array.isArray(items)) {
-        serializedItems = JSON.stringify(items);
-      } else {
-        console.warn("⚠️ Items received were not an array during order creation:", items);
-        const parsed = JSON.parse(items); 
-        if (!Array.isArray(parsed)) throw new Error("Parsed items is not an array.");
-        serializedItems = JSON.stringify(parsed);
-      }
-    } catch (e) {
-      console.error('❌ Invalid items format during order creation:', e.message, "Received items:", items);
-      return res.status(400).json({ error: 'Invalid items format. Must be an array of item objects or a valid JSON string representing an array.' });
+// STEP 2: Complete Payment & Create Order
+router.post('/complete-payment', async (req, res) => {
+  const { razorpay_payment_id, razorpay_order_id, razorpay_signature, transactionReferenceId } = req.body;
+  console.log(`[API /complete-payment] TRID: ${transactionReferenceId}, RzpPymtID: ${razorpay_payment_id}`);
+
+  if (!process.env.RAZORPAY_KEY_SECRET) {
+    console.error("FATAL: RAZORPAY_KEY_SECRET not defined!");
+    return res.status(500).json({ success: false, message: "Server config error."});
+  }
+  if (!razorpay_payment_id || !razorpay_order_id || !razorpay_signature || !transactionReferenceId) {
+    return res.status(400).json({ success: false, message: 'Missing payment/transaction fields.' });
+  }
+
+  const checkoutDetails = temporaryCheckoutStore.get(transactionReferenceId);
+  if (!checkoutDetails) {
+    console.warn(`[API /complete-payment] No checkout details for TRID: ${transactionReferenceId}. Checking DB.`);
+    const [existingOrder] = await db.query("SELECT id FROM orders WHERE transaction_reference_id = ?", [transactionReferenceId]);
+    if (existingOrder && existingOrder.length > 0) {
+        console.log(`[API /complete-payment] Order for TRID ${transactionReferenceId} already processed. DB Order ID: ${existingOrder[0].id}`);
+        return res.json({ success: true, message: "Order already processed.", orderId: existingOrder[0].id, paymentId: razorpay_payment_id });
+    }
+    return res.status(404).json({ success: false, message: "Checkout session not found/expired. Try again." });
+  }
+
+  try {
+    const bodyToVerify = razorpay_order_id + "|" + razorpay_payment_id;
+    const generated_signature = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update(bodyToVerify).digest('hex');
+
+    if (generated_signature !== razorpay_signature) {
+      console.warn(`[API /complete-payment] Signature mismatch for TRID: ${transactionReferenceId}.`);
+      return res.status(400).json({ success: false, message: 'Invalid payment signature.' });
+    }
+    console.log(`[API /complete-payment] Signature verified for TRID: ${transactionReferenceId}.`);
+
+    const fetchedRazorpayOrder = await razorpay.orders.fetch(razorpay_order_id);
+    if (!fetchedRazorpayOrder) throw new Error("Failed to fetch order from payment gateway.");
+    console.log(`[API /complete-payment] Fetched Rzp Order: Status: ${fetchedRazorpayOrder.status}, Receipt: ${fetchedRazorpayOrder.receipt}`);
+
+    if (fetchedRazorpayOrder.receipt !== transactionReferenceId) throw new Error("Receipt ID mismatch.");
+    if (fetchedRazorpayOrder.amount_paid !== Math.round(safeParseFloat(checkoutDetails.total) * 100)) throw new Error("Amount mismatch.");
+    if (fetchedRazorpayOrder.status !== 'paid') throw new Error(`Payment not 'paid'. Status: ${fetchedRazorpayOrder.status}`);
+
+    console.log(`[API /complete-payment] Verifications passed for TRID: ${transactionReferenceId}. Creating DB order.`);
+    // courierPreference is NOT used here
+    const { items, subtotal, shipping, total, customerInfo, deliveryType, paymentMethod, weight } = checkoutDetails;
+    let serializedItems = JSON.stringify(items);
+
+    const [checkExisting] = await db.query("SELECT id FROM orders WHERE transaction_reference_id = ?", [transactionReferenceId]);
+    if (checkExisting && checkExisting.length > 0) {
+        console.log(`[API /complete-payment] Idempotency: Order for TRID ${transactionReferenceId} already in DB (ID: ${checkExisting[0].id}).`);
+        temporaryCheckoutStore.delete(transactionReferenceId);
+        return res.json({ success: true, message: 'Order already processed.', orderId: checkExisting[0].id, paymentId: razorpay_payment_id });
     }
 
     const sql = `
@@ -67,266 +168,70 @@ router.post('/', async (req, res) => {
         customer_name, phone, address, items,
         subtotal, shipping, total_price, weight,
         delivery_type, payment_method,
-        payment_status, order_status, created_at, updated_at 
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-    `;
-
+        payment_status, order_status, 
+        transaction_reference_id, razorpay_order_id, razorpay_payment_id, razorpay_signature,
+        -- courier_preference, -- REMOVED
+        created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) 
+    `; // 16 placeholders before NOW()s
+    
     const values = [
-      customerInfo.name.trim(),
-      customerInfo.phone.trim(),
-      customerInfo.address,
-      serializedItems,
-      safeParseFloat(subtotal),
-      safeParseFloat(shipping),
-      safeParseFloat(total),
-      safeParseFloat(weight, 0.5),
-      deliveryType, 
-      paymentMethod || 'Online',
-      'pending',    
-      'Pending'     
+      customerInfo.name.trim(), customerInfo.phone.trim(), customerInfo.address, serializedItems,
+      safeParseFloat(subtotal), safeParseFloat(shipping), safeParseFloat(total), safeParseFloat(weight, 0.1),
+      deliveryType, paymentMethod || 'Online', 'completed', 'Processing', 
+      transactionReferenceId, razorpay_order_id, razorpay_payment_id, razorpay_signature
+      // courierPreference || null, -- REMOVED
     ];
 
-    console.log("📦 Attempting to insert order into DB.");
-    console.log("SQL Values (shortened for logging):", values.map(v => (typeof v === 'string' && v.length > 100) ? v.substring(0, 100) + "..." : v));
-
-    const [result] = await db.promise().query(sql, values);
-    console.log("📊 DB Insert Result:", JSON.stringify(result, null, 2));
-
-    if (!result || typeof result.insertId === 'undefined' || result.affectedRows !== 1) {
-        console.error("❌ DB insert failed or did not return expected result. Affected Rows:", result ? result.affectedRows : 'N/A', "Insert ID:", result ? result.insertId : 'N/A');
-        if (result && result.insertId === 0 && result.affectedRows === 1) {
-             console.warn("⚠️ DB Insert returned insertId as 0, but affected 1 row. This might be an issue with PK or AUTO_INCREMENT setup if an ID > 0 was expected.");
-        }
-        throw new Error("Database operation failed to create order or returned an unexpected result.");
+    const [result] = await db.query(sql, values);
+    if (!result || !result.insertId || result.affectedRows !== 1) {
+        throw new Error("DB operation failed to create order post-payment.");
     }
-    
-    console.log(`✅ Order created successfully in DB. Order ID: ${result.insertId}, Payment Status: pending`);
-    return res.status(201).json({
-      success: true,
-      message: 'Order initiated successfully. Proceed to payment.',
-      orderId: result.insertId,
-      totalAmount: safeParseFloat(total),
-      paymentStatus: 'pending'
-    });
-
-  } catch (error) {
-    console.error('❌ Error creating order in DB (POST /api/orders):', error.message);
-    console.error("Error Stack:", error.stack); 
-    if (error.sqlMessage) { 
-        console.error('SQL Error State:', error.sqlState);
-        console.error('SQL Error Code:', error.errno);
-        console.error('SQL Error Message:', error.sqlMessage);
-    }
-    return res.status(500).json({
-      error: 'Failed to create order in database.',
-      details: (process.env.NODE_ENV === 'development' && error.sqlMessage) ? `Database error: ${error.sqlMessage}` : 'An internal error occurred. Please contact support.'
-    });
-  }
-});
-
-
-// =====================
-// Razorpay order creation (Step 2 of checkout)
-// =====================
-router.post('/create-razorpay-order', async (req, res) => {
-  try {
-    const { amount, internal_order_id } = req.body; 
-
-    console.log(`💳 Request to create Razorpay order for internal_order_id: ${internal_order_id}, amount: ${amount}`);
-
-    if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
-      return res.status(400).json({ error: 'Valid amount is required and must be a positive number.' });
-    }
-    if (!internal_order_id) {
-      return res.status(400).json({ error: 'Internal Order ID (receipt) is required.' });
-    }
-
-    const options = {
-      amount: Math.round(safeParseFloat(amount) * 100), 
-      currency: "INR",
-      receipt: `receipt_order_${internal_order_id}_${Date.now()}`, 
-      notes: {
-        internal_db_order_id: internal_order_id.toString(), 
-        description: `Payment for Brahmin Foods Order #${internal_order_id}`
-      }
-    };
-    console.log("💰 Razorpay order creation options:", options);
-
-    const razorpayOrder = await razorpay.orders.create(options);
-    
-    if (!razorpayOrder || !razorpayOrder.id) {
-      console.error("❌ Razorpay order creation failed. Response:", razorpayOrder);
-      throw new Error('Razorpay order creation failed. No order ID returned.');
-    }
-
-    console.log("✅ Razorpay order created successfully:", razorpayOrder);
-
-    const [updateResult] = await db.promise().query(
-      'UPDATE orders SET razorpay_order_id = ?, updated_at = NOW() WHERE id = ?',
-      [razorpayOrder.id, internal_order_id]
-    );
-
-    if(updateResult.affectedRows === 0){
-        console.warn(`⚠️ Could not update internal order ${internal_order_id} with Razorpay order ID ${razorpayOrder.id}. Order not found or no change.`);
-    } else {
-        console.log(`🔗 Internal order ${internal_order_id} updated with Razorpay Order ID ${razorpayOrder.id}.`);
-    }
+    const newDbOrderId = result.insertId;
+    console.log(`[API /complete-payment] ✅ DB Order created: ${newDbOrderId} for TRID: ${transactionReferenceId}.`);
+    temporaryCheckoutStore.delete(transactionReferenceId);
 
     return res.json({
-      success: true,
-      message: "Razorpay order created successfully.",
-      razorpay_order_id: razorpayOrder.id, 
-      amount: razorpayOrder.amount, 
-      currency: razorpayOrder.currency,
-      key: process.env.RAZORPAY_KEY_ID 
+      success: true, message: 'Payment verified & order created.',
+      orderId: newDbOrderId, paymentId: razorpay_payment_id
     });
 
   } catch (error) {
-    console.error("❌ Razorpay order creation error:", error.message);
-    if (error.error && error.error.description) { 
-        console.error("Razorpay Error Details:", error.error.description, "Field:", error.error.field);
-        return res.status(error.statusCode || 500).json({
-            error: "Failed to create Razorpay payment order.",
-            details: error.error.description
-        });
-    }
-    return res.status(500).json({ 
-      error: "Failed to create Razorpay payment order.",
-      details: process.env.NODE_ENV === 'development' ? error.message : 'An internal error occurred.'
+    console.error(`[API /complete-payment] Error TRID ${transactionReferenceId}:`, error.message, error.stack);
+    const errorDetail = (process.env.NODE_ENV === 'development' && error.message) ? error.message : 'Contact support if payment was deducted.';
+    return res.status(500).json({
+      success: false, message: "Failed to complete order due to internal error.",
+      details: errorDetail, transactionReferenceId, razorpayPaymentId: razorpay_payment_id
     });
   }
 });
 
-// =====================
-// Payment verification (Step 3 of checkout)
-// =====================
-router.post('/verify-payment', async (req, res) => {
-  try {
-    const {
-        razorpay_payment_id,
-        razorpay_order_id, 
-        razorpay_signature,
-        internal_order_id 
-    } = req.body;
-
-    console.log("🔔 Request to verify payment. Data:", req.body);
-
-    if (!process.env.RAZORPAY_KEY_SECRET) {
-        console.error("FATAL: RAZORPAY_KEY_SECRET is not defined in environment variables!");
-        return res.status(500).json({ success: false, error: "Server configuration error: Payment secret missing."});
-    }
-    if (!razorpay_payment_id || !razorpay_order_id || !razorpay_signature || !internal_order_id) {
-      return res.status(400).json({ error: 'Missing required payment verification fields.' });
-    }
-
-    const bodyToVerify = razorpay_order_id + "|" + razorpay_payment_id;
-
-    const generated_signature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-      .update(bodyToVerify.toString()) 
-      .digest('hex');
-
-    if (generated_signature !== razorpay_signature) {
-      console.warn("🚫 Payment verification failed: Signature mismatch.", {generated_signature, razorpay_signature});
-      // Removed 'notes = CONCAT...' from this update
-      await db.promise().query(
-        `UPDATE orders SET payment_status = 'failed', order_status = 'Payment Failed', updated_at = NOW() WHERE id = ? AND razorpay_order_id = ?`,
-        [internal_order_id, razorpay_order_id]
-      );
-      return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment failed.' });
-    }
-
-    // Removed 'notes = CONCAT...' from this update
-    const [updateResult] = await db.promise().query(
-      `UPDATE orders 
-       SET payment_status = 'completed',
-           razorpay_payment_id = ?,
-           razorpay_signature = ?,
-           order_status = 'Processing', 
-           updated_at = NOW()
-       WHERE id = ? AND razorpay_order_id = ?`,
-      [razorpay_payment_id, razorpay_signature, internal_order_id, razorpay_order_id]
-    );
-
-    if (updateResult.affectedRows === 0) {
-        console.warn(`⚠️ Payment verified, but DB update for order ID ${internal_order_id} (Razorpay Order ID ${razorpay_order_id}) affected 0 rows. Might be already updated or mismatched IDs.`);
-        const [checkOrderResults] = await db.promise().query('SELECT payment_status, order_status FROM orders WHERE id = ? AND razorpay_order_id = ?', [internal_order_id, razorpay_order_id]); 
-        if (checkOrderResults && checkOrderResults.length > 0 && checkOrderResults[0].payment_status === 'completed') {
-            console.log("Order already marked as completed. Proceeding as success.");
-            return res.json({ success: true, message: 'Payment verified successfully (already updated).', orderId: internal_order_id });
-        }
-        return res.status(500).json({ success: false, error: 'Payment verified, but failed to update order status in DB. Contact support.' });
-    }
-
-    console.log(`✅ Payment verified successfully for order ID ${internal_order_id}. Status updated to Processing.`);
-    return res.json({ 
-      success: true,
-      message: 'Payment verified successfully and order status updated.',
-      orderId: internal_order_id 
-    });
-
-  } catch (error) {
-    console.error("❌ Payment verification error (CAUGHT IN ROUTE):", error.message);
-    console.error("Stack trace for payment verification error:", error.stack);
-    if (error.sqlMessage) {
-        console.error('SQL Error State:', error.sqlState);
-        console.error('SQL Error Code:', error.errno);
-        console.error('SQL Error Message:', error.sqlMessage);
-    }
-    return res.status(500).json({ 
-      success: false,
-      error: "Failed to verify payment due to an internal server error.",
-      details: process.env.NODE_ENV === 'development' ? error.message : 'Please contact support.'
-    });
-  }
-});
-
-
-// =====================
-// Get order by ID (Public or for customer after payment)
-// =====================
+// Get order by ID
 router.get('/:id', async (req, res) => {
   try {
     const orderId = req.params.id;
-    if (isNaN(parseInt(orderId, 10))) {
-      return res.status(400).json({ error: 'Invalid order ID format.' });
-    }
+    if (isNaN(parseInt(orderId, 10))) return res.status(400).json({ error: 'Invalid order ID.' });
     
-    const [rows] = await db.promise().query(
+    const [rows] = await db.query(
       `SELECT id, customer_name, address, items, subtotal, shipping, total_price, weight, 
-              order_status AS status, 
-              payment_method, payment_status, delivery_type, created_at 
-       FROM orders WHERE id = ?`, 
-      [orderId]
+              order_status AS status, payment_method, payment_status, delivery_type, 
+              transaction_reference_id, razorpay_order_id, razorpay_payment_id, created_at 
+       FROM orders WHERE id = ?`, [orderId]
     );
-
-    if (!rows || rows.length === 0) {
-      return res.status(404).json({ error: `Order with ID ${orderId} not found.` });
-    }
+    if (!rows || rows.length === 0) return res.status(404).json({ error: `Order ${orderId} not found.` });
 
     const order = rows[0];
-    
     try {
-      if (order.items && typeof order.items === 'string') {
-        order.items = JSON.parse(order.items);
-      } else if (!Array.isArray(order.items)) {
-        order.items = []; 
-      }
+      if (order.items && typeof order.items === 'string') order.items = JSON.parse(order.items);
+      else if (!Array.isArray(order.items)) order.items = []; 
     } catch (e) {
-      console.warn(`Failed to parse items for order ${order.id} during public fetch:`, e.message);
+      console.warn(`[API /orders/:id] Failed to parse items for order ${order.id}:`, e.message);
       order.items = []; 
     }
-
-    return res.json({
-      success: true,
-      order: order
-    });
+    return res.json({ success: true, order });
   } catch (error) {
-    console.error(`❌ Error fetching order (ID: ${req.params.id}):`, error.message);
-    return res.status(500).json({ 
-      error: 'Failed to fetch order details.',
-      details: process.env.NODE_ENV === 'development' ? error.message : 'An internal error occurred.'
-    });
+    console.error(`[API /orders/:id] Error fetching order ${req.params.id}:`, error.message, error.stack);
+    return res.status(500).json({ error: 'Failed to fetch order.' });
   }
 });
 
