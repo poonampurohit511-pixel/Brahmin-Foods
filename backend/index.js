@@ -8,7 +8,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const Razorpay = require('razorpay');
 
-const db = require('./db'); // Use shared MySQL pool from db.js
+const db = require('./db'); // This will now be the promise-enabled pool
 const adminRouter = require('./routes/admin');
 const ordersRouter = require('./routes/orders');
 
@@ -22,21 +22,24 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET
 });
 
-// Session store
-const sessionStore = new MySQLStore({
+// Session store options
+const sessionStoreOptions = {
   clearExpired: true,
   checkExpirationInterval: 900000, // 15 minutes
   expiration: 86400000, // 24 hours
-  createDatabaseTable: true,
+  createDatabaseTable: true, // Set to false if table already exists and managed
   schema: {
-    tableName: 'sessions',
+    tableName: 'sessions', // Make sure this table exists in your DB
     columnNames: {
       session_id: 'session_id',
       expires: 'expires',
       data: 'data'
     }
   }
-}, db); // Pass the pool directly
+};
+// Pass the db connection (pool) to MySQLStore.
+// express-mysql-session can handle both callback and promise-based mysql2 pools.
+const sessionStore = new MySQLStore(sessionStoreOptions, db); 
 
 sessionStore.on('error', function(error) {
   console.error('❌ MySQL Session Store Error:', error);
@@ -44,14 +47,11 @@ sessionStore.on('error', function(error) {
 
 // CORS setup
 const allowedOrigins = [
-  'http://localhost:8080', // For local Vue/React dev server
-  'http://127.0.0.1:8080',
-  'http://localhost:' + PORT, // For serving static frontend from same origin
-  'http://127.0.0.1:' + PORT,
-  'https://www.brahminfoods.in',
+  'http://localhost:8080', 'http://127.0.0.1:8080',
+  'http://localhost:' + PORT, 'http://127.0.0.1:' + PORT,
+  'https://www.brahminfoods.in', 'https://brahminfoods.in', // Added both www and non-www
   'https://brahminfoods-website.onrender.com',
-  'https://brahminfoods-website-production.up.railway.app',
-  'https://brahminfoods.in' // Ensure consistent use with/without www
+  'https://brahminfoods-website-production.up.railway.app'
 ];
 
 const corsOptions = {
@@ -60,7 +60,7 @@ const corsOptions = {
       callback(null, true);
     } else {
       console.warn('🚫 CORS: Origin not allowed:', origin);
-      callback(new Error('Not allowed by CORS'));
+      callback(new Error('Not allowed by CORS: ' + origin));
     }
   },
   credentials: true,
@@ -72,25 +72,24 @@ app.use(cors(corsOptions));
 app.options('*', cors(corsOptions)); // Pre-flight requests
 
 // Middleware
-app.set('trust proxy', 1); // For environments like Render/Railway behind a proxy
-app.use(express.json({ limit: '10mb' })); // Increased limit for potentially large item lists
+app.set('trust proxy', 1); 
+app.use(express.json({ limit: '10mb' })); 
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(morgan(NODE_ENV === 'development' ? 'dev' : 'combined'));
 
 app.use(session({
-  name: 'sid', // Session ID cookie name
-  secret: process.env.SESSION_SECRET || 'a_very_strong_and_long_random_secret_key',
+  name: 'sid', 
+  secret: process.env.SESSION_SECRET || 'fallback_super_secret_key_for_dev_only',
   store: sessionStore,
   resave: false,
   saveUninitialized: false,
-  proxy: true, // Required if running behind a proxy (like Render, Heroku) for secure cookies
+  proxy: NODE_ENV === 'production', // True if running behind a proxy
   cookie: {
     httpOnly: true,
-    secure: NODE_ENV === 'production', // True if HTTPS
-    sameSite: NODE_ENV === 'production' ? 'none' : 'lax', // 'none' for cross-site, 'lax' for same-site
+    secure: NODE_ENV === 'production', 
+    sameSite: NODE_ENV === 'production' ? 'none' : 'lax', 
     maxAge: 1000 * 60 * 60 * 24, // 24 hours
-    // Domain should be set for 'none' to work correctly in production if frontend is on a subdomain
-    domain: NODE_ENV === 'production' ? '.brahminfoods.in' : undefined // Note the leading dot
+    domain: NODE_ENV === 'production' ? '.brahminfoods.in' : undefined
   }
 }));
 
@@ -98,74 +97,84 @@ app.use(session({
 app.use('/api/admin', adminRouter);
 app.use('/api/orders', ordersRouter);
 
-// ✅ NEW: Endpoint to provide public configuration like Razorpay Key ID
 app.get('/api/config', (req, res) => {
+  if (!process.env.RAZORPAY_KEY_ID) {
+    console.error("RAZORPAY_KEY_ID is not configured in .env for /api/config");
+    return res.status(500).json({ error: "Payment gateway key is not configured on the server." });
+  }
   res.json({
     razorpayKeyId: process.env.RAZORPAY_KEY_ID
   });
 });
 
-// Static frontend
-app.use(express.static(path.join(__dirname, './frontend')));
+// Static frontend (assuming your frontend is in a 'frontend' or 'public' directory)
+const staticFrontendPath = path.join(__dirname, 'public'); // Change 'public' if your frontend is in 'frontend'
+console.log(`Serving static files from: ${staticFrontendPath}`);
+app.use(express.static(staticFrontendPath));
+
 
 // Health check
-app.get('/health', (req, res) => {
-  db.query('SELECT 1 AS test', (err, results) => {
-    if (err) {
-      console.error('💀 Health Check DB Error:', err.message);
-      return res.status(500).json({ status: '🔴 DB connection failed' });
-    }
+app.get('/health', async (req, res) => { // Made async
+  try {
+    const [results] = await db.query('SELECT 1 AS test'); // Used await
     res.json({
       status: '🟢 OK',
       timestamp: new Date().toISOString(),
       environment: NODE_ENV,
-      razorpay: !!(razorpay && razorpay.key_id) ? '🟢 Connected' : '🔴 Disconnected or Not Configured'
+      database: results && results.length > 0 && results[0].test === 1 ? '🟢 Connected' : '🔴 Query Failed',
+      razorpay: !!(razorpay && razorpay.key_id) ? '🟢 Configured' : '🔴 Not Configured'
     });
-  });
+  } catch (err) {
+    console.error('💀 Health Check DB Error:', err.message);
+    return res.status(500).json({ status: '🔴 DB connection failed', error: err.message });
+  }
 });
 
-// Homepage - Serve menu.html as the main entry point for the frontend
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, './frontend/menu.html'));
-});
+// Serve main HTML files directly (adjust paths if your static folder is 'public')
+const serveHtmlFile = (fileName) => (req, res) => {
+    res.sendFile(path.join(staticFrontendPath, fileName));
+};
 
-// Ensure admin.html and checkout.html can be accessed directly
-app.get('/admin.html', (req, res) => {
-  res.sendFile(path.join(__dirname, './frontend/admin.html'));
-});
-app.get('/checkout.html', (req, res) => {
-  res.sendFile(path.join(__dirname, './frontend/checkout.html'));
-});
-// Add other HTML files if they should be directly accessible
-// app.get('/cart.html', (req, res) => {
-//   res.sendFile(path.join(__dirname, './frontend/cart.html'));
-// });
-// app.get('/order_confirmation.html', (req, res) => {
-//   res.sendFile(path.join(__dirname, './frontend/order_confirmation.html'));
-// });
+app.get('/', serveHtmlFile('menu.html'));
+app.get('/admin.html', serveHtmlFile('admin.html'));
+app.get('/checkout.html', serveHtmlFile('checkout.html'));
+app.get('/cart.html', serveHtmlFile('cart.html')); // Assuming you have these
+app.get('/order_confirmation.html', serveHtmlFile('order_confirmation.html'));
 
 
-// 404 handler
+// 404 handler - Should be after all other routes
 app.use((req, res, next) => {
-  res.status(404).sendFile(path.join(__dirname, './frontend/404.html'));
+  // Check if the request is for an API route, if so, send JSON 404
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'API endpoint not found' });
+  }
+  // Otherwise, serve the 404 HTML page
+  res.status(404).sendFile(path.join(staticFrontendPath, '404.html')); // Assuming you have 404.html
 });
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error('❌ Unhandled Server Error:', err.stack);
+  console.error('❌ Unhandled Server Error:', err.message);
+  console.error(err.stack); // Log the full stack trace
+  
+  // If the error is from CORS
+  if (err.message.startsWith('Not allowed by CORS')) {
+    return res.status(403).json({ error: 'CORS Error', message: err.message });
+  }
+  
   res.status(err.status || 500).json({
     error: 'Internal Server Error',
-    message: err.message // Provide more detail in development
+    message: NODE_ENV === 'development' ? err.message : 'An unexpected error occurred.'
   });
 });
 
 // Start server
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running in ${NODE_ENV} mode on port ${PORT}`);
-  console.log(`🔗 Listening on http://localhost:${PORT}`);
+  console.log(`🔗 Listening on http://localhost:${PORT} or your public IP`);
   console.log(`🔑 MySQL Host: ${process.env.DB_HOST}`);
   console.log(`💳 Razorpay Key ID: ${razorpay && razorpay.key_id ? razorpay.key_id.substring(0,10) + '...' : 'Not configured'}`);
-  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'strong_secret_here' || process.env.SESSION_SECRET.length < 32) {
+  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'fallback_super_secret_key_for_dev_only' || process.env.SESSION_SECRET.length < 32) {
     console.warn('⚠️ WARNING: SESSION_SECRET is weak or not set. Please set a strong, random secret in your .env file for production.');
   }
 });

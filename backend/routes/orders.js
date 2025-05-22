@@ -1,7 +1,7 @@
 // routes/orders.js
 const express = require('express');
 const router = express.Router();
-const db = require('../db'); // Assuming your db.js exports a promise-based connection pool
+const db = require('../db'); // This will now be the promise-enabled pool from the corrected db.js
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
@@ -125,12 +125,18 @@ router.post('/complete-payment', async (req, res) => {
   const checkoutDetails = temporaryCheckoutStore.get(transactionReferenceId);
   if (!checkoutDetails) {
     console.warn(`[API /complete-payment] No checkout details for TRID: ${transactionReferenceId}. Checking DB.`);
-    const [existingOrder] = await db.query("SELECT id FROM orders WHERE transaction_reference_id = ?", [transactionReferenceId]);
-    if (existingOrder && existingOrder.length > 0) {
-        console.log(`[API /complete-payment] Order for TRID ${transactionReferenceId} already processed. DB Order ID: ${existingOrder[0].id}`);
-        return res.json({ success: true, message: "Order already processed.", orderId: existingOrder[0].id, paymentId: razorpay_payment_id });
+    // Idempotency check: If temp data is gone, maybe order was already processed.
+    const [existingOrderRows] = await db.query("SELECT id, razorpay_payment_id FROM orders WHERE transaction_reference_id = ?", [transactionReferenceId]);
+    if (existingOrderRows && existingOrderRows.length > 0) {
+        console.log(`[API /complete-payment] Order for TRID ${transactionReferenceId} already processed. DB Order ID: ${existingOrderRows[0].id}`);
+        return res.json({ 
+            success: true, 
+            message: "Order already processed.", 
+            orderId: existingOrderRows[0].id, 
+            paymentId: existingOrderRows[0].razorpay_payment_id || razorpay_payment_id // Use stored or current
+        });
     }
-    return res.status(404).json({ success: false, message: "Checkout session not found/expired. Try again." });
+    return res.status(404).json({ success: false, message: "Checkout session not found/expired. Try initiating payment again." });
   }
 
   try {
@@ -152,15 +158,20 @@ router.post('/complete-payment', async (req, res) => {
     if (fetchedRazorpayOrder.status !== 'paid') throw new Error(`Payment not 'paid'. Status: ${fetchedRazorpayOrder.status}`);
 
     console.log(`[API /complete-payment] Verifications passed for TRID: ${transactionReferenceId}. Creating DB order.`);
-    // courierPreference is NOT used here
     const { items, subtotal, shipping, total, customerInfo, deliveryType, paymentMethod, weight } = checkoutDetails;
     let serializedItems = JSON.stringify(items);
 
-    const [checkExisting] = await db.query("SELECT id FROM orders WHERE transaction_reference_id = ?", [transactionReferenceId]);
-    if (checkExisting && checkExisting.length > 0) {
-        console.log(`[API /complete-payment] Idempotency: Order for TRID ${transactionReferenceId} already in DB (ID: ${checkExisting[0].id}).`);
-        temporaryCheckoutStore.delete(transactionReferenceId);
-        return res.json({ success: true, message: 'Order already processed.', orderId: checkExisting[0].id, paymentId: razorpay_payment_id });
+    // Secondary idempotency check before inserting
+    const [checkExistingRows] = await db.query("SELECT id, razorpay_payment_id FROM orders WHERE transaction_reference_id = ?", [transactionReferenceId]);
+    if (checkExistingRows && checkExistingRows.length > 0) {
+        console.log(`[API /complete-payment] Idempotency: Order for TRID ${transactionReferenceId} already in DB (ID: ${checkExistingRows[0].id}).`);
+        temporaryCheckoutStore.delete(transactionReferenceId); // Clean up temp store
+        return res.json({ 
+            success: true, 
+            message: 'Order already processed.', 
+            orderId: checkExistingRows[0].id, 
+            paymentId: checkExistingRows[0].razorpay_payment_id || razorpay_payment_id 
+        });
     }
 
     const sql = `
@@ -170,7 +181,6 @@ router.post('/complete-payment', async (req, res) => {
         delivery_type, payment_method,
         payment_status, order_status, 
         transaction_reference_id, razorpay_order_id, razorpay_payment_id, razorpay_signature,
-        -- courier_preference, -- REMOVED
         created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()) 
     `; // 16 placeholders before NOW()s
@@ -180,16 +190,18 @@ router.post('/complete-payment', async (req, res) => {
       safeParseFloat(subtotal), safeParseFloat(shipping), safeParseFloat(total), safeParseFloat(weight, 0.1),
       deliveryType, paymentMethod || 'Online', 'completed', 'Processing', 
       transactionReferenceId, razorpay_order_id, razorpay_payment_id, razorpay_signature
-      // courierPreference || null, -- REMOVED
     ];
 
-    const [result] = await db.query(sql, values);
+    const [result] = await db.query(sql, values); // This will now use the promise-based query
     if (!result || !result.insertId || result.affectedRows !== 1) {
-        throw new Error("DB operation failed to create order post-payment.");
+        // This is a critical error state: payment succeeded, signature verified, but DB insert failed.
+        // Log thoroughly and alert for manual intervention.
+        console.error(`[API /complete-payment] CRITICAL: DB insert failed for TRID ${transactionReferenceId} AFTER successful payment verification. Result:`, result);
+        throw new Error("DB operation failed to create order post-payment. Please contact support with your transaction reference ID.");
     }
     const newDbOrderId = result.insertId;
     console.log(`[API /complete-payment] ✅ DB Order created: ${newDbOrderId} for TRID: ${transactionReferenceId}.`);
-    temporaryCheckoutStore.delete(transactionReferenceId);
+    temporaryCheckoutStore.delete(transactionReferenceId); // Clean up temp store
 
     return res.json({
       success: true, message: 'Payment verified & order created.',
@@ -198,7 +210,9 @@ router.post('/complete-payment', async (req, res) => {
 
   } catch (error) {
     console.error(`[API /complete-payment] Error TRID ${transactionReferenceId}:`, error.message, error.stack);
-    const errorDetail = (process.env.NODE_ENV === 'development' && error.message) ? error.message : 'Contact support if payment was deducted.';
+    // If the error is "DB operation failed...", the temp data might still be useful for manual recovery.
+    // Consider not deleting temp data for specific critical errors.
+    const errorDetail = (process.env.NODE_ENV === 'development' && error.message) ? error.message : 'Please contact support if payment was deducted.';
     return res.status(500).json({
       success: false, message: "Failed to complete order due to internal error.",
       details: errorDetail, transactionReferenceId, razorpayPaymentId: razorpay_payment_id
@@ -212,7 +226,7 @@ router.get('/:id', async (req, res) => {
     const orderId = req.params.id;
     if (isNaN(parseInt(orderId, 10))) return res.status(400).json({ error: 'Invalid order ID.' });
     
-    const [rows] = await db.query(
+    const [rows] = await db.query( // This will now use the promise-based query
       `SELECT id, customer_name, address, items, subtotal, shipping, total_price, weight, 
               order_status AS status, payment_method, payment_status, delivery_type, 
               transaction_reference_id, razorpay_order_id, razorpay_payment_id, created_at 
