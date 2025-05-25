@@ -189,7 +189,16 @@
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; padding: 1rem; max-width: 1200px; margin: 0 auto; }
     .menu-item { background: rgba(255, 255, 255, 0.9); border-radius: 1rem; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;}
     .menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
-    .menu-item img { width: 100%; height: 200px; object-fit: cover; border-bottom: 3px solid var(--primary-light); }
+    .menu-item img {
+      width: 100%;
+      height: 150px; /* MODIFIED: Reduced image height */
+      object-fit: cover;
+      border-bottom: 3px solid var(--primary-light);
+      transition: transform 0.3s ease; /* ADDED: For smooth zoom effect */
+    }
+    .menu-item:hover img {
+      transform: scale(1.05); /* ADDED: Slight zoom on image when card is hovered */
+    }
     .menu-item-content { padding: 1.2rem; flex-grow: 1; display: flex; flex-direction: column; }
     .menu-item-content h3 { margin-bottom: 0.5rem; font-size: 1.3rem; color: var(--primary-dark);}
     .menu-item-content p { font-size: 0.9rem; margin-bottom: 0.5rem; color: #333; }
@@ -309,7 +318,7 @@
       
       <div class="contact-number">
         <a href="tel:7997991919">
-          <i class="fas fa-phone"></i> <span class="en">Call 7997991919</span><span class="te" style="display:none;">కాల్ 7997991919</span>
+          <i class="fas fa-phone"></i> <span class="en">Call 7997991919</span><span class="te" style="display:none;">కాల్ 7997991919</span>
         </a>
       </div>
 
