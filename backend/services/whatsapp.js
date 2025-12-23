@@ -1,16 +1,26 @@
-import fetch from "node-fetch";
+// backend/services/whatsapp.js
 
-const WHATSAPP_BOT_URL = "https://YOUR_NGROK_URL/send";
+const WHATSAPP_BOT_URL = process.env.WHATSAPP_BOT_URL;
+// example: https://xxxxx.ngrok-free.app/send
 
-export async function sendOrderWhatsApp(order) {
+async function sendOrderWhatsApp(order) {
+  if (!WHATSAPP_BOT_URL) {
+    throw new Error("WHATSAPP_BOT_URL not set");
+  }
+
   const res = await fetch(WHATSAPP_BOT_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(order),
   });
 
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Connection Closed");
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(data.error || "Connection Closed");
+  }
 
   return data;
 }
+
+module.exports = { sendOrderWhatsApp };
