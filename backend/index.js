@@ -160,7 +160,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-initWhatsApp();
+
 
 
 // Start server
