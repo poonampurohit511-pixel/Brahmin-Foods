@@ -11,6 +11,7 @@ const Razorpay = require('razorpay');
 const db = require('./db'); // Use shared MySQL pool from db.js
 const adminRouter = require('./routes/admin');
 const ordersRouter = require('./routes/orders');
+const { initWhatsApp } = require("./services/whatsapp");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -158,6 +159,9 @@ app.use((err, req, res, next) => {
     message: err.message // Provide more detail in development
   });
 });
+
+initWhatsApp();
+
 
 // Start server
 app.listen(PORT, '0.0.0.0', () => {

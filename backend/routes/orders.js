@@ -4,6 +4,8 @@ const router = express.Router();
 const db = require('../db'); // Ensure this path is correct and db.js exports a promise-compatible connection
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
+const { sendOrderWhatsApp } = require("../services/whatsapp");
+
 
 if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
   console.error("FATAL APPLICATION STARTUP ERROR: RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not defined in environment variables!");
@@ -275,6 +277,17 @@ router.post('/confirm-and-save', async (req, res) => {
 
     const internalDbOrderId = result.insertId;
     console.log(`✅ /confirm-and-save: Confirmed order saved successfully to DB. Internal Order ID: ${internalDbOrderId}, RZP Payment ID: ${razorpay_payment_id}`);
+    // ✅ Send WhatsApp alert to admin (SAFE PLACE)
+sendOrderWhatsApp({
+  id: internalDbOrderId,
+  customer_name: cName,
+  phone: cPhone,
+  total_price: safeParseFloat(total),
+  items: items
+}).catch(err => {
+  console.error("❌ WhatsApp send failed:", err.message);
+});
+
     return res.status(201).json({
       success: true,
       message: 'Order confirmed and saved successfully.',
@@ -297,6 +310,9 @@ router.post('/confirm-and-save', async (req, res) => {
     });
   }
 });
+
+
+
 
 
 // ==============================================================
