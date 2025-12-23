@@ -40,23 +40,46 @@ async function initWhatsApp() {
 }
 
 async function sendOrderWhatsApp(order) {
-  if (!sock) return;
+  if (!sock) {
+    console.log("⚠️ WhatsApp not ready yet");
+    return;
+  }
 
-  const adminNumber = "918897925715@s.whatsapp.net"; // 🔴 your number
+  const adminNumber = "918897925715@s.whatsapp.net"; // YOUR number
+
+  const itemsText = order.items
+    .map(
+      (i, idx) =>
+        `${idx + 1}. ${i.name} × ${i.quantity} — ₹${i.price}`
+    )
+    .join("\n");
 
   const message = `
-🛒 NEW PAID ORDER
+🛒 *NEW PAID ORDER*
 
-👤 ${order.customer_name}
-📞 ${order.phone}
-💰 ₹${order.total_price}
 🆔 Order ID: ${order.id}
+
+👤 Name: ${order.customer_name}
+📞 Phone: ${order.phone}
+
+🏠 Address:
+${order.address}
+
+📦 Items:
+${itemsText}
+
+💰 Total: ₹${order.total_price}
+⚖️ Weight: ${order.weight || "N/A"} kg
+
+🚚 Delivery: ${order.delivery_type}
+💳 Payment: ${order.payment_method}
 
 ✅ Payment Successful
 `;
 
   await sock.sendMessage(adminNumber, { text: message });
 }
+
 
 module.exports = {
   initWhatsApp,

@@ -278,15 +278,24 @@ router.post('/confirm-and-save', async (req, res) => {
     const internalDbOrderId = result.insertId;
     console.log(`✅ /confirm-and-save: Confirmed order saved successfully to DB. Internal Order ID: ${internalDbOrderId}, RZP Payment ID: ${razorpay_payment_id}`);
     // ✅ Send WhatsApp alert to admin (SAFE PLACE)
-sendOrderWhatsApp({
+    sendOrderWhatsApp({
   id: internalDbOrderId,
   customer_name: cName,
   phone: cPhone,
+
+  address: `${cAddress}, ${cCity}, ${cState} - ${cPincode}`,
+
+  items: items,
+
   total_price: safeParseFloat(total),
-  items: items
+  weight: safeParseFloat(totalWeightInKg, 0),
+
+  delivery_type: deliveryType,
+  payment_method: paymentMethod || "Online - Razorpay"
 }).catch(err => {
   console.error("❌ WhatsApp send failed:", err.message);
 });
+
 
     return res.status(201).json({
       success: true,
@@ -308,6 +317,34 @@ sendOrderWhatsApp({
       error: 'Order paid, but a server error occurred while saving. Please contact support with your payment details.',
       details: `RZP Payment ID: ${razorpay_payment_id}. Error: ${process.env.NODE_ENV === 'development' ? error.message : 'An internal server error occurred.'}`
     });
+  }
+});
+
+
+// ===============================
+// TEST WHATSAPP (TEMPORARY ROUTE)
+// ===============================
+router.get('/test-whatsapp', async (req, res) => {
+  try {
+    await sendOrderWhatsApp({
+      id: "TEST-ORDER-001",
+      customer_name: "Test Customer",
+      phone: "9999999999",
+      address: "Test Address, Hyderabad, Telangana - 500001",
+      items: [
+        { name: "Avakaya Pickle", quantity: 2, price: 250 },
+        { name: "Gongura Pickle", quantity: 1, price: 180 }
+      ],
+      total_price: 680,
+      weight: 1.5,
+      delivery_type: "Courier",
+      payment_method: "TEST MODE"
+    });
+
+    res.json({ success: true, message: "WhatsApp test sent successfully" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 
