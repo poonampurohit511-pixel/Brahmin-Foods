@@ -1,17 +1,21 @@
 const nodemailer = require('nodemailer');
 
-// 1. Create the transporter (The 'mailman')
+// ✅ UPDATED: More robust Gmail configuration
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true, // true for port 465
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS
-  }
+  },
+  // Added timeout settings to prevent infinite waiting
+  connectionTimeout: 10000, // 10 seconds
+  greetingTimeout: 10000,
+  socketTimeout: 10000
 });
 
-// 2. The function to send the order email
 const sendOrderEmail = async (order) => {
-  // Create a clean list of items for the email body
   const itemsList = order.items.map(item => 
     `<li>${item.name} - ${item.quantity} x ₹${item.price} (${item.weight || 'N/A'})</li>`
   ).join('');
