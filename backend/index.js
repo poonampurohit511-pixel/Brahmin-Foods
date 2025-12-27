@@ -11,7 +11,7 @@ const Razorpay = require('razorpay');
 const db = require('./db'); // Use shared MySQL pool from db.js
 const adminRouter = require('./routes/admin');
 const ordersRouter = require('./routes/orders');
-const { initWhatsApp } = require("./services/whatsapp");
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
