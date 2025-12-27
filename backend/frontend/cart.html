@@ -395,6 +395,139 @@ Summary box POP
   }
 }
 
+/* ===============================
+   MOBILE INLINE CART ROW FIX
+=============================== */
+
+@media (max-width: 768px) {
+
+  .cart-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .cart-item-img {
+    width: 70px;
+    height: 70px;
+    flex-shrink: 0;
+  }
+
+  .cart-item-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  /* NAME + PRICE + QTY IN ONE ROW */
+  .cart-item-details > .cart-item-name,
+  .cart-item-details > .cart-item-price,
+  .cart-item-details > .quantity-control {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .cart-item-details {
+    gap: 0.3rem;
+  }
+
+  .cart-item-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .cart-item-price {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .quantity-control {
+    margin-top: 0;
+    gap: 0.3rem;
+  }
+
+  /* Put everything in ONE LINE */
+  .cart-item-details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Push trash to extreme right */
+  .remove-item {
+    margin-left: auto;
+    align-self: center;
+  }
+}
+/* ===============================
+   ATTRACTIVE MOBILE CART STYLE
+=============================== */
+
+@media (max-width: 768px) {
+
+  .cart-item {
+    background: #fff;
+    border-radius: 12px;
+    padding: 0.75rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  }
+
+  .cart-item-img {
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+
+  .cart-item-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+  }
+
+  .cart-item-price {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1A5D1A;
+    background: rgba(78,159,61,0.12);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+
+  .quantity-control {
+    margin-left: 8px;
+    background: #f7f7f7;
+    padding: 4px 6px;
+    border-radius: 10px;
+  }
+
+  .quantity-control button {
+    background: white;
+    border: none;
+    border-radius: 8px;
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 1.1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  .quantity-control span {
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .remove-item {
+    color: #e74c3c;
+    font-size: 1.3rem;
+  }
+}
+
+
+
 </style>
 
 </head>
