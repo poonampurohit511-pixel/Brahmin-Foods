@@ -4,7 +4,7 @@ const router = express.Router();
 const db = require('../db'); // Ensure this path is correct and db.js exports a promise-compatible connection
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
-const { sendOrderWhatsApp } = require("../services/whatsapp");
+const { sendOrderEmail } = require("../services/email");
 
 
 if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
@@ -276,79 +276,69 @@ router.post('/confirm-and-save', async (req, res) => {
     }
 
     const internalDbOrderId = result.insertId;
-    console.log(`✅ /confirm-and-save: Confirmed order saved successfully to DB. Internal Order ID: ${internalDbOrderId}, RZP Payment ID: ${razorpay_payment_id}`);
-    // ✅ Send WhatsApp alert to admin (SAFE PLACE)
-    sendOrderWhatsApp({
-  id: internalDbOrderId,
-  customer_name: cName,
-  phone: cPhone,
 
-  address: `${cAddress}, ${cCity}, ${cState} - ${cPincode}`,
-
-  items: items,
-
-  total_price: safeParseFloat(total),
-  weight: safeParseFloat(totalWeightInKg, 0),
-
-  delivery_type: deliveryType,
-  payment_method: paymentMethod || "Online - Razorpay"
-}).catch(err => {
-  console.error("❌ WhatsApp send failed:", err.message);
-});
-
+    // ✅ CHANGED: Send EMAIL notification to admin
+    try {
+      await sendOrderEmail({
+        id: internalDbOrderId,
+        customer_name: customerInfo.name,
+        phone: customerInfo.phone,
+        address: `${customerInfo.address}, ${customerInfo.city}`,
+        items: items,
+        total_price: safeParseFloat(total),
+        delivery_type: deliveryType
+      });
+      console.log("✅ Admin notification email sent.");
+    } catch (emailErr) {
+      console.error("❌ Email notification failed:", emailErr.message);
+    }
 
     return res.status(201).json({
       success: true,
-      message: 'Order confirmed and saved successfully.',
-      internalOrderId: internalDbOrderId,
-      razorpayPaymentId: razorpay_payment_id
+      message: 'Order saved and email sent.',
+      internalOrderId: internalDbOrderId
     });
 
   } catch (error) {
-    console.error('❌ /confirm-and-save: Error in DB save try-catch block:', error.message);
-    console.error(error.stack); // Full stack trace
-    if (error.sqlMessage) {
-      console.error('SQL Error State from DB driver:', error.sqlState);
-      console.error('SQL Error Code from DB driver:', error.errno);
-      console.error('SQL Error Message from DB driver:', error.sqlMessage);
-    }
-    return res.status(500).json({
-      success: false,
-      error: 'Order paid, but a server error occurred while saving. Please contact support with your payment details.',
-      details: `RZP Payment ID: ${razorpay_payment_id}. Error: ${process.env.NODE_ENV === 'development' ? error.message : 'An internal server error occurred.'}`
-    });
+    console.error('❌ DB Save Error:', error.message);
+    return res.status(500).json({ success: false, error: 'Error saving order.' });
   }
 });
 
+ 
 
-// ===============================
-// TEST WHATSAPP (TEMPORARY ROUTE)
-// ===============================
-router.get('/test-whatsapp', async (req, res) => {
+// ===================================
+// TEST EMAIL (TEMPORARY ROUTE)
+// ===================================
+router.get('/test-email-demo', async (req, res) => {
   try {
-    await sendOrderWhatsApp({
-      id: "TEST-ORDER-001",
-      customer_name: "Test Customer",
+    await sendOrderEmail({
+      id: "DEMO-12345",
+      customer_name: "Karthik (Test)",
       phone: "9999999999",
-      address: "Test Address, Hyderabad, Telangana - 500001",
+      address: "123 Test Street, Ponnur, Andhra Pradesh",
       items: [
-        { name: "Avakaya Pickle", quantity: 2, price: 250 },
-        { name: "Gongura Pickle", quantity: 1, price: 180 }
+        { name: "Demo Avakaya Pickle", quantity: 2, price: 100 },
+        { name: "Demo Kandi Podi", quantity: 1, price: 130 }
       ],
-      total_price: 680,
-      weight: 1.5,
-      delivery_type: "Courier",
-      payment_method: "TEST MODE"
+      total_price: 330,
+      delivery_type: "Local Delivery",
+      payment_method: "DEMO MODE"
     });
 
-    res.json({ success: true, message: "WhatsApp test sent successfully" });
+    res.json({ 
+      success: true, 
+      message: "Test email sent! Check your inbox (and spam folder)." 
+    });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, error: err.message });
+    console.error("Test Email Error:", err);
+    res.status(500).json({ 
+      success: false, 
+      error: err.message,
+      tip: "Ensure your .env file has correct EMAIL_USER and EMAIL_PASS." 
+    });
   }
 });
-
-
 
 
 

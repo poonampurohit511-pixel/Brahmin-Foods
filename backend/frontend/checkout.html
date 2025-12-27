@@ -646,34 +646,6 @@
 
               const internalDbOrderId = finalOrderResult.internalOrderId;
 
-/* ================= WHATSAPP ORDER NOTIFICATION ================= */
-try {
-  await fetch("https://92e1a295e038.ngrok-free.app/order", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      customer_name: completeOrderDataForDB.customerInfo.name,
-      phone: completeOrderDataForDB.customerInfo.phone,
-      address: completeOrderDataForDB.customerInfo.address,
-      items: completeOrderDataForDB.items.map((i) => ({
-        name: i.name,
-        qty: i.quantity,
-        price: i.price * i.quantity
-      })),
-      weight: `${completeOrderDataForDB.totalWeightInKg.toFixed(2)} kg`,
-      total: completeOrderDataForDB.total,
-      payment: "Online (Razorpay)",
-      delivery: completeOrderDataForDB.deliveryType
-    })
-  });
-
-  console.log("✅ WhatsApp order message sent successfully");
-} catch (err) {
-  console.error("❌ WhatsApp message failed", err);
-}
-/* =============================================================== */
 
 showToast("Payment successful! Your order is confirmed. Redirecting...", false, 4000);
 localStorage.removeItem("brahminFoodsCart");
