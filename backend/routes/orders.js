@@ -307,38 +307,6 @@ router.post('/confirm-and-save', async (req, res) => {
 
  
 
-// ===================================
-// TEST EMAIL (TEMPORARY ROUTE)
-// ===================================
-router.get('/test-email-demo', async (req, res) => {
-  try {
-    await sendOrderEmail({
-      id: "DEMO-12345",
-      customer_name: "Karthik (Test)",
-      phone: "9999999999",
-      address: "123 Test Street, Ponnur, Andhra Pradesh",
-      items: [
-        { name: "Demo Avakaya Pickle", quantity: 2, price: 100 },
-        { name: "Demo Kandi Podi", quantity: 1, price: 130 }
-      ],
-      total_price: 330,
-      delivery_type: "Local Delivery",
-      payment_method: "DEMO MODE"
-    });
-
-    res.json({ 
-      success: true, 
-      message: "Test email sent! Check your inbox (and spam folder)." 
-    });
-  } catch (err) {
-    console.error("Test Email Error:", err);
-    res.status(500).json({ 
-      success: false, 
-      error: err.message,
-      tip: "Ensure your .env file has correct EMAIL_USER and EMAIL_PASS." 
-    });
-  }
-});
 
 
 

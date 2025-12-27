@@ -20,288 +20,296 @@
       --text: #0D3014;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+  * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    body {
-      font-family: 'Poppins', sans-serif;
-      color: var(--text);
-      line-height: 1.6;
-      padding-top: 80px; /* Space for fixed header - initial value */
-      padding-bottom: 60px;
-      background-color: var(--light);
-      position: relative;
-      overflow-x: hidden; 
-    }
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text);
+  line-height: 1;
+  padding-top: 80px; /* Space for fixed header - initial value */
+  padding-bottom: 0px;
+  background-color: var(--light);
+  position: relative;
+  overflow-x: hidden; 
+}
 
-    /* Fixed Header */
-    .static-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      background: white;
-      padding: 10px 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      z-index: 1000;
-    }
-    
-    .mobile-logo {
-      font-family: 'Playfair Display', serif;
-      font-weight: 700;
-      font-size: 1.2rem;
-      color: var(--primary);
-      flex-shrink: 0; 
-      margin-right: 5px; 
-    }
-    
-    .header-controls {
-      display: flex;
-      gap: 10px; 
-      align-items: center;
-      flex-wrap: nowrap; 
-    }
-    .header-controls > * {
-        min-width: 0; 
-    }
+/* Fixed Header */
+.static-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  padding: 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  z-index: 1000;
+}
+
+.mobile-logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--primary);
+  flex-shrink: 0; 
+  margin-right: 5px; 
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px; 
+  align-items: center;
+  flex-wrap: nowrap; 
+}
+.header-controls > * {
+    min-width: 0; 
+}
 
 
-    /* Language Toggle */
-    .lang-toggle {
-      background: white;
-      border-radius: 20px;
-      padding: 5px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      display: flex;
-      gap: 3px;
-      flex-shrink: 0; 
-    }
-    .lang-btn {
-      border: none;
-      background: none;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 3px 8px;
-      border-radius: 15px;
-      font-size: 14px;
-    }
-    .lang-btn.active {
-      background: var(--primary);
-      color: white;
-    }
-    
-    /* Contact Number */
-    .contact-number {
-      background: white;
-      border-radius: 20px;
-      padding: 6px 12px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      font-weight: 600;
-    }
-    .contact-number a {
-      color: var(--primary);
-      text-decoration: none;
-      font-size: 14px;
-      white-space: nowrap; 
-      display: inline-flex; 
-      align-items: center;
-      justify-content: center; 
-    }
-    .contact-number a .fa-phone {
-        margin-right: 5px;
-        flex-shrink: 0;
-    }
+/* Language Toggle */
+.lang-toggle {
+  background: white;
+  border-radius: 20px;
+  padding: 5px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0; 
+}
+.lang-btn {
+  border: none;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.lang-btn.active {
+  background: var(--primary);
+  color: white;
+}
 
-    /* WhatsApp Join Button Styling */
-    .whatsapp-join-button a {
-      display: inline-flex; 
-      align-items: center; 
-      justify-content: center; 
-      background-color: #25D366; 
-      color: white;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 12px; 
-      line-height: 1.3; 
-      padding: 5px 10px; 
-      border-radius: 20px; 
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
-      text-align: center; 
-      max-width: 170px; 
-      transition: opacity 0.2s;
-    }
-    .whatsapp-join-button a:hover {
-      opacity: 0.85;
-    }
-    .whatsapp-join-button a .fab.fa-whatsapp {
-      margin-right: 5px; 
-      font-size: 1.1em; 
-      flex-shrink: 0; 
-    }
-    .whatsapp-join-button a span .fas.fa-arrow-right { 
-      margin-left: 5px; 
-      font-size: 0.9em; 
-      flex-shrink: 0; 
-    }
+/* Contact Number */
+.contact-number {
+  background: white;
+  border-radius: 20px;
+  padding: 6px 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  font-weight: 600;
+}
+.contact-number a {
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap; 
+  display: inline-flex; 
+  align-items: center;
+  justify-content: center; 
+}
+.contact-number a .fa-phone {
+    margin-right: 5px;
+    flex-shrink: 0;
+}
 
-    body::before {
-      content: '';
-      position: fixed;
-      top: 80px; 
-      left: 0;
-      width: 100%;
-      height: calc(100% - 80px); 
-      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiPjxkZWZzPjxzdHlsZT4uY2xzLTF7ZmlsbDojMDAwO29wYWNpdHk6MC4wMzt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDk5LjQ0LDQwLjQ0YzE2LjY2LTE2LjY2LDQzLjY3LTE2LjY2LDYwLjMzLDBsMzg4LjgsMzg4LjhjMTYuNjYsMTYuNjYsMTYuNjYsNDMuNjcsMCw2MC4zM0w1NTkuNzcsODk5LjU2Yy0xNi42NiwxNi42Ni00My42NywxNi42Ni02MC4zMywwTDQ5OS40NCw4MzkuMjNjLTE2LjY2LTE2LjY2LTE2LjY2LTQzLjY3LDAtNjAuMzNsMzg4LjgtMzg4LjhMNDk5LjQ0LDQwLjQ0WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQ5OS40NCw0MC40NGMxNi42Ni0xNi42Niw0My42Ny0xNi42Niw2MC4zMywwbDM4OC44LDM4OC44YzE2LjY2LDE2LjY2LDE2LjY2LDQzLjY3LDAsNjAuMzNMNTU5Ljc3LDg5OS41NmMtMTYuNjYsMTYuNjYtNDMuNjcsMTYuNjYtNjAuMzMsMEw0OTkuNDQsODM5LjIzYy0xNi42Ni0xNi42Ni0xNi42Ni00My4xMywwLTYwLjMzTDM4OC44LDM4OS44TDQ5OS40NCw0MC40NFoiIHRyYW5zZm9ybT0icm90YXRlKDkwIDUwMCA1MDApIi8+PC9zdmc+') repeat;
-      opacity: 0.05;
-      z-index: -1;
-      animation: leafFlow 60s linear infinite;
-    }
-    .floating-temples img { position: fixed; opacity: 0.03; z-index: -1; height: 150px; animation: float 20s infinite ease-in-out; }
-    .temple-1 { top: 15%; left: 5%; animation-delay: 0s; }
-    .temple-2 { top: 65%; right: 5%; animation-delay: 5s; }
-    .floating-spices img { position: fixed; width: 40px; opacity: 0.1; z-index: -1; animation: floatSpice 15s infinite linear; }
-    .spice-1 { top: 25%; left: 10%; }
-    .spice-2 { top: 75%; right: 15%; animation-delay: 3s; }
-    .spice-3 { bottom: 15%; left: 50%; animation-delay: 6s; }
-    @keyframes leafFlow { 0% { background-position: 0 0; } 100% { background-position: 1000px 1000px; } }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-    @keyframes floatSpice { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-50px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
+/* WhatsApp Join Button Styling */
+.whatsapp-join-button a {
+  display: inline-flex; 
+  align-items: center; 
+  justify-content: center; 
+  background-color: #25D366; 
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 12px; 
+  line-height: 1.3; 
+  padding: 5px 10px; 
+  border-radius: 20px; 
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+  text-align: center; 
+  max-width: 170px; 
+  transition: opacity 0.2s;
+}
+.whatsapp-join-button a:hover {
+  opacity: 0.85;
+}
+.whatsapp-join-button a .fab.fa-whatsapp {
+  margin-right: 5px; 
+  font-size: 1.1em; 
+  flex-shrink: 0; 
+}
+.whatsapp-join-button a span .fas.fa-arrow-right { 
+  margin-left: 5px; 
+  font-size: 0.9em; 
+  flex-shrink: 0; 
+}
 
-    .catering-marquee { background: rgba(216, 176, 56, 0.2); padding: 10px 0; margin: 0 auto; text-align: center; font-weight: 500; border-top: 1px solid var(--secondary); border-bottom: 1px solid var(--secondary); overflow: hidden; }
-    .marquee-content { display: inline-block; white-space: nowrap; animation: marquee 20s linear infinite; will-change: transform; }
-    @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+body::before {
+  content: '';
+  position: fixed;
+  top: 80px; 
+  left: 0;
+  width: 100%;
+  height: calc(100% - 80px); 
+  background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiPjxkZWZzPjxzdHlsZT4uY2xzLTF7ZmlsbDojMDAwO29wYWNpdHk6MC4wMzt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNDk5LjQ0LDQwLjQ0YzE2LjY2LTE2LjY2LDQzLjY3LTE2LjY2LDYwLjMzLDBsMzg4LjgsMzg4LjhjMTYuNjYsMTYuNjYsMTYuNjYsNDMuNjcsMCw2MC4zM0w1NTkuNzcsODk5LjU2Yy0xNi42NiwxNi42Ni00My42NywxNi42Ni02MC4zMywwTDQ5OS40NCw4MzkuMjNjLTE2LjY2LTE2LjY2LTE2LjY2LTQzLjY3LDAtNjAuMzNsMzg4LjgtMzg4LjhMNDk5LjQ0LDQwLjQ0WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTQ5OS40NCw0MC40NGMxNi42Ni0xNi42Niw0My42Ny0xNi42Niw2MC4zMywwbDM4OC44LDM4OC44YzE2LjY2LDE2LjY2LDE2LjY2LDQzLjY3LDAsNjAuMzNMNTU5Ljc3LDg5OS41NmMtMTYuNjYsMTYuNjYsNDMuNjcsMTYuNjYsNjAuMzMsMEw0OTkuNDQsODM5LjIzYy0xNi42Ni0xNi42Ni0xNi42Ni00My4xMywwLTYwLjMzTDM4OC44LDM4OS44TDQ5OS40NCw0MC40NFoiIHRyYW5zZm9ybT0icm90YXRlKDkwIDUwMCA1MDApIi8+PC9zdmc+') repeat;
+  opacity: 0.05;
+  z-index: -1;
+  animation: leafFlow 60s linear infinite;
+}
+.floating-temples img { position: fixed; opacity: 0.03; z-index: -1; height: 150px; animation: float 20s infinite ease-in-out; }
+.temple-1 { top: 15%; left: 5%; animation-delay: 0s; }
+.temple-2 { top: 65%; right: 5%; animation-delay: 5s; }
+.floating-spices img { position: fixed; width: 40px; opacity: 0.1; z-index: -1; animation: floatSpice 15s infinite linear; }
+.spice-1 { top: 25%; left: 10%; }
+.spice-2 { top: 75%; right: 15%; animation-delay: 3s; }
+.spice-3 { bottom: 15%; left: 50%; animation-delay: 6s; }
+@keyframes leafFlow { 0% { background-position: 0 0; } 100% { background-position: 1000px 1000px; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+@keyframes floatSpice { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-50px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
 
-    .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 3rem 1rem 2rem; text-align: left; position: relative; margin-top: 10px; }
-    .header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 10px; background: linear-gradient(90deg, var(--secondary), var(--primary-light), var(--secondary)); }
-    .header-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-    .logo-text { font-family: 'Playfair Display', serif; font-size: 5rem; margin-bottom: 0.5rem; font-weight: 700; text-shadow: 3px 3px 0 rgba(0,0,0,0.2); letter-spacing: 1px; background: linear-gradient(to right, #fff, #f5f5dc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; position: relative; display: block; line-height: 1; }
-    .logo-text::after { content: ''; position: absolute; bottom: -10px; left: 0; transform: none; width: 200px; height: 5px; background: var(--secondary); border-radius: 3px; }
-    .telugu-text { font-family: 'Noto Serif Telugu', serif; font-size: 2rem; margin-bottom: 1rem; color: var(--light); text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
-    .tagline { max-width: 600px; margin: 1rem 0 0; font-size: 1.3rem; font-weight: 300; letter-spacing: 0.5px; color: rgba(255,255,255,0.9); }
-    .header::before { content: 'PURE VEGETARIAN | శుద్ధ శాకాహార'; position: absolute; top: 20px; right: 20px; background: var(--veg-symbol); color: white; padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: bold; z-index: 3; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.catering-marquee { background: rgba(216, 176, 56, 0.2); padding: 10px 0; margin: 0 auto; text-align: center; font-weight: 500; border-top: 1px solid var(--secondary); border-bottom: 1px solid var(--secondary); overflow: hidden; }
+.marquee-content { display: inline-block; white-space: nowrap; animation: marquee 20s linear infinite; will-change: transform; }
+@keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
 
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; padding: 1rem; max-width: 1200px; margin: 0 auto; }
-    .menu-item { background: rgba(255, 255, 255, 0.9); border-radius: 1rem; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;}
-    .menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
-    .menu-item img {
-      width: 100%;
-      height: 150px; /* MODIFIED: Reduced image height */
-      object-fit: cover;
-      border-bottom: 3px solid var(--primary-light);
-      transition: transform 0.3s ease; /* ADDED: For smooth zoom effect */
-    }
-    .menu-item:hover img {
-      transform: scale(1.05); /* ADDED: Slight zoom on image when card is hovered */
-    }
-    .menu-item-content { padding: 1.2rem; flex-grow: 1; display: flex; flex-direction: column; }
-    .menu-item-content h3 { margin-bottom: 0.5rem; font-size: 1.3rem; color: var(--primary-dark);}
-    .menu-item-content p { font-size: 0.9rem; margin-bottom: 0.5rem; color: #333; }
+.header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 3rem 1rem 2rem; text-align: left; position: relative; margin-top: 10px; }
+.header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 10px; background: linear-gradient(90deg, var(--secondary), var(--primary-light), var(--secondary)); }
+.header-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.logo-text { font-family: 'Playfair Display', serif; font-size: 5rem; margin-bottom: 0.5rem; font-weight: 700; text-shadow: 3px 3px 0 rgba(0,0,0,0.2); letter-spacing: 1px; background: linear-gradient(to right, #fff, #f5f5dc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; position: relative; display: block; line-height: 1; }
+.logo-text::after { content: ''; position: absolute; bottom: -10px; left: 0; transform: none; width: 200px; height: 5px; background: var(--secondary); border-radius: 3px; }
+.telugu-text { font-family: 'Noto Serif Telugu', serif; font-size: 2rem; margin-bottom: 1rem; color: var(--light); text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
+.tagline { max-width: 600px; margin: 1rem 0 0; font-size: 1.3rem; font-weight: 300; letter-spacing: 0.5px; color: rgba(255,255,255,0.9); }
+.header::before { content: 'PURE VEGETARIAN | శుద్ధ శాకాహార'; position: absolute; top: 20px; right: 20px; background: var(--veg-symbol); color: white; padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: bold; z-index: 3; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
-    .pure-veg-symbol { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; background: var(--veg-symbol); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; }
-    .quantity-options { display: flex; gap: 0.5rem; margin: 0.8rem 0; flex-wrap: wrap; }
-    .quantity-btn { flex: 1 1 auto; padding: 0.5rem; border: 1px solid var(--primary-light); border-radius: 0.3rem; background: white; cursor: pointer; transition: all 0.2s; text-align: center; font-size: 0.8rem; min-width: 80px; }
-    .quantity-btn:hover, .quantity-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
-    
-    .add-to-cart { display: block; width: 100%; padding: 0.7rem; margin-top: auto; /* Pushes button to bottom */ background: var(--primary); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: background 0.3s; }
-    .add-to-cart:hover { background: var(--primary-dark); }
-    .add-to-cart:disabled { background: #ccc; cursor: not-allowed; }
-    .food-history { background: rgba(216, 176, 56, 0.1); padding: 0.5rem; font-size: 0.8rem; text-align: center; margin-top: 0.8rem; border-radius: 5px; }
-    .menu-item-price, .price-display { color: var(--primary); font-weight: 700; font-size: 1.2rem; margin-top: 0.5rem; }
-    
-    .combo-includes { font-size: 0.9rem; margin: 0.5rem 0; color: #555; }
-    .combo-includes ul { padding-left: 1.2rem; margin: 0.3rem 0; }
-    .combo-includes li { margin-bottom: 0.2rem; }
+.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding: 1rem; max-width: 1200px; margin: 0 auto; }
+.menu-item { background: rgba(255, 255, 255, 0.9); border-radius: 1rem; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;}
+.menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+.menu-item img {
+  width: 100%;
+  height: 220px; /* MODIFIED: Increased height to hold images better and look superior */
+  object-fit: cover;
+  border-bottom: 3px solid var(--primary-light);
+  transition: transform 0.3s ease; 
+}
+.menu-item:hover img {
+  transform: scale(1.05); 
+}
+.menu-item-content { padding: 1.2rem; flex-grow: 1; display: flex; flex-direction: column; }
+.menu-item-content h3 { margin-bottom: 0.5rem; font-size: 1.3rem; color: var(--primary-dark);}
+.menu-item-content p { font-size: 0.9rem; margin-bottom: 0.5rem; color: #333; }
 
-    .cart-notification { position: fixed; bottom: 100px; right: 30px; background: var(--primary); color: white; padding: 0.8rem 1.2rem; border-radius: 0.5rem; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 1001; animation: fadeInOut 2s ease-in-out forwards; }
-    @keyframes fadeInOut { 0% { opacity: 0; transform: translateY(20px); } 20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(20px); } }
+.pure-veg-symbol { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; background: var(--veg-symbol); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; }
+.quantity-options { display: flex; gap: 0.5rem; margin: 0.8rem 0; flex-wrap: wrap; }
+.quantity-btn { flex: 1 1 auto; padding: 0.5rem; border: 1px solid var(--primary-light); border-radius: 0.3rem; background: white; cursor: pointer; transition: all 0.2s; text-align: center; font-size: 0.8rem; min-width: 80px; }
+.quantity-btn:hover, .quantity-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
 
-    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; padding: 1rem; background: rgba(245, 245, 220, 0.8); position: sticky; top: 80px; z-index: 999; backdrop-filter: blur(5px); max-width: 1200px; margin: 0 auto; }
-    .filter-btn { padding: 0.7rem 1.2rem; border-radius: 2rem; border: 1px solid var(--primary-light); background: white; cursor: pointer; transition: all 0.3s ease; font-weight: 500; font-size: 0.9rem; }
-    .filter-btn:hover { transform: translateY(-2px); }
-    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.add-to-cart { display: block; width: 100%; padding: 0.7rem; margin-top: auto; /* Pushes button to bottom */ background: var(--primary); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600; transition: background 0.3s; }
+.add-to-cart:hover { background: var(--primary-dark); }
+.add-to-cart:disabled { background: #ccc; cursor: not-allowed; }
+.food-history { background: rgba(216, 176, 56, 0.1); padding: 0.5rem; font-size: 0.8rem; text-align: center; margin-top: 0.8rem; border-radius: 5px; }
+.menu-item-price, .price-display { color: var(--primary); font-weight: 700; font-size: 1.2rem; margin-top: 0.5rem; }
 
-    .cart-btn { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration: none; }
-    .cart-count { position: absolute; top: -5px; right: -5px; background: var(--secondary); color: var(--text); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+.combo-includes { font-size: 0.9rem; margin: 0.5rem 0; color: #555; }
+.combo-includes ul { padding-left: 1.2rem; margin: 0.3rem 0; }
+.combo-includes li { margin-bottom: 0.2rem; }
 
-    .footer { background: var(--primary-dark); color: white; padding: 2rem 1rem; text-align: center; margin-top: 2rem; }
-    .footer-links { display: flex; justify-content: center; gap: 1.5rem; margin: 1rem 0; flex-wrap: wrap; }
-    .footer-links a { color: white; text-decoration: none; }
-    .copyright { margin-top: 1rem; font-size: 0.9rem; opacity: 0.8; }
+.cart-notification { position: fixed; bottom: 100px; right: 30px; background: var(--primary); color: white; padding: 0.8rem 1.2rem; border-radius: 0.5rem; box-shadow: 0 3px 10px rgba(0,0,0,0.2); z-index: 1001; animation: fadeInOut 2s ease-in-out forwards; }
+@keyframes fadeInOut { 0% { opacity: 0; transform: translateY(20px); } 20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(20px); } }
 
-    .admin-btn { position: fixed; bottom: 2rem; left: 2rem; background: var(--primary-dark); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration: none; cursor: pointer; }
-    .admin-btn:hover { background: var(--primary); }
-    .admin-tooltip { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; white-space: nowrap; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-    .admin-btn:hover .admin-tooltip { opacity: 1; }
-    
-    @media (max-width: 768px) {
-      body { padding-top: 70px; } 
-      .static-header { padding: 8px 10px; }
-      .header-controls { gap: 8px; } 
-      
-      body::before { top: 70px; height: calc(100% - 70px); }
-      .filters { top: 70px; }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; padding: 1rem; background: rgba(245, 245, 220, 0.8); position: sticky; top: 80px; z-index: 999; backdrop-filter: blur(5px); max-width: 1200px; margin: 0 auto; }
+.filter-btn { padding: 0.7rem 1.2rem; border-radius: 2rem; border: 1px solid var(--primary-light); background: white; cursor: pointer; transition: all 0.3s ease; font-weight: 500; font-size: 0.9rem; }
+.filter-btn:hover { transform: translateY(-2px); }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-      .whatsapp-join-button a { font-size: 11px; padding: 4px 8px; max-width: 150px; }
-      .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 4px; }
-      .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 4px; }
-      
-      .logo-text { font-size: 3.5rem; }
-      .telugu-text { font-size: 1.5rem; }
-      .header::before { top: 15px; right: 15px; font-size: 0.7rem; padding: 0.4rem 0.8rem; }
-      .filter-btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
-      .floating-temples img { height: 100px; }
-      .menu-grid { grid-template-columns: 1fr; }
-      .quantity-options { flex-direction: row; /* Keep as row for better use of space even on mobile for these buttons */ }
-      .quantity-btn { padding: 0.4rem; font-size: 0.75rem; }
-      .admin-btn { width: 50px; height: 50px; font-size: 1.2rem; bottom: 1.5rem; left: 1.5rem; }
-    }
+.cart-btn { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration: none; }
+.cart-count { position: absolute; top: -5px; right: -5px; background: var(--secondary); color: var(--text); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
 
-    @media (max-width: 580px) { 
-        .header-controls { gap: 5px; }
-        .lang-btn { font-size: 12px; padding: 3px 6px; }
-        .contact-number { padding: 4px 8px; }
-        .contact-number a { font-size: 12px; white-space: normal; text-align: center; }
-        .contact-number a .fa-phone { margin-right: 3px; }
-        .whatsapp-join-button a { font-size: 10px; padding: 3px 6px; max-width: 110px; }
-        .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 3px; font-size: 1em; }
-        .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 3px; font-size: 0.8em; }
-    }
+.footer { background: var(--primary-dark); color: white; padding: 10px 0; text-align: center; margin-top: 2rem; }
+.footer-links { display: flex; justify-content: center; gap: 1.5rem; margin: 0; flex-wrap: wrap; }
+.footer-links a { color: white; text-decoration: none; }
+.copyright { margin-top: 5px; font-size: 0.9rem; opacity: 0.8; }
 
-    @media (max-width: 480px) {
-      body { padding-top: 60px; } 
-      .static-header { padding: 6px 8px; }
-      .mobile-logo { font-size: 1rem; }
-      
-      body::before { top: 60px; height: calc(100% - 60px); }
-      .filters { top: 60px; padding: 0.8rem; }
+.admin-btn { position: fixed; bottom: 2rem; left: 2rem; background: var(--primary-dark); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration:none ; cursor:pointer ; }
+.admin-btn:hover { background: var(--primary); }
+.admin-tooltip { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; white-space: nowrap; opacity: 0; transition: opacity 0.3s;
+ pointer-events:none ; }
+.admin-btn:hover .admin-tooltip { opacity :1 ; }
 
-      .header-controls { gap: 4px; }
-      .lang-toggle { padding: 2px; }
-      .lang-btn { font-size: 10px; padding: 2px 4px; }
-      .contact-number { padding: 3px 5px; }
-      .contact-number a { font-size: 9px; padding: 2px 4px; }
-      .contact-number a .fa-phone { margin-right: 2px; }
-      .whatsapp-join-button a { max-width: 85px; font-size: 8px; padding: 3px 5px; line-height: 1.2; }
-      .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 2px; font-size: 0.9em; }
-      .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 2px; font-size: 0.8em;}
+@media (max-width: 1024px) {
+  .menu-grid { grid-template-columns: repeat(3, 1fr); }
+  .menu-item img { height: 200px; }
+}
 
-      .logo-text { font-size: 2.5rem; }
-      .telugu-text { font-size: 1.2rem; }
-      .tagline { font-size: 1rem; }
-      .header::before { top: 10px; right: 10px; font-size: 0.6rem; padding: 0.3rem 0.6rem; }
-      .filter-btn { padding: 0.5rem 0.8rem; }
-      .cart-btn { width: 50px; height: 50px; font-size: 1.2rem; }
-      .cart-count { width: 20px; height: 20px; font-size: 0.7rem; }
-      .menu-item-content h3 {font-size: 1.1rem;}
-      .menu-item-content p {font-size: 0.85rem;}
-      .quantity-btn { flex-basis: 45%; /* Allow two buttons per row */ }
-    }
+@media (max-width: 768px) {
+  body { padding-top: 70px; } 
+  .static-header { padding: 8px 10px; }
+  .header-controls { gap: 8px; } 
+  
+  body::before { top: 70px; height: calc(100% - 70px); }
+  .filters { top: 70px; }
+
+  .whatsapp-join-button a { font-size: 11px; padding: 4px 8px; max-width: 150px; }
+  .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 4px; }
+  .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 4px; }
+  
+  .logo-text { font-size: 3.5rem; }
+  .telugu-text { font-size: 1.5rem; }
+  .header::before { top: 15px; right: 15px; font-size: 0.7rem; padding: 0.4rem 0.8rem; }
+  .filter-btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
+  .floating-temples img { height: 100px; }
+  .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .menu-item img { height: 180px; }
+  .quantity-options { flex-direction: row; }
+  .quantity-btn { padding: 0.4rem; font-size: 0.75rem; }
+  .admin-btn { width: 50px; height: 50px; font-size: 1.2rem; bottom: 1.5rem; left: 1.5rem; }
+}
+
+@media (max-width: 580px) { 
+    .header-controls { gap: 5px; }
+    .lang-btn { font-size: 12px; padding: 3px 6px; }
+    .contact-number { padding: 4px 8px; }
+    .contact-number a { font-size: 12px; white-space: normal; text-align: center; }
+    .contact-number a .fa-phone { margin-right: 3px; }
+    .whatsapp-join-button a { font-size: 10px; padding: 3px 6px; max-width: 110px; }
+    .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 3px; font-size: 1em; }
+    .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 3px; font-size: 0.8em; }
+}
+
+@media (max-width: 480px) {
+  body { padding-top: 60px; } 
+  .static-header { padding: 6px 8px; }
+  .mobile-logo { font-size: 1rem; }
+  
+  body::before { top: 60px; height: calc(100% - 60px); }
+  .filters { top: 60px; padding: 0.8rem; }
+
+  .header-controls { gap: 4px; }
+  .lang-toggle { padding: 2px; }
+  .lang-btn { font-size: 10px; padding: 2px 4px; }
+  .contact-number { padding: 3px 5px; }
+  .contact-number a { font-size: 9px; padding: 2px 4px; }
+  .contact-number a .fa-phone { margin-right: 2px; }
+  .whatsapp-join-button a { max-width: 85px; font-size: 8px; padding: 3px 5px; line-height: 1.2; }
+  .whatsapp-join-button a .fab.fa-whatsapp { margin-right: 2px; font-size: 0.9em; }
+  .whatsapp-join-button a span .fas.fa-arrow-right { margin-left: 2px; font-size: 0.8em;}
+
+  .logo-text { font-size: 2.5rem; }
+  .telugu-text { font-size: 1.2rem; }
+  .tagline { font-size: 1rem; }
+  .header::before { top: 10px; right: 10px; font-size: 0.6rem; padding: 0.3rem 0.6rem; }
+  .filter-btn { padding: 0.5rem 0.8rem; }
+  .cart-btn { width: 50px; height: 50px; font-size: 1.2rem; }
+  .cart-count { width: 20px; height: 20px; font-size: 0.7rem; }
+  .menu-item-content h3 {font-size: 1.1rem;}
+  .menu-item-content p {font-size: 0.85rem;}
+  .quantity-btn { flex-basis: 45%; }
+  .menu-item img { height: 160px; }
+}
   </style>
 </head>
 <body>
@@ -345,7 +353,32 @@
     <!-- Items will be loaded here dynamically -->
   </div>
 
-  <footer class="footer"> <div class="footer-links"> <a href="aboutus.html" class="en">About Us</a> <a href="aboutus.html" class="te" style="display:none">మా గురించి</a> <a href="contact.html" class="en">Contact</a> <a href="contact.html" class="te" style="display:none">సంప్రదించండి</a> </div> <div class="copyright en">© 2023 Brahmin Foods. All Rights Reserved.</div> <div class="copyright te" style="display:none">© 2023 బ్రాహ్మణ్ ఫుడ్స్. అన్ని హక్కులు ప్రత్యేకించబడ్డాయి.</div> </footer>
+  <footer class="footer"> 
+    <div class="footer-links"> 
+      <a href="aboutus.html" class="en">About Us</a> 
+      <a href="aboutus.html" class="te" style="display:none">మా గురించి</a> 
+      <a href="contact.html" class="en">Contact</a> 
+      <a href="contact.html" class="te" style="display:none">సంప్రదించండి</a> 
+    </div> 
+    
+    <div class="copyright en">© 2023 Brahmin Foods. All Rights Reserved.</div> 
+    <div class="copyright te" style="display:none">© 2023 బ్రాహ్మణ్ ఫుడ్స్. అన్ని హక్కులు ప్రత్యేకించబడ్డాయి.</div>
+
+    <div style="margin-top: 20px; font-size: 0.85rem; opacity: 0.9;">
+      <p style="margin-bottom: 10px;">
+        <span class="en">Developed with ❤️ by <strong>PixelKode</strong></span>
+        <span class="te" style="display:none;">❤️ తో అభివృద్ధి చేయబడింది <strong>PixelKode</strong></span>
+      </p>
+      <div style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <a href="https://pixelkode.netlify.app" target="_blank" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+          <i class="fas fa-globe"></i> PixelKode
+        </a>
+        <a href="https://www.instagram.com/pixelkode.co/" target="_blank" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+          <i class="fab fa-instagram"></i> PixelKode
+        </a>
+      </div>
+    </div>
+  </footer>
 
   <div class="admin-btn" id="adminAccessBtn"> <i class="fas fa-user-shield"></i> <span class="admin-tooltip en">Admin Access</span> <span class="admin-tooltip te" style="display:none">అడ్మిన్ యాక్సెస్</span> </div>
 
