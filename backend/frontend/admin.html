@@ -50,6 +50,7 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Address</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Items</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Total</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order Date</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Weight (kg)</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Status</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Payment</th>
@@ -95,44 +96,43 @@
   };
 
   const renderOrders = (orders) => {
-    ordersTableBody.innerHTML = '';
-    orders.forEach(order => {
-      let items = [];
-      try {
-        items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
-      } catch (e) {
-        items = [];
-      }
+  ordersTableBody.innerHTML = '';
+  orders.forEach(order => {
+    let items = Array.isArray(order.items) ? order.items : [];
+    const itemsList = items.map(item => `
+      <div class="text-xs py-1">
+        ${item.quantity || 1}x ${item.name} (${item.weight || 'N/A'})
+      </div>`).join('');
 
-      const itemsList = items.length
-        ? items.map(item => `
-            <div class="text-sm py-1">
-              ${item.quantity || 1}x ${item.name?.en || item.name || 'Unnamed'}
-              (${item.weight || 'N/A'}) -
-              <span class="text-gray-500">${formatCurrency(item.price || 0)}</span>
-            </div>`).join('')
-        : '<span class="text-gray-400 italic">No items</span>';
+    // Format Date and Time
+    const dateObj = new Date(order.created_at);
+    const displayDate = dateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const displayTime = dateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
-      const row = document.createElement('tr');
-      row.className = 'order-row hover:bg-green-50';
-      row.innerHTML = `
-        <td class="px-6 py-4 text-sm font-medium text-gray-900">#${order.id}</td>
-        <td class="px-6 py-4 text-sm text-gray-500">${order.customer_name}</td>
-        <td class="px-6 py-4 text-sm text-green-600"><a href="tel:${order.phone}">${order.phone}</a></td>
-        <td class="px-6 py-4 text-sm text-gray-500">${order.address || '—'}</td>
-        <td class="px-6 py-4 text-sm text-gray-500">${itemsList}</td>
-        <td class="px-6 py-4 text-sm font-medium text-gray-900">${formatCurrency(order.total_price)}</td>
-        <td class="px-6 py-4 text-sm text-gray-900">${order.weight ? order.weight.toFixed(2) + ' kg' : '—'}</td>
-        <td class="px-6 py-4 text-sm">${order.status || 'Processing'}</td>
-        <td class="px-6 py-4 text-sm text-gray-600">${order.payment_method || '—'}</td>
-        <td class="px-6 py-4 text-sm text-gray-600">${order.delivery_type || '—'}</td>
-        <td class="px-6 py-4 text-right text-sm font-medium space-x-2">
-          <button onclick="editOrder(${order.id})" class="text-green-600 hover:text-green-900"><i class="fas fa-edit"></i></button>
-          <button onclick="deleteOrder(${order.id})" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
-        </td>`;
-      ordersTableBody.appendChild(row);
-    });
-  };
+    const row = document.createElement('tr');
+    row.className = 'hover:bg-green-50';
+    row.innerHTML = `
+      <td class="px-6 py-4 text-sm font-medium text-gray-900">#${order.id}</td>
+      <td class="px-6 py-4 text-sm text-gray-500">${order.customer_name}</td>
+      <td class="px-6 py-4 text-sm text-green-600"><a href="tel:${order.phone}">${order.phone}</a></td>
+      <td class="px-6 py-4 text-sm text-gray-500">${order.address || '—'}</td>
+      <td class="px-6 py-4 text-sm text-gray-500">${itemsList}</td>
+      <td class="px-6 py-4 text-sm">
+        <div class="font-medium text-gray-900">${displayDate}</div>
+        <div class="text-xs text-gray-500">${displayTime}</div>
+      </td>
+      <td class="px-6 py-4 text-sm font-medium text-gray-900">${formatCurrency(order.total_price)}</td>
+      <td class="px-6 py-4 text-sm text-gray-900">${order.weight ? order.weight.toFixed(2) + ' kg' : '—'}</td>
+      <td class="px-6 py-4 text-sm">${order.status || 'Processing'}</td>
+      <td class="px-6 py-4 text-sm text-gray-600">${order.payment_method || '—'}</td>
+      <td class="px-6 py-4 text-sm text-gray-600">${order.delivery_type || '—'}</td>
+      <td class="px-6 py-4 text-right text-sm font-medium space-x-2">
+        <button onclick="editOrder(${order.id})" class="text-green-600 hover:text-green-900"><i class="fas fa-edit"></i></button>
+        <button onclick="deleteOrder(${order.id})" class="text-red-600 hover:text-red-900"><i class="fas fa-trash"></i></button>
+      </td>`;
+    ordersTableBody.appendChild(row);
+  });
+};
 
   const fetchOrders = async () => {
     setLoading(true);
