@@ -386,63 +386,550 @@ body::before {
 
   <script>
     // Menu Data with English and Telugu
-    const menuData = [ // Renamed from menuItems to menuData to avoid conflict
-      // Pachchallu (Pickles) - all priced at ₹400 per kg
-      { id: 12, name: { en: "Chintakaya Pachadi", te: "చింతకాయ పచ్చడి" }, description: { en: "Tamarind pickle with spices", te: "చింతకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/chintakata-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 13, name: { en: "Avakaya Pachadi", te: "ఆవకాయ పచ్చడి" }, description: { en: "Spicy mango pickle with mustard", te: "ఆవాలు మరియు మసాలా దినుసులతో తయారు చేసిన మామిడికాయ పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.9, image: "pictures/avakaya.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 14, name: { en: "Nimmakaya Pachadi", te: "నిమ్మకాయ పచ్చడి" }, description: { en: "Lemon pickle with spices", te: "నిమ్మకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, rating: 4.7, image: "pictures/nimakaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 15, name: { en: "Usirikaya Pachadi", te: "ఉసిరికాయ పచ్చడి" }, description: { en: "Gooseberry pickle with spices", te: "ఉసిరికాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.8, image: "pictures/usirikaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 16, name: { en: "Pandla Karam", te: "పండ్లకారం" }, description: { en: "Fruit pickle with spices", te: "పండ్లు మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/pandlakaram-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 17, name: { en: "Usiri Tokku", te: "ఉసిరి తొక్కు" }, description: { en: "Gooseberry peel pickle", te: "ఉసిరికాయ తొక్కుతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.6, image: "pictures/usiritokku-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 18, name: { en: "Kothimeera Pachadi", te: "కొత్తిమీర పచ్చడి" }, description: { en: "Coriander pickle with spices", te: "కొత్తిమీర మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/kothimeera-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 19, name: { en: "Dabbakaya Pachadi", te: "దబ్బకాయ పచ్చడి" }, description: { en: "Indian hog plum pickle", te: "దబ్బకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/dabbakaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 20, name: { en: "Gongura Pachadi", te: "గోంగూర పచ్చడి" }, description: { en: "Sorrel leaves pickle", te: "గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.9, image: "pictures/gongura-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 21, name: { en: "Magaya Pachadi", te: "మాగాయ పచ్చడి" }, description: { en: "Mango ginger pickle", te: "మామిడి అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.7, image: "pictures/magaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 22, name: { en: "Tomato Pachadi", te: "టొమాటో పచ్చడి" }, description: { en: "Tomato pickle with spices", te: "టొమాటో మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, rating: 4.6, image: "pictures/tomato-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 23, name: { en: "Allam Pachadi", te: "అల్లం పచ్చడి" }, description: { en: "Ginger pickle with spices", te: "అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.8, image: "pictures/allam-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 24, name: { en: "Palla Gongura", te: "పళ్ళ గోంగూర" }, description: { en: "Red sorrel leaves pickle", te: "ఎర్ర గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.9, image: "pictures/pallagongura-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 25, name: { en: "Uppu Gongura", te: "ఉప్పు గోంగూర" }, description: { en: "Salted sorrel leaves pickle", te: "ఉప్పు మరియు గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/uppugongura-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 26, name: { en: "Uppu Chintakaya", te: "ఉప్పు చింతకాయ" }, description: { en: "Salted tamarind pickle", te: "ఉప్పు మరియు చింతకాయతో తయారు చేసిన పచ్చడి" }, category: "pachchallu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/uppuchintakaya-pachadi.jpeg", quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] },
-      { id: 1, name: { en: "Kandi Podi", te: "కంది పొడి" }, description: { en: "Traditional roasted dal powder", te: "సాంప్రదాయ కాల్చిన కంది పొడి" }, category: "podulu", heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, rating: 4.7, image: "pictures/kandi-podi.jpg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 2, name: { en: "Nuvvulu Podi", te: "నువ్వుల పొడి" }, description: { en: "Sesame seed powder with spices", te: "నువ్వులు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, category: "podulu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.6, image: "pictures/nuvulu-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 3, name: { en: "Dhaniyala Karam Podi", te: "ధనియాల కారప్పొడి" }, description: { en: "Spicy coriander powder", te: "కారంగల ధనియాల పొడి" }, category: "podulu", heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, rating: 4.8, image: "pictures/dhanyala-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 4, name: { en: "Kobbari Podi", te: "కొబ్బరిపొడి" }, description: { en: "Roasted coconut powder", te: "కాల్చిన కొబ్బరి పొడి" }, category: "podulu", heritage: { en: "Traditional coastal recipe", te: "సాంప్రదాయ తీర ప్రాంత వంటకం" }, rating: 4.5, image: "pictures/kobbari-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 5, name: { en: "Pappulu Podi", te: "పప్పుల పొడి" }, description: { en: "Mixed lentil powder", te: "మిశ్రమ పప్పుల పొడి" }, category: "podulu", heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, rating: 4.7, image: "pictures/pappulu-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 6, name: { en: "Sambar Powder", te: "సాంబార్ పొడి" }, description: { en: "Traditional sambar spice mix", te: "సాంప్రదాయ సాంబార్ మసాలా మిశ్రమం" }, category: "podulu", heritage: { en: "Authentic South Indian recipe", te: "అసలైన దక్షిణ భారత వంటకం" }, rating: 4.9, image: "pictures/sambar-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 7, name: { en: "Rasam Powder", te: "రసం పొడి" }, description: { en: "Traditional rasam spice mix", te: "సాంప్రదాయ రసం మసాలా మిశ్రమం" }, category: "podulu", heritage: { en: "Classic Tamil Brahmin recipe", te: "క్లాసిక్ తమిళ బ్రాహ్మణ వంటకం" }, rating: 4.8, image: "pictures/rasam-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 8, name: { en: "Palli Podi", te: "పల్లీ పొడి" }, description: { en: "Roasted peanut powder", te: "కాల్చిన పల్లీ పొడి" }, category: "podulu", heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, rating: 4.7, image: "pictures/palli-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 9, name: { en: "Karivepaku Podi", te: "కరివేపాకు పొడి" }, description: { en: "Curry leaf powder with spices", te: "కరివేపాకు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, category: "podulu", heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, rating: 4.8, image: "pictures/karivepaku-podi.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 10, name: { en: "Fried Chilli Powder", te: "నల్లకారం" }, description: { en: "Black pepper powder", te: "నల్ల మిరియాలు పొడి" }, category: "podulu", heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, rating: 4.7, image: "pictures/blackpepper-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 11, name: { en: "Vellulli Karam", te: "వెల్లుల్లి కారం" }, description: { en: "Garlic powder with spices", te: "వెల్లుల్లి మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, category: "podulu", heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, rating: 4.8, image: "pictures/garlic-powder.jpeg", quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] },
-      { id: 27, name: { en: "Chakralu", te: "చక్రాలు" }, description: { en: "Traditional rice flour snack", te: "సాంప్రదాయ బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.7, image: "pictures/chakralu.jpeg", price: 360, weight: "1kg" },
-      { id: 28, name: { en: "Chakodilu", te: "చకోడీలు" }, description: { en: "Crispy rice flour snack", te: "క్రిస్పీ బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, rating: 4.6, image: "pictures/chakodilu.jpeg", price: 360, weight: "1kg" },
-      { id: 29, name: { en: "Chakkalu", te: "చక్కాలు" }, description: { en: "Round rice flour snack", te: "గుండ్రని బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" }, rating: 4.5, image: "pictures/chakkalu.jpeg", price: 360, weight: "1kg" },
-      { id: 30, name: { en: "Boondi", te: "బూంది" }, description: { en: "Small fried chickpea flour balls", te: "పొడి సెనగపిండితో తయారు చేసిన చిన్న బంతులు" }, category: "snacks", heritage: { en: "Traditional Indian snack", te: "సాంప్రదాయ భారతీయ స్నాక్" }, rating: 4.7, image: "pictures/boondi.jpeg", price: 360, weight: "1kg" },
-      { id: 31, name: { en: "Jantikalu", te: "జంతికలు" }, description: { en: "Rice flour spiral snacks", te: "బియ్యపు పిండితో తయారు చేసిన స్పైరల్ స్నాక్స్" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.8, image: "pictures/jantikalu.jpeg", price: 360, weight: "1kg" },
-      { id: 32, name: { en: "Gavvalu", te: "గవ్వలు" }, description: { en: "Shell-shaped rice flour snack", te: "చిప్ప ఆకారంలో ఉండే బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "sweets", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, rating: 4.8, image: "pictures/gavvalu.jpeg", price: 600, weight: "1kg" },
-      { id: 33, name: { en: "Karappusa", te: "కరప్పుస" }, description: { en: "Spicy fried snack", te: "కారంగల వేయించిన స్నాక్" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.7, image: "pictures/karappusa.jpeg", price: 360, weight: "1kg" },
-      { id: 34, name: { en: "Ariselu", te: "అరిసెలు" }, description: { en: "Sweet rice flour snack", te: "తీపి బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, category: "sweets", heritage: { en: "Traditional South Indian sweet", te: "సాంప్రదాయ దక్షిణ భారత మిఠాయి" }, rating: 4.9, image: "pictures/ariselu.jpeg", price: 450, weight: "1kg" },
-      { id: 35, name: { en: "Appadalu", te: "అప్పడాలు" }, description: { en: "Crispy rice papad", te: "క్రిస్పీ బియ్యపు పప్పడ్" }, category: "snacks", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, rating: 4.6, image: "pictures/appadalu.jpeg", price: 360, weight: "1kg" },
-      { id: 36, name: { en: "Minapa Vadiyalu", te: "మినప వడియాలు" }, description: { en: "Urad dal snacks", te: "మినపపప్పుతో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, rating: 4.8, image: "pictures/minapa-vadiyalu.jpeg", price: 600, weight: "1kg" },
-      { id: 37, name: { en: "Gummadi Vadiyalu", te: "గుమ్మడి వడియాలు" }, description: { en: "Pumpseed snacks", te: "గుమ్మడి గింజలతో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, rating: 4.7, image: "pictures/gummadi-vadiyalu.jpeg", price: 600, weight: "1kg" },
-      { id: 38, name: { en: "Biyyam Vadiyalu", te: "బియ్యం వడియాలు" }, description: { en: "Rice flour snacks", te: "బియ్యపు పిండితో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, rating: 4.6, image: "pictures/biyyam-vadiyalu.jpeg", price: 360, weight: "1kg" },
-      { id: 39, name: { en: "Saggubiyyam Vadiyalu", te: "సజ్జుబియ్యం వడియాలు" }, description: { en: "Sago flour snacks", te: "సజ్జుబియ్యం పిండితో తయారు చేసిన వడియాలు" }, category: "snacks", heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" }, rating: 4.7, image: "pictures/saggubiyam-vadiyalu.jpeg", price: 360, weight: "1kg" },
-      { id: 40, name: { en: "Ooramirchi", te: "ఊరమిర్చి" }, description: { en: "Spicy chili snack", te: "కారంగల మిరపకాయలతో తయారు చేసిన స్నాక్" }, category: "snacks", heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, rating: 4.8, image: "pictures/ooramirchi.jpeg", price: 360, weight: "1kg" },
-      { id: 48, name: { en: "Ribbon Pakodi", te: "రిబ్బన్ పకోడీ" }, description: { en: "Crunchy rice flour snack", te: "రైస్ ఫ్లవర్‌తో తయారైన క్రంచీ స్నాక్" }, category: "snacks", heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారతీయ స్నాక్" }, rating: 4.8, image: "pictures/ribbonpakodi.jpg", price: 360, weight: "1kg" },
-      { id: 49, name: { en: "Palli Pakodi", te: "పల్లి పకోడీ" }, description: { en: "Crispy peanut fritters", te: "పల్లీలతో తయారైన పకోడీ" }, category: "snacks", heritage: { en: "Popular Andhra evening snack", te: "ప్రసిద్ధ ఆంధ్ర సాయంత్రం స్నాక్" }, rating: 4.8, image: "pictures/pallipakodi.jpg", price: 360, weight: "1kg" },
-      { id: 50, name: { en: "Fryums", te: "గోటలు" }, description: { en: "Crispy and colorful fried snack", te: "క్రంచీగా మరియు రంగురంగులగా ఉండే వేపిన స్నాక్" }, category: "snacks", heritage: { en: "Popular kids' snack in South India", te: "దక్షిణ భారతదేశంలో ప్రసిద్ధ పిల్లల స్నాక్" }, rating: 4.8, image: "pictures/fryums.jpg", price: 360, weight: "1kg" },
-      { id: 41, name: { en: "Boondhi Ladoo", te: "బూంధి లడ్డు" }, description: { en: "Sweet and delicious round-shaped dessert made with fried boondhi soaked in sugar syrup.", te: "పాకంలో ముంచి తయారు చేసిన బూంధిలతో తయారైన మిఠాయి." }, category: "sweets", heritage: { en: "Popular Indian festive sweet, especially during Diwali and weddings.", te: "దీపావళి, వివాహ వేడుకలలో ప్రసిద్ధి చెందిన భారతీయ మిఠాయి." }, rating: 4.8, image: "pictures/bandoo-ladoo.jpg", price: 600, weight: "1kg" },
-      { id: 42, name: { en: "Curry's Combo (For 2 Persons)", te: "కర్రీస్ కాంబో (2 మందికి)" }, description: { en: "Delicious meal combo for two", te: "రెండు మందికి రుచికరమైన భోజన కాంబో" }, category: "meals", heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" }, rating: 4.9, image: "pictures/curries-combo.jpg", price: 150, includes: { en: [ "Pappu (Dal)", "Curry", "Fry", "Sambar", "Roti Pachadi" ], te: [ "పప్పు", "కూర", "వేపుడు", "సాంబార్", "రొట్టె పచ్చడి" ] } },
-      { id: 43, name: { en: "Meals Parcel (1 Person)", te: "భోజన పార్సెల్ (1 వ్యక్తి)" }, description: { en: "Complete meal package for one", te: "ఒక వ్యక్తికి పూర్తి భోజన ప్యాకేజీ" }, category: "meals", heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" }, rating: 4.8, image: "pictures/meals.jpg", price: 150, includes: { en: [ "Rice", "Pappu (Dal)", "Curry", "Fry", "Sambar", "Roti Pachadi", "Curd" ], te: [ "బియ్యం", "పప్పు", "కూర", "వేపుడు", "సాంబార్", "రొట్టె పచ్చడి", "పెరుగు" ] } },
-      { id: 44, name: { en: "Sunnundallu", te: "సున్నుండ్లు" }, description: { en: "Nutritious laddulu made from roasted urad dal and jaggery", te: "పచ్చి మినపపప్పు, బెల్లంతో తయారు చేసిన పోషకమైన మిఠాయి" }, category: "sweets", heritage: { en: "Traditional Andhra protein-rich sweet", te: "సాంప్రదాయ ఆంధ్ర ఆరోగ్యకరమైన మిఠాయి" }, rating: 4.9, image: "pictures/sunundalu.jpg", price: 600, weight: "1kg" },
-      { id: 45, name: { en: "Coconut Laddulu", te: "కొబ్బరి లడ్డ్లు" }, description: { en: "Delicious sweet balls made with grated coconut and jaggery", te: "తురిమిన కొబ్బరి మరియు బెల్లంతో తయారైన రుచికరమైన లడ్డ్లు" }, category: "sweets", heritage: { en: "Common festive sweet in South India", te: "దక్షిణ భారతీయ పండుగలలో సాధారణమైన మిఠాయి" }, rating: 4.7, image: "pictures/coconut-ladoo.jpg", price: 600, weight: "1kg" },
-      { id: 46, name: { en: "Rava Laddulu", te: "రవ్వ లడ్డ్లు" }, description: { en: "Classic laddulu made with semolina, ghee, and sugar", te: "రవ్వ, నెయ్యి మరియు పంచదారతో తయారైన క్లాసిక్ లడ్డ్లు" }, category: "sweets", heritage: { en: "Popular Indian homemade sweet", te: "ప్రచురమైన భారతీయ ఇంటి మిఠాయి" }, rating: 4.6, image: "pictures/rava-ladoo.jpg", price: 600, weight: "1kg" },
-      { id: 47, name: { en: "Palli Chikki", te: "పల్లి చిక్కీ" }, description: { en: "Crunchy sweet made from peanuts and jaggery", te: "పల్లీలు మరియు బెల్లంతో తయారైన కరకరలాడే తీపి" }, category: "sweets", heritage: { en: "Traditional Indian brittle sweet", te: "సాంప్రదాయ భారతీయ చిక్కీ" }, rating: 4.8, image: "pictures/palli-chikki.jpg", price: 600, weight: "1kg" },
-      { id: 51, name: { en: "Nuvvula Laddu", te: "నువ్వుల లడ్డు" }, description: { en: "Sesame seed and jaggery balls.", te: "నువ్వులు మరియు బెల్లంతో చేసిన లడ్డూలు." }, category: "sweets", heritage: { en: "Traditional Andhra Sweet", te: "సాంప్రదాయ ఆంధ్ర మిఠాయి" }, rating: 4.7, image: "pictures/nuvvula-laddu.jpg", price: 600, weight: "1kg" },
-      { id: 52, name: { en: "Dry Fruit Laddu", te: "డ్రై ఫ్రూట్ లడ్డు" }, description: { en: "Nutritious balls made with mixed dry fruits.", te: "వివిధ డ్రై ఫ్రూట్స్ తో చేసిన పోషకమైన లడ్డూలు." }, category: "sweets", heritage: { en: "Healthy Indian Sweet", te: "ఆరోగ్యకరమైన భారతీయ మిఠాయి" }, rating: 4.8, image: "pictures/dryfruit-laddu.jpg", price: 800, weight: "1kg" },
-      { id: 53, name: { en: "Kajjikayalu", te: "కజ్జికాయలు" }, description: { en: "Deep-fried sweet dumplings with coconut and jaggery filling.", te: "కొబ్బరి మరియు బెల్లం నింపిన తీపి డమ్ప్లింగ్స్." }, category: "sweets", heritage: { en: "Festive Andhra Sweet", te: "పండుగల స్పెషల్ ఆంధ్ర మిఠాయి" }, rating: 4.8, image: "pictures/kajjikayallu.jpg", price: 600, weight: "1kg" },
-      { id: 54, name: { en: "Boondi Chikki", te: "బూందీ చిక్కీ" }, description: { en: "Crisp brittle made with boondi and jaggery/sugar syrup.", te: "బూందీ మరియు బెల్లం/పంచదార పాకంతో చేసిన కరకరలాడే చిక్కీ." }, category: "sweets", heritage: { en: "Unique Indian Brittle", te: "ప్రత్యేక భారతీయ చిక్కీ" }, rating: 4.7, image: "pictures/boondi-chikki.jpg", price: 600, weight: "1kg" },
-      { id: 55, name: { en: "Ariselu (Ghee)", te: "అరిసెలు (నెయ్యి)" }, description: { en: "Traditional rice flour fritters made with ghee and jaggery.", te: "నెయ్యి మరియు బెల్లంతో చేసిన సాంప్రదాయ బియ్యపు పిండి అరిసెలు." }, category: "sweets", heritage: { en: "Premium Andhra Sweet", te: "ప్రీమియం ఆంధ్ర మిఠాయి" }, rating: 4.9, image: "pictures/ariselu-ghee.jpg", price: 600, weight: "1kg" }
+    const menuData = [
+      // --- Pachchallu (Pickles) - Base Price ₹400/kg ---
+      { 
+        id: 12, 
+        name: { en: "Chintakaya Pachadi", te: "చింతకాయ పచ్చడి" }, 
+        description: { en: "Tamarind pickle with spices", te: "చింతకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/chintakata-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 13, 
+        name: { en: "Avakaya Pachadi", te: "ఆవకాయ పచ్చడి" }, 
+        description: { en: "Spicy mango pickle with mustard", te: "ఆవాలు మరియు మసాలా దినుసులతో తయారు చేసిన మామిడికాయ పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, 
+        rating: 4.9, 
+        image: "pictures/avakaya.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 14, 
+        name: { en: "Nimmakaya Pachadi", te: "నిమ్మకాయ పచ్చడి" }, 
+        description: { en: "Lemon pickle with spices", te: "నిమ్మకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/nimakaya-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 15, 
+        name: { en: "Usirikaya Pachadi", te: "ఉసిరికాయ పచ్చడి" }, 
+        description: { en: "Gooseberry pickle with spices", te: "ఉసిరికాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/usirikaya-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 16, 
+        name: { en: "Pandla Karam", te: "పండ్లకారం" }, 
+        description: { en: "Fruit pickle with spices", te: "పండ్లు మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/pandlakaram-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 17, 
+        name: { en: "Usiri Tokku", te: "ఉసిరి తొక్కు" }, 
+        description: { en: "Gooseberry peel pickle", te: "ఉసిరికాయ తొక్కుతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, 
+        rating: 4.6, 
+        image: "pictures/usiritokku-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 18, 
+        name: { en: "Kothimeera Pachadi", te: "కొత్తిమీర పచ్చడి" }, 
+        description: { en: "Coriander pickle with spices", te: "కొత్తిమీర మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/kothimeera-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 19, 
+        name: { en: "Dabbakaya Pachadi", te: "దబ్బకాయ పచ్చడి" }, 
+        description: { en: "Indian hog plum pickle", te: "దబ్బకాయ మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/dabbakaya-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 20, 
+        name: { en: "Gongura Pachadi", te: "గోంగూర పచ్చడి" }, 
+        description: { en: "Sorrel leaves pickle", te: "గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.9, 
+        image: "pictures/gongura-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 21, 
+        name: { en: "Magaya Pachadi", te: "మాగాయ పచ్చడి" }, 
+        description: { en: "Mango ginger pickle", te: "మామిడి అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/magaya-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 22, 
+        name: { en: "Tomato Pachadi", te: "టొమాటో పచ్చడి" }, 
+        description: { en: "Tomato pickle with spices", te: "టొమాటో మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, 
+        rating: 4.6, 
+        image: "pictures/tomato-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 23, 
+        name: { en: "Allam Pachadi", te: "అల్లం పచ్చడి" }, 
+        description: { en: "Ginger pickle with spices", te: "అల్లం మరియు మసాలా దినుసులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/allam-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 24, 
+        name: { en: "Palla Gongura", te: "పళ్ళ గోంగూర" }, 
+        description: { en: "Red sorrel leaves pickle", te: "ఎర్ర గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.9, 
+        image: "pictures/pallagongura-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 25, 
+        name: { en: "Uppu Gongura", te: "ఉప్పు గోంగూర" }, 
+        description: { en: "Salted sorrel leaves pickle", te: "ఉప్పు మరియు గోంగూర ఆకులతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/uppugongura-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+      { 
+        id: 26, 
+        name: { en: "Uppu Chintakaya", te: "ఉప్పు చింతకాయ" }, 
+        description: { en: "Salted tamarind pickle", te: "ఉప్పు మరియు చింతకాయతో తయారు చేసిన పచ్చడి" }, 
+        category: "pachchallu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/uppuchintakaya-pachadi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 100 }, { weight: "500g", price: 200 }, { weight: "1kg", price: 400 } ] 
+      },
+
+      // --- Podulu (Powders) - Base Price ₹500/kg ---
+      { 
+        id: 1, 
+        name: { en: "Kandi Podi", te: "కంది పొడి" }, 
+        description: { en: "Traditional roasted dal powder", te: "సాంప్రదాయ కాల్చిన కంది పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/kandi-podi.jpg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 2, 
+        name: { en: "Nuvvulu Podi", te: "నువ్వుల పొడి" }, 
+        description: { en: "Sesame seed powder with spices", te: "నువ్వులు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, 
+        rating: 4.6, 
+        image: "pictures/nuvulu-podi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 3, 
+        name: { en: "Dhaniyala Karam Podi", te: "ధనియాల కారప్పొడి" }, 
+        description: { en: "Spicy coriander powder", te: "కారంగల ధనియాల పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/dhanyala-podi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 4, 
+        name: { en: "Kobbari Podi", te: "కొబ్బరిపొడి" }, 
+        description: { en: "Roasted coconut powder", te: "కాల్చిన కొబ్బరి పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Traditional coastal recipe", te: "సాంప్రదాయ తీర ప్రాంత వంటకం" }, 
+        rating: 4.5, 
+        image: "pictures/kobbari-podi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 5, 
+        name: { en: "Pappulu Podi", te: "పప్పుల పొడి" }, 
+        description: { en: "Mixed lentil powder", te: "మిశ్రమ పప్పుల పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Classic Andhra Brahmin recipe", te: "క్లాసిక్ ఆంధ్ర బ్రాహ్మణ వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/pappulu-podi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 6, 
+        name: { en: "Sambar Powder", te: "సాంబార్ పొడి" }, 
+        description: { en: "Traditional sambar spice mix", te: "సాంప్రదాయ సాంబార్ మసాలా మిశ్రమం" }, 
+        category: "podulu", 
+        heritage: { en: "Authentic South Indian recipe", te: "అసలైన దక్షిణ భారత వంటకం" }, 
+        rating: 4.9, 
+        image: "pictures/sambar-powder.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 7, 
+        name: { en: "Rasam Powder", te: "రసం పొడి" }, 
+        description: { en: "Traditional rasam spice mix", te: "సాంప్రదాయ రసం మసాలా మిశ్రమం" }, 
+        category: "podulu", 
+        heritage: { en: "Classic Tamil Brahmin recipe", te: "క్లాసిక్ తమిళ బ్రాహ్మణ వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/rasam-powder.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 8, 
+        name: { en: "Palli Podi", te: "పల్లీ పొడి" }, 
+        description: { en: "Roasted peanut powder", te: "కాల్చిన పల్లీ పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Traditional Andhra recipe", te: "సాంప్రదాయ ఆంధ్ర వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/palli-podi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 9, 
+        name: { en: "Karivepaku Podi", te: "కరివేపాకు పొడి" }, 
+        description: { en: "Curry leaf powder with spices", te: "కరివేపాకు మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Classic South Indian recipe", te: "క్లాసిక్ దక్షిణ భారత వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/karivepaku-podi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 10, 
+        name: { en: "Fried Chilli Powder", te: "నల్లకారం" }, 
+        description: { en: "Black pepper powder", te: "నల్ల మిరియాలు పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Traditional South Indian recipe", te: "సాంప్రదాయ దక్షిణ భారత వంటకం" }, 
+        rating: 4.7, 
+        image: "pictures/blackpepper-powder.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 11, 
+        name: { en: "Vellulli Karam", te: "వెల్లుల్లి కారం" }, 
+        description: { en: "Garlic powder with spices", te: "వెల్లుల్లి మరియు మసాలా దినుసులతో తయారు చేసిన పొడి" }, 
+        category: "podulu", 
+        heritage: { en: "Classic Andhra recipe", te: "క్లాసిక్ ఆంధ్ర వంటకం" }, 
+        rating: 4.8, 
+        image: "pictures/garlic-powder.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+
+      // --- Snacks - Base Price ₹360/kg (Except Vadiyalu @ ₹600) ---
+      { 
+        id: 27, 
+        name: { en: "Chakralu", te: "చక్రాలు" }, 
+        description: { en: "Traditional rice flour snack", te: "సాంప్రదాయ బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, 
+        rating: 4.7, 
+        image: "pictures/chakralu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 28, 
+        name: { en: "Chakodilu", te: "చకోడీలు" }, 
+        description: { en: "Crispy rice flour snack", te: "క్రిస్పీ బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, 
+        rating: 4.6, 
+        image: "pictures/chakodilu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 29, 
+        name: { en: "Chakkalu", te: "చక్కాలు" }, 
+        description: { en: "Round rice flour snack", te: "గుండ్రని బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" }, 
+        rating: 4.5, 
+        image: "pictures/chakkalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 30, 
+        name: { en: "Boondi", te: "బూంది" }, 
+        description: { en: "Small fried chickpea flour balls", te: "పొడి సెనగపిండితో తయారు చేసిన చిన్న బంతులు" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional Indian snack", te: "సాంప్రదాయ భారతీయ స్నాక్" }, 
+        rating: 4.7, 
+        image: "pictures/boondi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 31, 
+        name: { en: "Jantikalu", te: "జంతికలు" }, 
+        description: { en: "Rice flour spiral snacks", te: "బియ్యపు పిండితో తయారు చేసిన స్పైరల్ స్నాక్స్" }, 
+        category: "snacks", 
+        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/jantikalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 33, 
+        name: { en: "Karappusa", te: "కరప్పుస" }, 
+        description: { en: "Spicy fried snack", te: "కారంగల వేయించిన స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, 
+        rating: 4.7, 
+        image: "pictures/karappusa.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 35, 
+        name: { en: "Appadalu", te: "అప్పడాలు" }, 
+        description: { en: "Crispy rice papad", te: "క్రిస్పీ బియ్యపు పప్పడ్" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, 
+        rating: 4.6, 
+        image: "pictures/appadalu.jpeg", 
+        quantityOptions: [ 
+          { weight: "1 Packet (Pack of 25)", price: 100 } 
+        ] 
+      },
+      { 
+        id: 36, 
+        name: { en: "Minapa Vadiyalu", te: "మినప వడియాలు" }, 
+        description: { en: "Urad dal snacks", te: "మినపపప్పుతో తయారు చేసిన వడియాలు" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/minapa-vadiyalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 37, 
+        name: { en: "Gummadi Vadiyalu", te: "గుమ్మడి వడియాలు" }, 
+        description: { en: "Pumpseed snacks", te: "గుమ్మడి గింజలతో తయారు చేసిన వడియాలు" }, 
+        category: "snacks", 
+        heritage: { en: "Classic Andhra snack", te: "క్లాసిక్ ఆంధ్ర స్నాక్" }, 
+        rating: 4.7, 
+        image: "pictures/gummadi-vadiyalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 38, 
+        name: { en: "Biyyam Vadiyalu", te: "బియ్యం వడియాలు" }, 
+        description: { en: "Rice flour snacks", te: "బియ్యపు పిండితో తయారు చేసిన వడియాలు" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, 
+        rating: 4.6, 
+        image: "pictures/biyyam-vadiyalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 39, 
+        name: { en: "Saggubiyyam Vadiyalu", te: "సజ్జుబియ్యం వడియాలు" }, 
+        description: { en: "Sago flour snacks", te: "సజ్జుబియ్యం పిండితో తయారు చేసిన వడియాలు" }, 
+        category: "snacks", 
+        heritage: { en: "Classic South Indian snack", te: "క్లాసిక్ దక్షిణ భారత స్నాక్" }, 
+        rating: 4.7, 
+        image: "pictures/saggubiyam-vadiyalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 40, 
+        name: { en: "Ooramirchi", te: "ఊరమిర్చి" }, 
+        description: { en: "Spicy chili snack", te: "కారంగల మిరపకాయలతో తయారు చేసిన స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional Andhra snack", te: "సాంప్రదాయ ఆంధ్ర స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/ooramirchi.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 48, 
+        name: { en: "Ribbon Pakodi", te: "రిబ్బన్ పకోడీ" }, 
+        description: { en: "Crunchy rice flour snack", te: "రైస్ ఫ్లవర్‌తో తయారైన క్రంచీ స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారతీయ స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/ribbonpakodi.jpg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 49, 
+        name: { en: "Palli Pakodi", te: "పల్లి పకోడీ" }, 
+        description: { en: "Crispy peanut fritters", te: "పల్లీలతో తయారైన పకోడీ" }, 
+        category: "snacks", 
+        heritage: { en: "Popular Andhra evening snack", te: "ప్రసిద్ధ ఆంధ్ర సాయంత్రం స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/pallipakodi.jpg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      { 
+        id: 50, 
+        name: { en: "Fryums", te: "గోటలు" }, 
+        description: { en: "Crispy and colorful fried snack", te: "క్రంచీగా మరియు రంగురంగులగా ఉండే వేపిన స్నాక్" }, 
+        category: "snacks", 
+        heritage: { en: "Popular kids' snack in South India", te: "దక్షిణ భారతదేశంలో ప్రసిద్ధ పిల్లల స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/fryums.jpg", 
+        quantityOptions: [ { weight: "250g", price: 90 }, { weight: "500g", price: 180 }, { weight: "1kg", price: 360 } ] 
+      },
+      
+      // --- Sweets - Base Price Varies ---
+      { 
+        id: 32, 
+        name: { en: "Gavvalu", te: "గవ్వలు" }, 
+        description: { en: "Shell-shaped rice flour snack, often sweetened.", te: "చిప్ప ఆకారంలో ఉండే బియ్యపు పిండితో తయారు చేసిన స్నాక్" }, 
+        category: "sweets", 
+        heritage: { en: "Traditional South Indian snack", te: "సాంప్రదాయ దక్షిణ భారత స్నాక్" }, 
+        rating: 4.8, 
+        image: "pictures/gavvalu.jpeg", 
+        quantityOptions: [ { weight: "250g", price: 125 }, { weight: "500g", price: 250 }, { weight: "1kg", price: 500 } ] 
+      },
+      { 
+        id: 34, 
+        name: { en: "Ariselu (Ghee)", te: "అరిసెలు (నెయ్యి)" }, 
+        description: { en: "Traditional rice flour fritters made with ghee and jaggery.", te: "నెయ్యి మరియు బెల్లంతో చేసిన సాంప్రదాయ బియ్యపు పిండి అరిసెలు." }, 
+        category: "sweets", 
+        heritage: { en: "Premium Andhra Sweet", te: "ప్రీమియం ఆంధ్ర మిఠాయి" }, 
+        rating: 4.9, 
+        image: "pictures/ariselu-ghee.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 55, 
+        name: { en: "Ariselu (Normal)", te: "అరిసెలు (సాధారణ)" }, 
+        description: { en: "Traditional rice flour fritters with jaggery (standard oil).", te: "బెల్లంతో చేసిన సాంప్రదాయ బియ్యపు పిండి అరిసెలు (సాధారణ నూనె)." }, 
+        category: "sweets", 
+        heritage: { en: "Classic Andhra Sweet", te: "క్లాసిక్ ఆంధ్ర మిఠాయి" }, 
+        rating: 4.8, 
+        image: "pictures/ariselu.jpg", 
+        quantityOptions: [ { weight: "250g", price: 130 }, { weight: "500g", price: 225 }, { weight: "1kg", price: 450 } ] 
+      },
+      { 
+        id: 41, 
+        name: { en: "Boondhi Ladoo", te: "బూంధి లడ్డు" }, 
+        description: { en: "Sweet and delicious round-shaped dessert made with fried boondhi soaked in sugar syrup.", te: "పాకంలో ముంచి తయారు చేసిన బూంధిలతో తయారైన మిఠాయి." }, 
+        category: "sweets", 
+        heritage: { en: "Popular Indian festive sweet, especially during Diwali and weddings.", te: "దీపావళి, వివాహ వేడుకలలో ప్రసిద్ధి చెందిన భారతీయ మిఠాయి." }, 
+        rating: 4.8, 
+        image: "pictures/bandoo-ladoo.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 44, 
+        name: { en: "Sunnundallu", te: "సున్నుండ్లు" }, 
+        description: { en: "Nutritious laddulu made from roasted urad dal and jaggery", te: "పచ్చి మినపపప్పు, బెల్లంతో తయారు చేసిన పోషకమైన మిఠాయి" }, 
+        category: "sweets", 
+        heritage: { en: "Traditional Andhra protein-rich sweet", te: "సాంప్రదాయ ఆంధ్ర ఆరోగ్యకరమైన మిఠాయి" }, 
+        rating: 4.9, 
+        image: "pictures/sunundalu.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 45, 
+        name: { en: "Coconut Laddulu", te: "కొబ్బరి లడ్డ్లు" }, 
+        description: { en: "Delicious sweet balls made with grated coconut and jaggery", te: "తురిమిన కొబ్బరి మరియు బెల్లంతో తయారైన రుచికరమైన లడ్డ్లు" }, 
+        category: "sweets", 
+        heritage: { en: "Common festive sweet in South India", te: "దక్షిణ భారతీయ పండుగలలో సాధారణమైన మిఠాయి" }, 
+        rating: 4.7, 
+        image: "pictures/coconut-ladoo.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 46, 
+        name: { en: "Rava Laddulu", te: "రవ్వ లడ్డ్లు" }, 
+        description: { en: "Classic laddulu made with semolina, ghee, and sugar", te: "రవ్వ, నెయ్యి మరియు పంచదారతో తయారైన క్లాసిక్ లడ్డ్లు" }, 
+        category: "sweets", 
+        heritage: { en: "Popular Indian homemade sweet", te: "ప్రచురమైన భారతీయ ఇంటి మిఠాయి" }, 
+        rating: 4.6, 
+        image: "pictures/rava-ladoo.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 47, 
+        name: { en: "Palli Chikki", te: "పల్లి చిక్కీ" }, 
+        description: { en: "Crunchy sweet made from peanuts and jaggery", te: "పల్లీలు మరియు బెల్లంతో తయారైన కరకరలాడే తీపి" }, 
+        category: "sweets", 
+        heritage: { en: "Traditional Indian brittle sweet", te: "సాంప్రదాయ భారతీయ చిక్కీ" }, 
+        rating: 4.8, 
+        image: "pictures/palli-chikki.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 51, 
+        name: { en: "Nuvvula Laddu", te: "నువ్వుల లడ్డు" }, 
+        description: { en: "Sesame seed and jaggery balls.", te: "నువ్వులు మరియు బెల్లంతో చేసిన లడ్డూలు." }, 
+        category: "sweets", 
+        heritage: { en: "Traditional Andhra Sweet", te: "సాంప్రదాయ ఆంధ్ర మిఠాయి" }, 
+        rating: 4.7, 
+        image: "pictures/nuvvula-laddu.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 52, 
+        name: { en: "Dry Fruit Laddu", te: "డ్రై ఫ్రూట్ లడ్డు" }, 
+        description: { en: "Nutritious balls made with mixed dry fruits.", te: "వివిధ డ్రై ఫ్రూట్స్ తో చేసిన పోషకమైన లడ్డూలు." }, 
+        category: "sweets", 
+        heritage: { en: "Healthy Indian Sweet", te: "ఆరోగ్యకరమైన భారతీయ మిఠాయి" }, 
+        rating: 4.8, 
+        image: "pictures/dryfruit-laddu.jpg", 
+        quantityOptions: [ { weight: "250g", price: 200 }, { weight: "500g", price: 400 }, { weight: "1kg", price: 800 } ] 
+      },
+      { 
+        id: 53, 
+        name: { en: "Kajjikayalu", te: "కజ్జికాయలు" }, 
+        description: { en: "Deep-fried sweet dumplings with coconut and jaggery filling.", te: "కొబ్బరి మరియు బెల్లం నింపిన తీపి డమ్ప్లింగ్స్." }, 
+        category: "sweets", 
+        heritage: { en: "Festive Andhra Sweet", te: "పండుగల స్పెషల్ ఆంధ్ర మిఠాయి" }, 
+        rating: 4.8, 
+        image: "pictures/kajjikayallu.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+      { 
+        id: 54, 
+        name: { en: "Boondi Chikki", te: "బూందీ చిక్కీ" }, 
+        description: { en: "Crisp brittle made with boondi and jaggery/sugar syrup.", te: "బూందీ మరియు బెల్లం/పంచదార పాకంతో చేసిన కరకరలాడే చిక్కీ." }, 
+        category: "sweets", 
+        heritage: { en: "Unique Indian Brittle", te: "ప్రత్యేక భారతీయ చిక్కీ" }, 
+        rating: 4.7, 
+        image: "pictures/boondi-chikki.jpg", 
+        quantityOptions: [ { weight: "250g", price: 150 }, { weight: "500g", price: 300 }, { weight: "1kg", price: 600 } ] 
+      },
+
+      // --- Meals & Combos ---
+      // { id: 42, name: { en: "Curry's Combo (For 2 Persons)", te: "కర్రీస్ కాంబో (2 మందికి)" }, description: { en: "Delicious meal combo for two", te: "రెండు మందికి రుచికరమైన భోజన కాంబో" }, category: "meals", heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" }, rating: 4.9, image: "pictures/curries-combo.jpg", price: 150, includes: { en: [ "Pappu (Dal)", "Curry", "Fry", "Sambar", "Roti Pachadi" ], te: [ "పప్పు", "కూర", "వేపుడు", "సాంబార్", "రొట్టె పచ్చడి" ] } },
+      // { id: 43, name: { en: "Meals Parcel (1 Person)", te: "భోజన పార్సెల్ (1 వ్యక్తి)" }, description: { en: "Complete meal package for one", te: "ఒక వ్యక్తికి పూర్తి భోజన ప్యాకేజీ" }, category: "meals", heritage: { en: "Traditional Andhra Brahmin meal", te: "సాంప్రదాయ ఆంధ్ర బ్రాహ్మణ భోజనం" }, rating: 4.8, image: "pictures/meals.jpg", price: 150, includes: { en: [ "Rice", "Pappu (Dal)", "Curry", "Fry", "Sambar", "Roti Pachadi", "Curd" ], te: [ "బియ్యం", "పప్పు", "కూర", "వేపుడు", "సాంబార్", "రొట్టె పచ్చడి", "పెరుగు" ] } }
     ];
 
     let globalLangButtons;

@@ -261,12 +261,32 @@
 
     function calculateTotalWeight() {
       if (!cart || cart.length === 0) return 0;
+
+      // 1. Check if the cart has items OTHER than Appadalu (ID 35)
+      const hasOtherItems = cart.some(item => Number(item.id) !== 35);
+
+      // --- RULE: Appadalu Shipping Logic ---
+      if (!hasOtherItems) {
+          // If cart contains ONLY Appadalu (ID 35), fixed weight of 0.25kg (250g)
+          // regardless of how many packets are added.
+          return 0.25;
+      }
+
+      // If other items exist, calculate normally but IGNORE Appadalu weight (treat as 0)
       const totalGrams = cart.reduce((sum, item) => {
+        // If item is Appadalu, add 0 to sum
+        if (Number(item.id) === 35) {
+            return sum; 
+        }
+
+        // For all other items, calculate weight normally
         const itemWeightInGrams = parseWeightToGrams(item.weight);
         const quantity = Number(item.quantity) || 1;
         return sum + (itemWeightInGrams * quantity);
       }, 0);
-      return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0; // Ensure at least 0.01kg if items exist
+
+      // Ensure at least 0.01kg if items exist
+      return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0;
     }
 
     function calculateShippingCost(state, city, deliveryType) {
