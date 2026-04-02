@@ -469,7 +469,17 @@
         btnSpinner.classList.toggle('hidden', !processing);
         btnIcon.className = `mr-2 ${iconClass}`; // Update icon class
         btnIcon.classList.toggle('hidden', processing);
-        btnText.textContent = processing ? "Processing..." : text;
+      btnText.textContent = processing ? (text || "Processing...") : text;
+    }
+
+    function setPaymentFailedState(message = "Payment failed. Please try again.") {
+      showToast(message, true, 5000);
+      isProcessingOrder = false;
+      placeOrderBtn.disabled = false;
+      btnSpinner.classList.add('hidden');
+      btnIcon.className = 'fas fa-times-circle mr-2';
+      btnIcon.classList.remove('hidden');
+      btnText.textContent = 'Payment Failed - Proceed to Secure Payment';
     }
 
     function disableOrderButton(text = "Cannot Place Order") {
@@ -487,7 +497,7 @@
             return;
         }
         // Only enable if not currently in another processing state
-        if (!isProcessingOrder || btnText.textContent.includes("Retry") || btnText.textContent.includes("Try Placing Order Again")) {
+        if (!isProcessingOrder || btnText.textContent.includes("Retry") || btnText.textContent.includes("Try Placing Order Again") || btnText.textContent.includes("Payment Failed")) {
             setOrderButtonState(false, "Proceed to Secure Payment", "fas fa-shield-alt");
         }
     }
@@ -631,6 +641,8 @@
         }
         console.log("Razorpay Order Created (via backend):", razorpayOrderResult);
 
+        let razorpayPaymentHandled = false;
+
         const options = {
           key: razorpayKeyId, 
           amount: razorpayOrderResult.amount, 
@@ -639,6 +651,7 @@
           description: `Order ID (temp): ${razorpayOrderResult.razorpay_order_id}`,
           order_id: razorpayOrderResult.razorpay_order_id, 
           handler: async function (response) {
+            razorpayPaymentHandled = true;
             setOrderButtonState(true, "Verifying & Saving Order...", "fas fa-check-circle");
             console.log("Razorpay Payment Success Response (Handler):", response);
 
@@ -686,11 +699,9 @@ setTimeout(() => {
           },
           modal: {
             ondismiss: function() {
-              if (!isProcessingOrder || btnText.textContent.includes("Redirecting to Payment...")) { // Avoid if already handled by success/failure
-                console.log("Razorpay modal dismissed by user.");
-                showToast("Payment was cancelled. Your order has not been placed.", true, 5000);
-                setOrderButtonState(false, "Proceed to Secure Payment", "fas fa-shield-alt");
-              }
+              if (razorpayPaymentHandled) return;
+              console.log("Razorpay modal dismissed by user.");
+              setPaymentFailedState("Payment was cancelled. Your order has not been placed.");
             }
           },
           prefill: {
@@ -704,6 +715,7 @@ setTimeout(() => {
         const rzpInstance = new Razorpay(options);
         
         rzpInstance.on('payment.failed', function (rzpFailResponse){
+          razorpayPaymentHandled = true;
             console.error("Razorpay Payment Failed Event:", rzpFailResponse.error);
             let errMsg = `Payment Failed: ${rzpFailResponse.error.description || 'Unknown error'}.`;
             if(rzpFailResponse.error.reason) errMsg += ` Reason: ${rzpFailResponse.error.reason}.`;
@@ -711,8 +723,7 @@ setTimeout(() => {
             if(rzpFailResponse.error.metadata && rzpFailResponse.error.metadata.payment_id) errMsg += ` RZP Payment: ${rzpFailResponse.error.metadata.payment_id}.`;
             errMsg += ` (Code: ${rzpFailResponse.error.code || 'N/A'}). Please try again or contact support.`;
             
-            showToast(errMsg, true, 10000);
-            setOrderButtonState(false, "Retry Payment", "fas fa-redo");
+          setPaymentFailedState(errMsg);
         });
         
         setOrderButtonState(true, "Redirecting to Payment...", "fas fa-spinner fa-spin");

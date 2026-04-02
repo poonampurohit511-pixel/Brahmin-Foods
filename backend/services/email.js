@@ -1,7 +1,13 @@
-const { Resend } = require('resend');
+const nodemailer = require('nodemailer');
 
-// Initialize Resend with your API key
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Initialize Gmail SMTP transporter
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,      // karthikpoonam4@gmail.com
+    pass: process.env.EMAIL_PASS       // Google App Password
+  }
+});
 
 const sendOrderEmail = async (order) => {
   // Create the list of items for the email body
@@ -10,11 +16,9 @@ const sendOrderEmail = async (order) => {
   ).join('');
 
   try {
-    await resend.emails.send({
-      // Until you verify your domain, you MUST use this 'from' address
-      from: 'Brahmin Foods <onboarding@resend.dev>', 
-      // This is hard-coded to go ONLY to your email
-      to: process.env.ADMIN_EMAIL, 
+    await transporter.sendMail({
+      from: `Brahmin Foods <${process.env.EMAIL_USER}>`,
+      to: process.env.ADMIN_EMAIL,
       subject: `New Order! #${order.id}`,
       html: `
         <div style="font-family: sans-serif; padding: 20px; border: 1px solid #1A5D1A;">
@@ -29,9 +33,9 @@ const sendOrderEmail = async (order) => {
         </div>
       `
     });
-    console.log("✅ Order notification sent to Admin.");
+    console.log("✅ Order notification sent to Admin via Gmail.");
   } catch (err) {
-    console.error("❌ Resend Email Failed:", err.message);
+    console.error("❌ Gmail Email Failed:", err.message);
   }
 };
 
