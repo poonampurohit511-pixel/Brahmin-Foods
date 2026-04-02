@@ -164,12 +164,32 @@ app.use((err, req, res, next) => {
 
 
 // Start server
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running in ${NODE_ENV} mode on port ${PORT}`);
-  console.log(`🔗 Listening on http://localhost:${PORT}`);
+  console.log(`🔗 Listening on 0.0.0.0:${PORT}`);
   console.log(`🔑 MySQL Host: ${process.env.DB_HOST}`);
   console.log(`💳 Razorpay Key ID: ${razorpay && razorpay.key_id ? razorpay.key_id.substring(0,10) + '...' : 'Not configured'}`);
   if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'strong_secret_here' || process.env.SESSION_SECRET.length < 32) {
     console.warn('⚠️ WARNING: SESSION_SECRET is weak or not set. Please set a strong, random secret in your .env file for production.');
   }
 });
+
+let isShuttingDown = false;
+const shutdown = (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`🛑 Received ${signal}. Gracefully shutting down server...`);
+
+  server.close(() => {
+    console.log('✅ HTTP server closed. Exiting process.');
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    console.error('❌ Forced shutdown after timeout.');
+    process.exit(1);
+  }, 10000).unref();
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
