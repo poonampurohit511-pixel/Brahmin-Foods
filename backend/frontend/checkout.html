@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -53,7 +53,7 @@
     .hidden { display: none !important; }
     input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid var(--primary-light); border-radius: 4px; outline: none; transition: all 0.2s; vertical-align: middle; position: relative; margin-right: 8px; cursor: pointer; }
     input[type="checkbox"]:checked { background-color: var(--primary-light); border-color: var(--primary-light); }
-    input[type="checkbox"]:checked::after { content: "✓"; position: absolute; color: white; font-size: 12px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    input[type="checkbox"]:checked::after { content: "âœ“"; position: absolute; color: white; font-size: 12px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
     select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%231A5D1A' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 16px 12px; padding-right: 2.5rem; appearance: none; -webkit-appearance: none; }
     .shipping-info { margin-top: 1rem; padding: 0.75rem; background-color: #f0fff4; border-radius: 0.5rem; border-left: 4px solid var(--primary-light); font-size: 0.9rem; }
     #other-state-container { margin-top: 0.5rem; }
@@ -65,7 +65,7 @@
   <header class="header">
     <div class="header-content">
       <h1 class="logo-text">Brahmin Foods</h1>
-      <p class="telugu-text">ఆంధ్ర బ్రాహ్మణ వంటకాలు</p>
+      <p class="telugu-text">à°†à°‚à°§à±à°° à°¬à±à°°à°¾à°¹à±à°®à°£ à°µà°‚à°Ÿà°•à°¾à°²à±</p>
       <p class="opacity-90">Checkout</p>
     </div>
   </header>
@@ -148,9 +148,9 @@
         <div class="shipping-info">
           <p><strong>Indicative Shipping Charges:</strong></p>
           <ul class="list-disc pl-5 mt-1 text-sm">
-            <li>Within Guntur: ₹50 (up to 1kg), then ₹50/kg.</li>
-            <li>Andhra Pradesh / Telangana (Courier): ₹80 (up to 1kg), then ₹80/kg.</li>
-            <li>Other States (Courier): ₹150 (up to 1kg), then ₹150/kg.</li>
+            <li>Within Guntur: â‚¹50 (up to 1kg), then â‚¹50/kg.</li>
+            <li>Andhra Pradesh / Telangana (Courier): ₹100 (up to 1kg), then ₹100/kg.</li>
+            <li>Other States (Courier): â‚¹150 (up to 1kg), then â‚¹150/kg.</li>
             <li>Actual charges will be calculated and shown in Order Summary.</li>
           </ul>
         </div>
@@ -165,11 +165,11 @@
       </div>
       <div class="order-summary-item">
         <span>Subtotal</span>
-        <span id="order-subtotal" class="font-medium">₹0.00</span>
+        <span id="order-subtotal" class="font-medium">â‚¹0.00</span>
       </div>
       <div class="order-summary-item">
         <span>Shipping</span>
-        <span id="order-shipping" class="font-medium">₹0.00</span>
+        <span id="order-shipping" class="font-medium">â‚¹0.00</span>
       </div>
       <div class="order-summary-item">
         <span>Total Weight</span>
@@ -177,7 +177,7 @@
       </div>
       <div class="order-summary-item order-summary-total">
         <span>Grand Total</span>
-        <span id="order-total" class="font-bold text-lg">₹0.00</span>
+        <span id="order-total" class="font-bold text-lg">â‚¹0.00</span>
       </div>
       <h3 class="section-title" style="margin-top: 2rem;">Payment Method</h3>
       <div class="payment-methods">
@@ -297,7 +297,7 @@
         const ct = (city || "").toLowerCase().trim();
         let cost = 0;
         const rateGuntur = 50;
-        const rateApTs = 80;
+        const rateApTs = 100;
         const rateOthers = 150;
 
         if (deliveryType === 'guntur') {
@@ -410,7 +410,7 @@
 
       if (!cart || cart.length === 0) {
         el('order-items-container').innerHTML = '<div class="text-center py-4 text-gray-500">Your cart is empty.</div>';
-        ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).textContent = '₹0.00');
+        ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).textContent = 'â‚¹0.00');
         el('order-weight').textContent = '0.00 kg';
         disableOrderButton("Cart is empty");
         currentTotalWeight = 0; 
@@ -437,7 +437,7 @@
       el('order-items-container').innerHTML = combinedCart.map(item =>
         `<div class="order-summary-item text-sm">
           <span class="flex-grow pr-2">${item.name?.en || item.name} (x${item.quantity}) ${item.weight ? `- ${item.weight}` : ''}</span>
-          <span class="font-medium whitespace-nowrap">₹${(item.price * item.quantity).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+          <span class="font-medium whitespace-nowrap">â‚¹${(item.price * item.quantity).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
         </div>`).join('');
 
       currentSubtotal = combinedCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -451,13 +451,13 @@
 
       currentGrandTotal = currentSubtotal + currentShippingCost;
 
-      el('order-subtotal').textContent = `₹${currentSubtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-      el('order-shipping').textContent = `₹${currentShippingCost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      el('order-subtotal').textContent = `â‚¹${currentSubtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      el('order-shipping').textContent = `â‚¹${currentShippingCost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
       el('order-weight').textContent = `${currentTotalWeight.toFixed(2)} kg`;
-      el('order-total').textContent = `₹${currentGrandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      el('order-total').textContent = `â‚¹${currentGrandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
       if (currentGrandTotal <= 0 && cart.length > 0) {
-        disableOrderButton("Order total is ₹0");
+        disableOrderButton("Order total is â‚¹0");
       } else if (cart.length > 0) {
         enableOrderButton();
       }
@@ -578,7 +578,7 @@
       }
       if (currentGrandTotal <= 0 && cart.length > 0) {
           showToast("Order total is zero. Cannot proceed with payment.", true);
-          disableOrderButton("Order total is ₹0");
+          disableOrderButton("Order total is â‚¹0");
           return;
       }
       if (cart.length === 0) {
