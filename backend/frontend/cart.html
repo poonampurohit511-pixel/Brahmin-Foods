@@ -43,8 +43,9 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: url('data:image/svg+xml;base64,...') repeat;
-    opacity: 0.05;
+    background: radial-gradient(circle at 1px 1px, rgba(13,48,20,0.16) 1px, transparent 0) repeat;
+    opacity: 0.04;
+    background-size: 24px 24px;
     z-index: -1;
     animation: leafFlow 60s linear infinite;
   }
@@ -525,9 +526,13 @@ Summary box POP
     font-size: 1.3rem;
   }
 }
-
-
-
+.bottom-nav { position: fixed; left: 50%; bottom: 14px; z-index: 1000; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 520px); height: 64px; transform: translateX(-50%); overflow: hidden; border: 1px solid rgba(26,93,26,.14); border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 14px 34px rgba(13,48,20,.18); backdrop-filter: blur(10px); }
+.bottom-nav a { position: relative; display: flex; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px; color: #516054; text-decoration: none; font-size: .74rem; line-height: 1.1; font-weight: 700; }
+.bottom-nav a i { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; }
+.bottom-nav a span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-nav a.active { color: var(--primary); background: rgba(26,93,26,.08); }
+.bottom-nav .cart-count,
+.bottom-nav .nav-cart-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
 </style>
 
 </head>
@@ -577,10 +582,24 @@ Summary box POP
     </div>
     <div>© 2023 Brahmin Foods. All Rights Reserved.</div>
   </footer>
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="menu.html"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="cart.html" class="active cart-link"><i class="fas fa-shopping-cart"></i><span class="nav-cart-count">0</span><span>Cart</span></a>
+    <a href="checkout.html"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
+    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span>Coupons</span></a>
+  </nav>
 
   <script>
     let cart = JSON.parse(localStorage.getItem('brahminFoodsCart')) || [];
 
+    function updateNavCartCount(total) {
+      const badge = document.querySelector('.nav-cart-count');
+      if (!badge) return;
+      if (typeof total !== 'number') {
+        total = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+      }
+      badge.textContent = total;
+    }
     // Function to combine duplicate items in cart
     function combineDuplicateItems(cart) {
       const combinedCart = [];
@@ -617,6 +636,7 @@ Summary box POP
         cartSummary.style.display = 'none';
         emptyCartDiv.style.display = 'block';
         document.querySelector('.cart-count').textContent = '0 items';
+        updateNavCartCount(0);
         return;
       }
 
@@ -627,6 +647,7 @@ Summary box POP
       // Calculate total items count by summing quantities
       const totalItems = combinedCart.reduce((sum, item) => sum + (item.quantity || 1), 0);
       document.querySelector('.cart-count').textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+      updateNavCartCount(totalItems);
 
       cartItemsContainer.innerHTML = combinedCart.map(item => `
         <div class="cart-item" data-id="${item.id}">

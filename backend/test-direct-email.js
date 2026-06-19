@@ -1,36 +1,20 @@
 require('dotenv').config();
-const nodemailer = require('nodemailer');
+const { sendOrderEmail } = require('./services/email');
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
-
-const mailOptions = {
-  from: `Brahmin Foods <${process.env.EMAIL_USER}>`,
-  to: process.env.ADMIN_EMAIL,
-  subject: '🧪 DIRECT TEST EMAIL from Brahmin Foods',
-  html: `
-    <div style="font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0;">
-      <h2>🧪 Test Email - Direct Send</h2>
-      <p><strong>This is a direct test email to verify email delivery.</strong></p>
-      <p>If you received this, the email system is working!</p>
-      <p>Timestamp: ${new Date().toISOString()}</p>
-    </div>
-  `
-};
-
-transporter.sendMail(mailOptions, (error, info) => {
-  if (error) {
-    console.error('❌ EMAIL SEND FAILED:', error.message);
-    console.error('Full Error:', error);
-  } else {
-    console.log('✅ EMAIL SENT SUCCESSFULLY!');
-    console.log('Message ID:', info.messageId);
-    console.log('Response:', info.response);
-    console.log('To:', process.env.ADMIN_EMAIL);
-  }
+sendOrderEmail({
+  id: 'TEST-' + Date.now(),
+  customer_name: 'Test Customer',
+  phone: '9999999999',
+  address: 'Test address, Test city',
+  delivery_type: 'Test delivery',
+  total_price: 123,
+  items: [
+    { name: { en: 'Test Product' }, quantity: 1, price: 123, weight: '250g' }
+  ]
+}).then(() => {
+  console.log('Mailtrap production email check finished. If production credentials are correct, check the ADMIN_EMAIL inbox.');
+  process.exit(0);
+}).catch((error) => {
+  console.error('Mailtrap production email check failed:', error.message);
+  process.exit(1);
 });

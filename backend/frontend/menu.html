@@ -225,20 +225,18 @@ body::before {
 .filter-btn { padding: 0.7rem 1.2rem; border-radius: 2rem; border: 1px solid var(--primary-light); background: white; cursor: pointer; transition: all 0.3s ease; font-weight: 500; font-size: 0.9rem; }
 .filter-btn:hover { transform: translateY(-2px); }
 .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-.cart-btn { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration: none; }
-.cart-count { position: absolute; top: -5px; right: -5px; background: var(--secondary); color: var(--text); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+.bottom-nav { position: fixed; left: 50%; bottom: 14px; z-index: 1000; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 520px); height: 64px; transform: translateX(-50%); overflow: hidden; border: 1px solid rgba(26,93,26,.14); border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 14px 34px rgba(13,48,20,.18); backdrop-filter: blur(10px); }
+.bottom-nav a { position: relative; display: flex; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px; color: #516054; text-decoration: none; font-size: .74rem; line-height: 1.1; font-weight: 700; }
+.bottom-nav a i { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; }
+.bottom-nav a span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-nav a.active { color: var(--primary); background: rgba(26,93,26,.08); }
+.bottom-nav .cart-count,
+.bottom-nav .nav-cart-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
 
 .footer { background: var(--primary-dark); color: white; padding: 10px 0; text-align: center; margin-top: 2rem; }
 .footer-links { display: flex; justify-content: center; gap: 1.5rem; margin: 0; flex-wrap: wrap; }
 .footer-links a { color: white; text-decoration: none; }
 .copyright { margin-top: 5px; font-size: 0.9rem; opacity: 0.8; }
-
-.admin-btn { position: fixed; bottom: 2rem; left: 2rem; background: var(--primary-dark); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; text-decoration:none ; cursor:pointer ; }
-.admin-btn:hover { background: var(--primary); }
-.admin-tooltip { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; white-space: nowrap; opacity: 0; transition: opacity 0.3s;
- pointer-events:none ; }
-.admin-btn:hover .admin-tooltip { opacity :1 ; }
 
 @media (max-width: 1024px) {
   .menu-grid { grid-template-columns: repeat(3, 1fr); }
@@ -266,7 +264,6 @@ body::before {
   .menu-item img { height: 180px; }
   .quantity-options { flex-direction: row; }
   .quantity-btn { padding: 0.4rem; font-size: 0.75rem; }
-  .admin-btn { width: 50px; height: 50px; font-size: 1.2rem; bottom: 1.5rem; left: 1.5rem; }
 }
 
 @media (max-width: 580px) { 
@@ -303,8 +300,6 @@ body::before {
   .tagline { font-size: 1rem; }
   .header::before { top: 10px; right: 10px; font-size: 0.6rem; padding: 0.3rem 0.6rem; }
   .filter-btn { padding: 0.5rem 0.8rem; }
-  .cart-btn { width: 50px; height: 50px; font-size: 1.2rem; }
-  .cart-count { width: 20px; height: 20px; font-size: 0.7rem; }
   .menu-item-content h3 {font-size: 1.1rem;}
   .menu-item-content p {font-size: 0.85rem;}
   .quantity-btn { flex-basis: 45%; }
@@ -395,14 +390,16 @@ body::before {
       </div>
     </div>
   </footer>
-
-  <div class="admin-btn" id="adminAccessBtn"> <i class="fas fa-user-shield"></i> <span class="admin-tooltip en">Admin Access</span> <span class="admin-tooltip te" style="display:none">అడ్మిన్ యాక్సెస్</span> </div>
-
-  <a href="cart.html" class="cart-btn"> <i class="fas fa-shopping-cart"></i> <span class="cart-count">0</span> </a>
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="menu.html" class="active"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="cart.html" class="cart-link"><i class="fas fa-shopping-cart"></i><span class="cart-count">0</span><span>Cart</span></a>
+    <a href="checkout.html"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
+    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span>Coupons</span></a>
+  </nav>
 
   <script>
     // Menu Data with English and Telugu
-    const menuData = [
+    let menuData = [
       // --- Pachchallu (Pickles) - Base Price ₹440/kg ---
       { 
         id: 12, 
@@ -972,6 +969,130 @@ body::before {
     let globalAllElementsWithLang;
     let globalCurrentSelectedLang = 'en';
     let cart = [];
+    let activeCategory = 'all';
+    let liveCatalogSignature = '';
+    let catalogRefreshInFlight = false;
+
+    function categoryLabel(category) {
+      const labels = {
+        pachchallu: { en: 'Pickles', te: 'పచ్చళ్ళు' },
+        podulu: { en: 'Powders', te: 'పొడులు' },
+        snacks: { en: 'Snacks', te: 'స్నాక్స్' },
+        sweets: { en: 'Sweets', te: 'స్వీట్లు' }
+      };
+      return labels[category.slug || category] || {
+        en: category.name || category.slug || category,
+        te: category.name_te || category.name || category.slug || category
+      };
+    }
+
+    async function loadLiveCatalog(loadCategories = true) {
+      try {
+        const productsResponse = await fetch('/api/products?ts=' + Date.now(), { cache: 'no-store' });
+        const productsData = await productsResponse.json();
+        if (productsResponse.ok && productsData.success && Array.isArray(productsData.products)) {
+          menuData = productsData.products;
+        }
+        if (loadCategories) {
+          const categoriesResponse = await fetch('/api/categories?ts=' + Date.now(), { cache: 'no-store' });
+          const categoriesData = await categoriesResponse.json();
+          if (categoriesResponse.ok && categoriesData.success && Array.isArray(categoriesData.categories)) {
+            renderCategoryFilters(categoriesData.categories);
+          }
+        }
+      } catch (error) {
+        console.warn('Using embedded catalog fallback because live catalog failed:', error.message);
+      }
+    }
+
+    function catalogSignature(items) {
+      return JSON.stringify(items.map(item => ({
+        id: item.id,
+        available: item.available,
+        price: item.price,
+        image: item.image,
+        quantityOptions: item.quantityOptions
+      })));
+    }
+
+    function activeMenuItems() {
+      return activeCategory === 'all'
+        ? menuData
+        : menuData.filter(item => item.category === activeCategory);
+    }
+
+    function syncCartWithLiveCatalog() {
+      if (!cart.length) return;
+      const liveIds = new Set(menuData.map(item => Number(item.id)));
+      const nextCart = cart.filter(item => liveIds.has(Number(item.id)));
+      if (nextCart.length === cart.length) return;
+      cart = nextCart;
+      localStorage.setItem('brahminFoodsCart', JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    async function refreshLiveCatalog(forceRender = false) {
+      if (catalogRefreshInFlight) return;
+      catalogRefreshInFlight = true;
+      try {
+        await loadLiveCatalog(false);
+        const nextSignature = catalogSignature(menuData);
+        if (forceRender || nextSignature !== liveCatalogSignature) {
+          liveCatalogSignature = nextSignature;
+          syncCartWithLiveCatalog();
+          renderMenu(activeMenuItems());
+        }
+      } finally {
+        catalogRefreshInFlight = false;
+      }
+    }
+
+    function listenForCatalogUpdates() {
+      if ('BroadcastChannel' in window) {
+        const channel = new BroadcastChannel('brahmin_catalog_updates');
+        channel.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'catalog-changed') refreshLiveCatalog(true);
+        });
+      }
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'brahmin_catalog_updated_at') refreshLiveCatalog(true);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshLiveCatalog();
+      });
+      setInterval(() => refreshLiveCatalog(), 800);
+    }
+
+    function renderCategoryFilters(categories) {
+      const filters = document.querySelector('.filters');
+      if (!filters) return;
+      filters.innerHTML = `
+        <button class="filter-btn ${activeCategory === 'all' ? 'active' : ''}" data-category="all">
+          <span class="en">All</span><span class="te" style="display:none">అన్నీ</span>
+        </button>
+        ${categories.map((category) => {
+          const label = categoryLabel(category);
+          return `
+            <button class="filter-btn ${activeCategory === category.slug ? 'active' : ''}" data-category="${category.slug}">
+              <span class="en">${label.en}</span><span class="te" style="display:none">${label.te}</span>
+            </button>
+          `;
+        }).join('')}
+      `;
+      bindFilterButtons();
+    }
+
+    function bindFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          activeCategory = button.dataset.category;
+          renderMenu(activeMenuItems());
+        });
+      });
+      setLanguage(globalCurrentSelectedLang);
+    }
 
     function setLanguage(selectedLang) {
         globalCurrentSelectedLang = selectedLang;
@@ -1153,12 +1274,15 @@ body::before {
       }, 2000);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       globalLangButtons = document.querySelectorAll('.lang-btn');
       globalAllElementsWithLang = document.querySelectorAll('.en, .te'); // Initial query
 
       const preferredLang = localStorage.getItem('preferredLang') || 'en';
       globalCurrentSelectedLang = preferredLang;
+
+      await loadLiveCatalog();
+      liveCatalogSignature = catalogSignature(menuData);
       
       renderMenu(menuData); // Initial render with all items
       
@@ -1176,18 +1300,7 @@ body::before {
         });
       });
 
-      // Filter Button Listeners
-      document.querySelectorAll('.filter-btn').forEach(button => {
-        button.addEventListener('click', () => {
-          document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-          button.classList.add('active');
-          const category = button.dataset.category;
-          const filteredItems = category === 'all' 
-            ? menuData 
-            : menuData.filter(item => item.category === category);
-          renderMenu(filteredItems);
-        });
-      });
+      bindFilterButtons();
 
       // Event delegation for dynamically created buttons
       document.getElementById('menu-container').addEventListener('click', function(e) {
@@ -1224,10 +1337,6 @@ body::before {
         }
       });
       
-      document.getElementById('adminAccessBtn').addEventListener('click', function () {
-        window.location.href = 'admin.html';
-      });
-
       // Set initial language display correctly for all elements
       setLanguage(preferredLang); 
     });

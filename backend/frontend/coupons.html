@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coupons - Brahmin Foods</title>
+  <link rel="icon" type="image.jpg" href="pictures/new.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root { --primary: #1A5D1A; --primary-dark: #0D3014; --secondary: #D8B038; --light: #F5F5DC; --text: #0D3014; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; padding-bottom: 86px; background: var(--light); color: var(--text); font-family: Poppins, sans-serif; }
+    .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 34px 18px; }
+    .header-inner { max-width: 980px; margin: 0 auto; }
+    h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1; }
+    .header p { margin-top: 10px; color: rgba(255,255,255,.86); }
+    .container { max-width: 980px; margin: 0 auto; padding: 22px 16px; }
+    .coupon-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .coupon-card { border: 1px solid rgba(26,93,26,.16); border-radius: 14px; background: #fff; padding: 18px; box-shadow: 0 10px 28px rgba(13,48,20,.08); }
+    .code { display: inline-flex; align-items: center; gap: 8px; border: 1px dashed var(--primary); border-radius: 10px; padding: 8px 10px; color: var(--primary); font-weight: 700; }
+    .discount { margin-top: 14px; font-size: 1.4rem; font-weight: 800; }
+    .desc { margin-top: 8px; color: #58635a; font-size: .95rem; }
+    .copy-btn { width: 100%; margin-top: 16px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; padding: 12px; font-weight: 700; cursor: pointer; }
+    .empty { border-radius: 14px; background: #fff; padding: 28px; text-align: center; color: #58635a; }
+.bottom-nav { position: fixed; left: 50%; bottom: 14px; z-index: 1000; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 520px); height: 64px; transform: translateX(-50%); overflow: hidden; border: 1px solid rgba(26,93,26,.14); border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 14px 34px rgba(13,48,20,.18); backdrop-filter: blur(10px); }
+.bottom-nav a { position: relative; display: flex; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px; color: #516054; text-decoration: none; font-size: .74rem; line-height: 1.1; font-weight: 700; }
+.bottom-nav a i { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; }
+.bottom-nav a span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-nav a.active { color: var(--primary); background: rgba(26,93,26,.08); }
+.bottom-nav .cart-count,
+.bottom-nav .nav-cart-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1>Coupons</h1>
+      <p>Apply available Brahmin Foods offers during checkout.</p>
+    </div>
+  </header>
+  <main class="container">
+    <div id="coupons" class="coupon-grid">
+      <div class="empty">Loading coupons...</div>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="menu.html"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="cart.html" class="cart-link"><i class="fas fa-shopping-cart"></i><span class="nav-cart-count">0</span><span>Cart</span></a>
+    <a href="checkout.html"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
+    <a href="coupons.html" class="active"><i class="fas fa-ticket-alt"></i><span>Coupons</span></a>
+  </nav>
+  <script>
+    const formatDiscount = (coupon) => coupon.discount_type === 'flat'
+      ? `Rs.${Number(coupon.discount_value || 0)} off`
+      : `${Number(coupon.discount_value || 0)}% off`;
+
+    let couponsSignature = '';
+    let couponsRefreshInFlight = false;
+
+    function getCouponsSignature(coupons) {
+      return JSON.stringify(coupons.map((coupon) => ({
+        id: coupon.id,
+        code: coupon.code,
+        discount_type: coupon.discount_type,
+        discount_value: coupon.discount_value,
+        description: coupon.description,
+        expires_at: coupon.expires_at
+      })));
+    }
+
+    function renderCoupons(coupons) {
+      const root = document.getElementById('coupons');
+      if (!coupons.length) {
+        root.innerHTML = '<div class="empty">No active coupons right now.</div>';
+        return;
+      }
+      root.innerHTML = coupons.map((coupon) => `
+        <article class="coupon-card">
+          <div class="code"><i class="fas fa-ticket-alt"></i>${coupon.code}</div>
+          <div class="discount">${formatDiscount(coupon)}</div>
+          <p class="desc">${coupon.description || 'Use this code during checkout.'}</p>
+          <button class="copy-btn" data-code="${coupon.code}">Copy Code</button>
+        </article>
+      `).join('');
+    }
+
+    async function loadCoupons(forceRender = false) {
+      const root = document.getElementById('coupons');
+      if (couponsRefreshInFlight) return;
+      couponsRefreshInFlight = true;
+      try {
+        const response = await fetch('/api/coupons?ts=' + Date.now(), { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'Failed to load coupons');
+        const coupons = Array.isArray(data.coupons) ? data.coupons : [];
+        const nextSignature = getCouponsSignature(coupons);
+        if (forceRender || nextSignature !== couponsSignature) {
+          couponsSignature = nextSignature;
+          renderCoupons(coupons);
+        }
+      } catch (error) {
+        root.innerHTML = `<div class="empty">${error.message}</div>`;
+      } finally {
+        couponsRefreshInFlight = false;
+      }
+    }
+
+    function listenForCouponUpdates() {
+      if ('BroadcastChannel' in window) {
+        const channel = new BroadcastChannel('brahmin_coupon_updates');
+        channel.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'coupons-changed') loadCoupons(true);
+        });
+      }
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'brahmin_coupons_updated_at') loadCoupons(true);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadCoupons();
+      });
+      setInterval(() => loadCoupons(), 800);
+    }
+
+    document.addEventListener('click', async (event) => {
+      const button = event.target.closest('.copy-btn');
+      if (!button) return;
+      await navigator.clipboard.writeText(button.dataset.code);
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = 'Copy Code'; }, 1600);
+    });
+
+    function updateNavCartCount() {
+      const badge = document.querySelector('.nav-cart-count');
+      if (!badge) return;
+      let storedCart = [];
+      try {
+        storedCart = JSON.parse(localStorage.getItem('brahminFoodsCart')) || [];
+      } catch (error) {
+        storedCart = [];
+      }
+      const total = Array.isArray(storedCart)
+        ? storedCart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0)
+        : 0;
+      badge.textContent = total;
+    }
+
+    updateNavCartCount();
+    loadCoupons(true);
+    listenForCouponUpdates();
+  </script>
+</body>
+</html>

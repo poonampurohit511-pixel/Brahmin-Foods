@@ -36,9 +36,6 @@
     .btn { padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; transition: background-color 0.3s, transform 0.2s; cursor: pointer; border: none; }
     .btn-primary { background: linear-gradient(to right, var(--primary), var(--primary-light)); color: white; }
     .btn-primary:hover { background: linear-gradient(to right, var(--primary-dark), var(--primary)); transform: translateY(-2px); }
-    /* New Style for WhatsApp Button */
-    .btn-whatsapp-business { background: linear-gradient(to right, #005E54, #128C7E); color: white; }
-    .btn-whatsapp-business:hover { background: linear-gradient(to right, #128C7E, #25D366); transform: translateY(-2px); }
     .btn-icon { margin-right: 0.5rem; }
     .delivery-estimate { margin-top: 2rem; padding: 1rem; background-color: #f0fff4; border-radius: 0.5rem; border-left: 4px solid var(--primary-light); }
     .contact-info { margin-top: 2rem; font-size: 0.9rem; color: var(--text); opacity: 0.8; }
@@ -110,7 +107,6 @@
           <a href="menu.html" class="btn btn-primary">
             <i class="fas fa-utensils btn-icon"></i> Continue Shopping
           </a>
-          <!-- Business WhatsApp Notification Button will be added here by script -->
         </div>
 
         <div class="contact-info">
@@ -122,9 +118,6 @@
 
   <script>
     const API_BASE_URL = window.location.origin;
-    // Business WhatsApp number for notifications
-    const BRAHMIN_FOODS_BUSINESS_WHATSAPP_NUMBER = "917997991919"; 
-
     function formatDate(dateString) {
         if (!dateString) return 'N/A';
         try {
@@ -170,54 +163,7 @@
             return `${minDateStr} - ${maxDateStr}`;
         }
     }
-    
-    // NEW: Function to generate the WhatsApp message for the business
-    function generateBusinessNotificationMessage(order, paymentIdFromUrl) {
-        let message = `🎉 *Brahmin Foods - NEW ORDER RECEIVED* 🎉\n\n`;
-        message += `A new order has been placed!\n\n`;
-        message += `*Order ID:* #${order.id || 'N/A'}\n`;
-        const paymentIdToDisplay = paymentIdFromUrl || order.razorpay_payment_id || 'N/A';
-        message += `*Payment ID:* ${paymentIdToDisplay}\n`;
-        message += `*Date Placed:* ${formatDate(order.created_at_formatted || order.created_at)}\n`;
-        
-        let paymentMethodDisplay = order.payment_method || 'N/A';
-        if (paymentMethodDisplay.toLowerCase().includes('online') && paymentIdToDisplay !== 'N/A') {
-            paymentMethodDisplay = 'Online Payment (Razorpay)';
-        }
-        message += `*Payment Method:* ${paymentMethodDisplay}\n\n`;
-        
-        // Assumes customer_name and customer_phone are in the API response
-        message += `*Customer Name:* ${order.customer_name || 'N/A'}\n`;
-        if (order.customer_phone) {
-             message += `*Customer Phone:* ${order.customer_phone}\n`;
-        }
-        message += `*Delivery To:* ${[order.address, order.city, order.state].filter(Boolean).join(', ')} - ${order.pincode || ''}\n\n`;
-        
-        message += `*Items Ordered:*\n`;
-        if (Array.isArray(order.items) && order.items.length > 0) {
-            order.items.forEach(item => {
-                const itemName = item.name?.en || item.name || 'Unknown Item';
-                const itemQuantity = item.quantity || 1;
-                const itemPrice = (item.price || 0) * itemQuantity;
-                const itemWeight = item.weight ? ` - ${item.weight}` : ''; // Check for weight
-                message += `  • ${itemName} (x${itemQuantity})${itemWeight}: ₹${itemPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}\n`;
-            });
-        } else {
-            message += `  • No items found in this order.\n`;
-        }
-  
-        message += `\n*Grand Total:* ₹${(parseFloat(order.total_price) || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}\n`;
-        
-        const estimatedDelivery = calculateDeliveryDate(order.created_at_formatted || order.created_at, order.city, order.state);
-        message += `*Est. Customer Delivery By:* ${estimatedDelivery}\n\n`;
-        
-        message += `Please check the admin panel to process this order.\n`;
-        message += `Order Confirmation Page: ${window.location.href}`;
-
-        return encodeURIComponent(message);
-    }
-
-    document.addEventListener('DOMContentLoaded', async function() {
+document.addEventListener('DOMContentLoaded', async function() {
       const urlParams = new URLSearchParams(window.location.search);
       const orderIdFromUrl = urlParams.get('orderId');
       const paymentIdFromUrl = urlParams.get('paymentId'); 
@@ -225,9 +171,6 @@
       const loadingMessageEl = document.getElementById('loading-message');
       const errorMessageEl = document.getElementById('error-message');
       const confirmationContentEl = document.getElementById('confirmation-content');
-      const actionButtonsDiv = document.querySelector('.action-buttons');
-
-
       if (!orderIdFromUrl) {
         loadingMessageEl.classList.add('hidden');
         errorMessageEl.textContent = 'Order ID not found in URL. Cannot display confirmation.';
@@ -289,22 +232,6 @@
         
         const estimatedDelivery = calculateDeliveryDate(orderCreationDate, order.city, order.state);
         document.getElementById('delivery-estimate-text').textContent = `Expected delivery by: ${estimatedDelivery}`;
-        
-        // --- NEW: Add WhatsApp Notification Button for Business ---
-        if (BRAHMIN_FOODS_BUSINESS_WHATSAPP_NUMBER && actionButtonsDiv) {
-            const businessNotifyButton = document.createElement('button');
-            businessNotifyButton.type = 'button';
-            businessNotifyButton.classList.add('btn', 'btn-whatsapp-business');
-            businessNotifyButton.innerHTML = '<i class="fab fa-whatsapp btn-icon"></i> Notify Business of Order';
-            
-            businessNotifyButton.addEventListener('click', function() {
-                const encodedMessage = generateBusinessNotificationMessage(order, paymentIdFromUrl);
-                const whatsappUrl = `https://wa.me/${BRAHMIN_FOODS_BUSINESS_WHATSAPP_NUMBER}?text=${encodedMessage}`;
-                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-            });
-            
-            actionButtonsDiv.appendChild(businessNotifyButton);
-        }
 
         // --- Display content after all population is done ---
         loadingMessageEl.classList.add('hidden');

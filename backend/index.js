@@ -11,6 +11,8 @@ const Razorpay = require('razorpay');
 const db = require('./db'); // Use shared MySQL pool from db.js
 const adminRouter = require('./routes/admin');
 const ordersRouter = require('./routes/orders');
+const catalogRouter = require('./routes/catalog');
+const { ensureCatalogTables } = require('./services/catalog');
 
 
 const app = express();
@@ -96,6 +98,11 @@ app.use(session({
 }));
 
 // Routes
+ensureCatalogTables().catch((error) => {
+  console.error('Catalog table setup failed:', error.message);
+});
+
+app.use('/api', catalogRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/orders', ordersRouter);
 
@@ -108,6 +115,14 @@ app.get('/api/config', (req, res) => {
 
 // Static frontend
 app.use(express.static(path.join(__dirname, './frontend')));
+
+// Admin is intentionally only exposed through /admin routes.
+app.get('/admin.html', (req, res) => {
+  res.redirect(301, '/admin');
+});
+app.get(['/admin', '/admin/login', '/admin/dashboard', '/admin/*'], (req, res) => {
+  res.sendFile(path.join(__dirname, './frontend/admin/index.html'));
+});
 
 // Health check
 app.get('/health', (req, res) => {
@@ -130,10 +145,6 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, './frontend/menu.html'));
 });
 
-// Ensure admin.html and checkout.html can be accessed directly
-app.get('/admin.html', (req, res) => {
-  res.sendFile(path.join(__dirname, './frontend/admin.html'));
-});
 app.get('/checkout.html', (req, res) => {
   res.sendFile(path.join(__dirname, './frontend/checkout.html'));
 });

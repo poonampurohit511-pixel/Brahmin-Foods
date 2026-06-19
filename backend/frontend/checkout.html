@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -46,6 +46,18 @@
     .place-order-btn:disabled { background: #cccccc; cursor: not-allowed; transform: none; box-shadow: none; opacity: 0.7; }
     .back-to-cart { display: block; text-align: center; margin-top: 1.5rem; color: var(--primary); text-decoration: none; font-weight: 500; transition: color 0.2s; }
     .back-to-cart:hover { color: var(--primary-dark); text-decoration: underline; }
+    .coupon-box { margin: 1rem 0; border: 1px solid #d6e4d7; border-radius: .75rem; background: #fbfff9; padding: .9rem; }
+    .coupon-row { display: grid; grid-template-columns: 1fr auto; gap: .6rem; }
+    .coupon-row input { min-width: 0; border: 1px solid #cbd8cc; border-radius: .55rem; padding: .7rem; }
+    .coupon-row button { border: 0; border-radius: .55rem; background: var(--primary); color: #fff; padding: .7rem .95rem; font-weight: 700; cursor: pointer; }
+    .coupon-message { margin-top: .5rem; font-size: .85rem; color: #526153; }
+.bottom-nav { position: fixed; left: 50%; bottom: 14px; z-index: 1000; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(94vw, 520px); height: 64px; transform: translateX(-50%); overflow: hidden; border: 1px solid rgba(26,93,26,.14); border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 14px 34px rgba(13,48,20,.18); backdrop-filter: blur(10px); }
+.bottom-nav a { position: relative; display: flex; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 6px; color: #516054; text-decoration: none; font-size: .74rem; line-height: 1.1; font-weight: 700; }
+.bottom-nav a i { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 1rem; line-height: 1; }
+.bottom-nav a span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-nav a.active { color: var(--primary); background: rgba(26,93,26,.08); }
+.bottom-nav .cart-count,
+.bottom-nav .nav-cart-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
     .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(to right, var(--primary), var(--primary-light)); color: white; padding: 1rem 2rem; border-radius: 0.5rem; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); pointer-events: none;}
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto;}
     .toast.error { background: linear-gradient(to right, #e53e3e, #c53030); }
@@ -149,7 +161,7 @@
           <p><strong>Indicative Shipping Charges:</strong></p>
           <ul class="list-disc pl-5 mt-1 text-sm">
 	            <li>Within Guntur: &#8377;50 (up to 1kg), then &#8377;50/kg.</li>
-            <li>Andhra Pradesh / Telangana (Courier): ₹100 (up to 1kg), then ₹100/kg.</li>
+            <li>Andhra Pradesh / Telangana (Courier): &#8377;100 (up to 1kg), then &#8377;100/kg.</li>
 	            <li>Other States (Courier): &#8377;150 (up to 1kg), then &#8377;150/kg.</li>
             <li>Actual charges will be calculated and shown in Order Summary.</li>
           </ul>
@@ -166,6 +178,18 @@
       <div class="order-summary-item">
         <span>Subtotal</span>
 	        <span id="order-subtotal" class="font-medium">&#8377;0.00</span>
+      </div>
+      <div class="coupon-box">
+        <label for="coupon-code" class="block text-sm font-semibold mb-2">Coupon</label>
+        <div class="coupon-row">
+          <input id="coupon-code" placeholder="Enter coupon code">
+          <button type="button" id="apply-coupon-btn">Apply</button>
+        </div>
+        <div id="coupon-message" class="coupon-message">Choose a coupon from the Coupons tab or enter a code.</div>
+      </div>
+      <div class="order-summary-item">
+        <span>Discount</span>
+        <span id="order-discount" class="font-medium">-&#8377;0.00</span>
       </div>
       <div class="order-summary-item">
         <span>Shipping</span>
@@ -204,6 +228,12 @@
     <span class="toast-icon"><i class="fas fa-check-circle"></i></span>
     <span class="toast-message">Order placed successfully!</span>
   </div>
+  <nav class="bottom-nav" aria-label="Primary">
+    <a href="menu.html"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="cart.html" class="cart-link"><i class="fas fa-shopping-cart"></i><span class="nav-cart-count">0</span><span>Cart</span></a>
+    <a href="checkout.html" class="active"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
+    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span>Coupons</span></a>
+  </nav>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
@@ -213,6 +243,8 @@
     let currentSubtotal = 0;
     let currentTotalWeight = 0;
     let currentGrandTotal = 0;
+    let currentDiscount = 0;
+    let appliedCoupon = null;
     let isProcessingOrder = false;
     let razorpayKeyId = ''; 
 
@@ -289,6 +321,12 @@
       return totalGrams > 0 ? Math.max(0.01, totalGrams / 1000) : 0;
     }
 
+    function updateNavCartCount() {
+      const badge = document.querySelector('.nav-cart-count');
+      if (!badge) return;
+      const total = (cart || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+      badge.textContent = total;
+    }
     function calculateShippingCost(state, city, deliveryType) {
         const weightInKg = Math.ceil(currentTotalWeight); // Round up weight for shipping calculation as per common courier practices
         if (weightInKg <= 0) return 0;
@@ -381,6 +419,42 @@
       setTimeout(() => toast.classList.remove('show'), duration);
     }
 
+    async function applyCoupon() {
+      const codeInput = el('coupon-code');
+      const message = el('coupon-message');
+      const code = codeInput.value.trim().toUpperCase();
+      if (!code) {
+        currentDiscount = 0;
+        appliedCoupon = null;
+        message.textContent = 'Enter a coupon code to apply.';
+        updateOrderSummary();
+        return;
+      }
+      if (currentSubtotal <= 0) {
+        message.textContent = 'Add items to your cart before applying a coupon.';
+        return;
+      }
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/coupons/validate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, subtotal: currentSubtotal })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Coupon could not be applied.');
+        currentDiscount = Number(result.discount || 0);
+        appliedCoupon = result.coupon;
+        codeInput.value = result.coupon.code;
+        message.textContent = `${result.coupon.code} applied. You saved &#8377;${currentDiscount.toLocaleString('en-IN')}.`;
+        updateOrderSummary();
+      } catch (error) {
+        currentDiscount = 0;
+        appliedCoupon = null;
+        message.textContent = error.message;
+        updateOrderSummary();
+      }
+    }
+
     function autoFillDeliveryType() {
         const cityVal = cityInput.value.toLowerCase().trim();
         const stateVal = stateSelect.value; 
@@ -411,11 +485,14 @@
       if (!cart || cart.length === 0) {
         el('order-items-container').innerHTML = '<div class="text-center py-4 text-gray-500">Your cart is empty.</div>';
 	        ['order-subtotal', 'order-shipping', 'order-total'].forEach(id => el(id).innerHTML = '&#8377;0.00');
+        el('order-discount').innerHTML = '-&#8377;0.00';
         el('order-weight').textContent = '0.00 kg';
         disableOrderButton("Cart is empty");
         currentTotalWeight = 0; 
         currentSubtotal = 0;
         currentShippingCost = 0;
+        currentDiscount = 0;
+        appliedCoupon = null;
         currentGrandTotal = 0;
         return;
       }
@@ -449,15 +526,16 @@
           currentShippingCost = calculateShippingCost(stateVal, cityVal, deliveryTypeVal);
       }
 
-      currentGrandTotal = currentSubtotal + currentShippingCost;
+      currentGrandTotal = Math.max(0, currentSubtotal + currentShippingCost - currentDiscount);
 
 	      el('order-subtotal').innerHTML = `&#8377;${currentSubtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 	      el('order-shipping').innerHTML = `&#8377;${currentShippingCost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      el('order-discount').innerHTML = `-&#8377;${currentDiscount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
       el('order-weight').textContent = `${currentTotalWeight.toFixed(2)} kg`;
 	      el('order-total').innerHTML = `&#8377;${currentGrandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
 
       if (currentGrandTotal <= 0 && cart.length > 0) {
-	        disableOrderButton("Order total is ₹0");
+	        disableOrderButton("Order total is &#8377;0");
       } else if (cart.length > 0) {
         enableOrderButton();
       }
@@ -509,9 +587,11 @@
         const cartData = localStorage.getItem("brahminFoodsCart");
         cart = cartData ? JSON.parse(cartData) : [];
         if (!Array.isArray(cart)) cart = [];
+        updateNavCartCount();
       } catch (e) {
         console.error("Error loading cart from localStorage:", e);
         cart = [];
+        updateNavCartCount();
         showToast("Could not load your cart. It might be corrupted.", true);
       }
 
@@ -557,6 +637,16 @@
       el('pincode').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
 
       placeOrderBtn.addEventListener('click', handlePlaceOrder);
+      el('apply-coupon-btn').addEventListener('click', applyCoupon);
+      el('coupon-code').addEventListener('input', function () {
+        this.value = this.value.toUpperCase().replace(/\s+/g, '');
+        if (!this.value) {
+          currentDiscount = 0;
+          appliedCoupon = null;
+          el('coupon-message').textContent = 'Choose a coupon from the Coupons tab or enter a code.';
+          updateOrderSummary();
+        }
+      });
       
       autoFillDeliveryType(); // Initial call
       updateOrderSummary(); // Initial call
@@ -578,7 +668,7 @@
       }
       if (currentGrandTotal <= 0 && cart.length > 0) {
           showToast("Order total is zero. Cannot proceed with payment.", true);
-	          disableOrderButton("Order total is ₹0");
+	          disableOrderButton("Order total is &#8377;0");
           return;
       }
       if (cart.length === 0) {
@@ -616,6 +706,7 @@
           state: stateValue,
           pincode: el('pincode').value.trim()
         },
+        coupon: appliedCoupon ? { code: appliedCoupon.code } : null,
         // These will be filled by Razorpay response
         razorpayPaymentId: null, 
         razorpayOrderId: null 
@@ -683,6 +774,7 @@
 showToast("Payment successful! Your order is confirmed. Redirecting...", false, 4000);
 localStorage.removeItem("brahminFoodsCart");
 cart = [];
+updateNavCartCount();
 updateOrderSummary();
 
 setTimeout(() => {

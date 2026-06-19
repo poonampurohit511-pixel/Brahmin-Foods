@@ -4,7 +4,7 @@ const router = express.Router();
 const db = require('../db'); // Ensure this path is correct and db.js exports a promise-compatible connection
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
-const { sendOrderEmail } = require("../services/email");
+const { notifyNewOrder } = require("../services/email");
 
 
 if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
@@ -20,6 +20,40 @@ const safeParseFloat = (value, fallback = 0) => {
   if (value === undefined || value === null) return fallback;
   const num = parseFloat(value);
   return isNaN(num) ? fallback : num;
+};
+
+const query = async (sql, values = []) => {
+  const [rows] = await db.promise().query(sql, values);
+  return rows;
+};
+
+const validateCouponForOrder = async (couponCode, subtotal) => {
+  const code = String(couponCode || '').trim().toUpperCase();
+  if (!code) return { code: null, discount: 0 };
+
+  const rows = await query(
+    `SELECT * FROM admin_coupons
+     WHERE UPPER(code) = ?
+       AND enabled = 1
+       AND (expires_at IS NULL OR expires_at >= NOW())
+       AND (usage_limit IS NULL OR usage_count < usage_limit)
+     LIMIT 1`,
+    [code]
+  );
+  if (!rows.length) {
+    const error = new Error('Coupon is invalid, expired, disabled, or fully used.');
+    error.status = 400;
+    throw error;
+  }
+
+  const coupon = rows[0];
+  const amount = Number(subtotal || 0);
+  const value = Number(coupon.discount_value || 0);
+  const discount = coupon.discount_type === 'flat'
+    ? Math.min(amount, value)
+    : Math.min(amount, Math.round((amount * value) / 100));
+
+  return { id: coupon.id, code: coupon.code, discount };
 };
 
 // Updated validateOrderData with more robust checks and logging
@@ -208,7 +242,7 @@ router.post('/confirm-and-save', async (req, res) => {
   try {
     const {
       items, subtotal, shipping, total, totalWeightInKg,
-      customerInfo, deliveryType, paymentMethod, courierPreference
+      customerInfo, deliveryType, paymentMethod, courierPreference, coupon
     } = orderDetails;
 
     const cName = customerInfo.name ? String(customerInfo.name).trim() : null;
@@ -231,6 +265,12 @@ router.post('/confirm-and-save', async (req, res) => {
       console.error('❌ /confirm-and-save: Invalid items format during order save. Cannot stringify items:', e.message);
       console.error("Received items that failed stringify:", items);
       return res.status(400).json({ success: false, error: `Invalid items format, cannot process. Payment ID: ${razorpay_payment_id}. Contact support.` });
+    }
+
+    const validCoupon = await validateCouponForOrder(coupon && coupon.code, subtotal);
+    const expectedTotal = safeParseFloat(subtotal) + safeParseFloat(shipping) - safeParseFloat(validCoupon.discount);
+    if (Math.abs(expectedTotal - safeParseFloat(total)) > 1) {
+      return res.status(400).json({ success: false, error: 'Order total does not match coupon/shipping calculation.' });
     }
 
     const sql = `
@@ -277,9 +317,13 @@ router.post('/confirm-and-save', async (req, res) => {
 
     const internalDbOrderId = result.insertId;
 
+    if (validCoupon.id) {
+      await query('UPDATE admin_coupons SET usage_count = usage_count + 1 WHERE id = ?', [validCoupon.id]);
+    }
+
     // ✅ CHANGED: Send EMAIL notification to admin
     try {
-      await sendOrderEmail({
+      await notifyNewOrder({
         id: internalDbOrderId,
         customer_name: customerInfo.name,
         phone: customerInfo.phone,
@@ -301,7 +345,7 @@ router.post('/confirm-and-save', async (req, res) => {
 
   } catch (error) {
     console.error('❌ DB Save Error:', error.message);
-    return res.status(500).json({ success: false, error: 'Error saving order.' });
+    return res.status(error.status || 500).json({ success: false, error: error.status ? error.message : 'Error saving order.' });
   }
 });
 

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Brahmin Foods Admin</title>
+  <link rel="icon" type="image.jpg" href="/pictures/new.jpg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brahmin: {
+              green: '#155724',
+              leaf: '#2f7d32',
+              cream: '#fff8e7',
+              gold: '#d8b038',
+              ink: '#14351d'
+            }
+          },
+          boxShadow: {
+            glass: '0 18px 50px rgba(21, 87, 36, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/admin/admin.css?v=20260619-7">
+</head>
+<body class="min-h-screen bg-brahmin-cream text-brahmin-ink">
+  <div id="toast-root" class="fixed right-4 top-4 z-50 space-y-3"></div>
+
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-5">
+      <h2 id="confirm-title" class="text-lg font-semibold">Confirm action</h2>
+      <p id="confirm-message" class="mt-2 text-sm text-stone-600">Are you sure?</p>
+      <div class="mt-5 flex justify-end gap-3">
+        <button id="confirm-cancel" class="btn-secondary">Cancel</button>
+        <button id="confirm-ok" class="btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="login-view" class="hidden min-h-screen items-center justify-center p-4">
+    <section class="login-shell grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-glass md:grid-cols-[1.05fr_.95fr]">
+      <div class="relative min-h-[420px] bg-[url('/pictures/bg.jpeg')] bg-cover bg-center">
+        <div class="absolute inset-0 bg-gradient-to-br from-brahmin-green/90 via-brahmin-green/70 to-brahmin-gold/40"></div>
+        <div class="relative flex h-full flex-col justify-between p-8 text-white">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[.22em] text-brahmin-gold">Admin Portal</p>
+            <h1 class="mt-4 max-w-sm text-4xl font-bold leading-tight">Brahmin Foods operations dashboard</h1>
+          </div>
+            <p class="max-w-md text-sm leading-6 text-white/85">Protected access for products, orders, and coupons connected to the live Brahmin Foods website.</p>
+        </div>
+      </div>
+      <div class="flex items-center p-8">
+        <form id="login-form" class="w-full space-y-5">
+          <div>
+            <p class="text-sm font-semibold text-brahmin-leaf">Welcome back</p>
+            <h2 class="mt-1 text-3xl font-bold">Sign in</h2>
+          </div>
+          <label class="block">
+            <span class="field-label">Username</span>
+            <input id="login-username" class="field" autocomplete="username" required>
+          </label>
+          <label class="block">
+            <span class="field-label">Password</span>
+            <input id="login-password" class="field" type="password" autocomplete="current-password" required>
+          </label>
+          <button id="login-submit" class="btn-primary w-full" type="submit">
+            <i data-lucide="log-in" class="h-4 w-4"></i>
+            Login
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <main id="admin-view" class="hidden min-h-screen">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full border-r border-white/60 bg-white/80 p-4 shadow-glass backdrop-blur-xl transition-transform duration-300 lg:translate-x-0">
+      <div class="flex h-full flex-col">
+        <div class="flex items-center gap-3 px-2 py-3">
+          <img src="/pictures/new.jpg" alt="Brahmin Foods" class="h-12 w-12 rounded-2xl object-cover">
+          <div>
+            <p class="text-lg font-bold">Brahmin Foods</p>
+            <p class="text-xs text-stone-500">Admin Dashboard</p>
+          </div>
+        </div>
+        <nav id="nav" class="mt-6 flex-1 space-y-1"></nav>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/30 lg:hidden"></div>
+
+    <section class="lg:pl-72">
+      <header class="sticky top-0 z-20 border-b border-white/70 bg-brahmin-cream/80 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="sidebar-toggle" class="icon-button lg:hidden" aria-label="Open sidebar"><i data-lucide="menu"></i></button>
+            <div>
+              <h1 id="page-title" class="text-xl font-bold sm:text-2xl">Dashboard</h1>
+              <p id="page-subtitle" class="text-xs text-stone-500 sm:text-sm">Live operational overview</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="refresh-button" class="icon-button" aria-label="Refresh"><i data-lucide="refresh-cw"></i></button>
+            <button id="logout-button" class="btn-secondary hidden sm:inline-flex"><i data-lucide="log-out" class="h-4 w-4"></i> Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="content" class="p-4 sm:p-6"></div>
+    </section>
+  </main>
+
+  <script src="/admin/admin.js?v=20260619-7"></script>
+</body>
+</html>
