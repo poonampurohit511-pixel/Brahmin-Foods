@@ -1,10 +1,11 @@
-// routes/orders.js
+﻿// routes/orders.js
 const express = require('express');
 const router = express.Router();
 const db = require('../db'); // Ensure this path is correct and db.js exports a promise-compatible connection
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const { notifyNewOrder } = require("../services/email");
+const { sendSmsNotification } = require("../services/sms");
 
 
 if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
@@ -103,7 +104,7 @@ router.post('/create-razorpay-order', async (req, res) => {
   try {
     const { amount, currency = "INR" } = req.body;
 
-    console.log(`💳 /create-razorpay-order: Request received. Amount: ${amount}, Currency: ${currency}`);
+    console.log(`ðŸ’³ /create-razorpay-order: Request received. Amount: ${amount}, Currency: ${currency}`);
 
     if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
       console.error("FATAL /create-razorpay-order: Razorpay Key ID or Secret is not configured on the server!");
@@ -122,16 +123,16 @@ router.post('/create-razorpay-order', async (req, res) => {
         description: `Payment for Brahmin Foods Order (Pending finalization)`
       }
     };
-    console.log("💰 /create-razorpay-order: Razorpay order creation options:", JSON.stringify(options));
+    console.log("ðŸ’° /create-razorpay-order: Razorpay order creation options:", JSON.stringify(options));
 
     const razorpayOrder = await razorpay.orders.create(options);
 
     if (!razorpayOrder || !razorpayOrder.id) {
-      console.error("❌ /create-razorpay-order: Razorpay order creation API call failed. Response:", JSON.stringify(razorpayOrder));
+      console.error("âŒ /create-razorpay-order: Razorpay order creation API call failed. Response:", JSON.stringify(razorpayOrder));
       throw new Error('Razorpay order creation failed. No order ID returned from Razorpay API.');
     }
 
-    console.log("✅ /create-razorpay-order: Razorpay order created successfully (NO DB INSERT YET):", JSON.stringify(razorpayOrder));
+    console.log("âœ… /create-razorpay-order: Razorpay order created successfully (NO DB INSERT YET):", JSON.stringify(razorpayOrder));
 
     return res.json({
       success: true,
@@ -143,7 +144,7 @@ router.post('/create-razorpay-order', async (req, res) => {
     });
 
   } catch (error) {
-    console.error("❌ /create-razorpay-order: Error in route handler:", error.message);
+    console.error("âŒ /create-razorpay-order: Error in route handler:", error.message);
     console.error(error.stack);
     if (error.error && error.error.description) { // For Razorpay specific errors
         console.error("Razorpay API Error Details:", error.error.description, "Field:", error.error.field, "Source:", error.error.source, "Step:", error.error.step, "Reason:", error.error.reason);
@@ -214,29 +215,29 @@ router.post('/confirm-and-save', async (req, res) => {
       .digest('hex');
     console.log("/confirm-and-save: Signature Verification: bodyToVerify='{}', Generated='{}', Received='{}'", bodyToVerify, generated_signature.substring(0,10)+"...", String(razorpay_signature).substring(0,10)+"...");
   } catch (sigError) {
-     console.error("❌ /confirm-and-save: Error generating signature for verification:", sigError);
+     console.error("âŒ /confirm-and-save: Error generating signature for verification:", sigError);
      console.error(sigError.stack);
      return res.status(500).json({ success: false, error: 'Internal error during payment verification signature generation.' });
   }
 
   if (generated_signature !== razorpay_signature) {
-    console.warn("🚫 /confirm-and-save: Payment verification failed: Signature mismatch.");
+    console.warn("ðŸš« /confirm-and-save: Payment verification failed: Signature mismatch.");
     return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment not confirmed.' });
   }
-  console.log("✅ /confirm-and-save: Razorpay signature verified successfully.");
+  console.log("âœ… /confirm-and-save: Razorpay signature verified successfully.");
 
   // --- 3. Validate Order Data from Client ---
   console.log("/confirm-and-save: Validating orderDetails structure received from client...");
   const validationError = validateOrderData(orderDetails);
   if (validationError) {
-    console.warn("🚫 /confirm-and-save: Order data validation failed POST-PAYMENT:", validationError);
+    console.warn("ðŸš« /confirm-and-save: Order data validation failed POST-PAYMENT:", validationError);
     console.warn("/confirm-and-save: Offending orderDetails for validation:", JSON.stringify(orderDetails, null, 2));
     return res.status(400).json({
       success: false,
       error: `Order data validation failed: ${validationError}. Payment ID: ${razorpay_payment_id}. Please contact support.`,
     });
   }
-  console.log("✅ /confirm-and-save: orderDetails validated successfully by server.");
+  console.log("âœ… /confirm-and-save: orderDetails validated successfully by server.");
 
   // --- 4. Save Order to Database ---
   try {
@@ -262,7 +263,7 @@ router.post('/confirm-and-save', async (req, res) => {
     try {
       serializedItems = JSON.stringify(items);
     } catch (e) {
-      console.error('❌ /confirm-and-save: Invalid items format during order save. Cannot stringify items:', e.message);
+      console.error('âŒ /confirm-and-save: Invalid items format during order save. Cannot stringify items:', e.message);
       console.error("Received items that failed stringify:", items);
       return res.status(400).json({ success: false, error: `Invalid items format, cannot process. Payment ID: ${razorpay_payment_id}. Contact support.` });
     }
@@ -301,16 +302,16 @@ router.post('/confirm-and-save', async (req, res) => {
       razorpay_signature
     ];
 
-    console.log("📦 /confirm-and-save: Attempting to insert confirmed order into DB.");
-    console.log("📦 SQL Query (first 200 chars):", sql.substring(0, 200) + "...");
-    console.log("📦 SQL Values array (Count: " + values.length + " - PLEASE CHECK COUNT (should be 19) AND TYPES):", values.map(v => ({ value_sample: (typeof v === 'string' && v.length > 30) ? v.substring(0,30)+"..." : v, type: typeof v, is_null_or_undefined: v === null || v === undefined })) );
+    console.log("ðŸ“¦ /confirm-and-save: Attempting to insert confirmed order into DB.");
+    console.log("ðŸ“¦ SQL Query (first 200 chars):", sql.substring(0, 200) + "...");
+    console.log("ðŸ“¦ SQL Values array (Count: " + values.length + " - PLEASE CHECK COUNT (should be 19) AND TYPES):", values.map(v => ({ value_sample: (typeof v === 'string' && v.length > 30) ? v.substring(0,30)+"..." : v, type: typeof v, is_null_or_undefined: v === null || v === undefined })) );
 
 
     // Assuming db.promise().query() returns [results, fields]
     const [result] = await db.promise().query(sql, values); // or const [result, fields] if you need fields
 
     if (!result || result.insertId === undefined || result.affectedRows !== 1) {
-        console.error("❌ /confirm-and-save: DB insert failed or did not return expected result. RZP Payment ID:", razorpay_payment_id);
+        console.error("âŒ /confirm-and-save: DB insert failed or did not return expected result. RZP Payment ID:", razorpay_payment_id);
         console.error("DB Insert Result (Full):", JSON.stringify(result));
         throw new Error(`Database operation failed to save confirmed order for RZP Payment ID: ${razorpay_payment_id}. DB Result: ${JSON.stringify(result)}`);
     }
@@ -321,7 +322,7 @@ router.post('/confirm-and-save', async (req, res) => {
       await query('UPDATE admin_coupons SET usage_count = usage_count + 1 WHERE id = ?', [validCoupon.id]);
     }
 
-    // ✅ CHANGED: Send EMAIL notification to admin
+    // âœ… CHANGED: Send EMAIL notification to admin
     try {
       await notifyNewOrder({
         id: internalDbOrderId,
@@ -332,9 +333,29 @@ router.post('/confirm-and-save', async (req, res) => {
         total_price: safeParseFloat(total),
         delivery_type: deliveryType
       });
-      console.log("✅ Admin notification email sent.");
+      console.log("âœ… Admin notification email sent.");
     } catch (emailErr) {
-      console.error("❌ Email notification failed:", emailErr.message);
+      console.error("âŒ Email notification failed:", emailErr.message);
+    }
+
+    // Send Fast2SMS notification to admin numbers (non-blocking)
+    try {
+      const smsSent = await sendSmsNotification({
+        id: internalDbOrderId,
+        customer_name: customerInfo.name,
+        phone: customerInfo.phone,
+        address: `${customerInfo.address}, ${customerInfo.city}`,
+        items: items,
+        total_price: safeParseFloat(total),
+        delivery_type: deliveryType
+      });
+      if (smsSent) {
+        console.log("Fast2SMS notification sent to admin.");
+      } else {
+        console.warn("Fast2SMS notification was not sent. Check API key, route, balance, and sender/template settings.");
+      }
+    } catch (smsErr) {
+      console.error("Fast2SMS notification failed:", smsErr.message);
     }
 
     return res.status(201).json({
@@ -344,7 +365,7 @@ router.post('/confirm-and-save', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ DB Save Error:', error.message);
+    console.error('âŒ DB Save Error:', error.message);
     return res.status(error.status || 500).json({ success: false, error: error.status ? error.message : 'Error saving order.' });
   }
 });
@@ -360,9 +381,9 @@ router.post('/confirm-and-save', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const orderId = req.params.id;
-    console.log(`ℹ️ /orders/:id : Request to fetch order with ID: ${orderId}`);
+    console.log(`â„¹ï¸ /orders/:id : Request to fetch order with ID: ${orderId}`);
     if (isNaN(parseInt(orderId, 10))) {
-      console.warn(`⚠️ /orders/:id : Invalid order ID format received: ${orderId}`);
+      console.warn(`âš ï¸ /orders/:id : Invalid order ID format received: ${orderId}`);
       return res.status(400).json({ error: 'Invalid order ID format.' });
     }
 
@@ -379,22 +400,22 @@ router.get('/:id', async (req, res) => {
     );
 
     if (!rows || rows.length === 0) {
-      console.log(`ℹ️ /orders/:id : Order with ID ${orderId} not found.`);
+      console.log(`â„¹ï¸ /orders/:id : Order with ID ${orderId} not found.`);
       return res.status(404).json({ error: `Order with ID ${orderId} not found.` });
     }
 
     const order = rows[0];
-    console.log(`✅ /orders/:id : Order ${orderId} fetched successfully.`);
+    console.log(`âœ… /orders/:id : Order ${orderId} fetched successfully.`);
 
     try {
       if (order.items && typeof order.items === 'string') {
         order.items = JSON.parse(order.items);
       } else if (!Array.isArray(order.items)) {
-        console.warn(`⚠️ /orders/:id : Items for order ${order.id} was not a parsable JSON string or not an array after potential parse, setting to empty array. Original type: ${typeof order.items}`);
+        console.warn(`âš ï¸ /orders/:id : Items for order ${order.id} was not a parsable JSON string or not an array after potential parse, setting to empty array. Original type: ${typeof order.items}`);
         order.items = [];
       }
     } catch (e) {
-      console.warn(`⚠️ /orders/:id : Failed to parse items for order ${order.id} during public fetch:`, e.message);
+      console.warn(`âš ï¸ /orders/:id : Failed to parse items for order ${order.id} during public fetch:`, e.message);
       console.warn("Original items string that failed parsing:", order.items);
       order.items = [];
     }
@@ -404,7 +425,7 @@ router.get('/:id', async (req, res) => {
       order: order
     });
   } catch (error) {
-    console.error(`❌ /orders/:id : Error fetching order (ID: ${req.params.id}):`, error.message);
+    console.error(`âŒ /orders/:id : Error fetching order (ID: ${req.params.id}):`, error.message);
     console.error(error.stack);
     return res.status(500).json({
       error: 'Failed to fetch order details.',
