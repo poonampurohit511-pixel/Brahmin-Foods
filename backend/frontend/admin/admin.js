@@ -98,6 +98,43 @@ const notifyCouponsChanged = () => notifyClientUpdate(
   'brahmin_coupons_updated_at'
 );
 
+// ⚡ PERFORMANCE: Auto-refresh on changes (< 0.8s response time)
+let autoRefreshTimer = null;
+const debounceRefresh = (callback, delay = 250) => {
+  clearTimeout(autoRefreshTimer);
+  autoRefreshTimer = setTimeout(callback, delay);
+};
+
+const onCatalogChanged = () => {
+  debounceRefresh(() => {
+    if (state.active === 'products') renderProducts();
+    if (state.active === 'dashboard') renderDashboard();
+    toast('✓ Catalog updated', 'info');
+  }, 300);
+};
+
+const onCouponsChanged = () => {
+  debounceRefresh(() => {
+    if (state.active === 'coupons') renderCoupons();
+    toast('✓ Coupons updated', 'info');
+  }, 300);
+};
+
+// Monitor for changes with BroadcastChannel
+if ('BroadcastChannel' in window) {
+  try {
+    const catalogChannel = new BroadcastChannel('brahmin_catalog_updates');
+    catalogChannel.addEventListener('message', (event) => {
+      if (event.data?.type === 'catalog-changed') onCatalogChanged();
+    });
+
+    const couponChannel = new BroadcastChannel('brahmin_coupon_updates');
+    couponChannel.addEventListener('message', (event) => {
+      if (event.data?.type === 'coupons-changed') onCouponsChanged();
+    });
+  } catch (error) {}
+}
+
 const toast = (message, type = 'success') => {
   const el = document.createElement('div');
   el.className = 'toast';

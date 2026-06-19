@@ -2,6 +2,7 @@
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
+const compression = require('compression');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const cors = require('cors');
@@ -74,6 +75,16 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions)); // Pre-flight requests
 
+// ⚡ PERFORMANCE: Enable gzip compression
+app.use(compression({
+  level: 6,
+  threshold: 1024, // Only compress responses larger than 1KB
+  filter: (req, res) => {
+    if (req.headers['x-no-compression']) return false;
+    return compression.filter(req, res);
+  }
+}));
+
 // Middleware
 app.set('trust proxy', 1); // For environments like Render/Railway behind a proxy
 app.use(express.json({ limit: '10mb' })); // Increased limit for potentially large item lists
@@ -96,6 +107,16 @@ app.use(session({
     domain: NODE_ENV === 'production' ? '.brahminfoods.in' : undefined // Note the leading dot
   }
 }));
+
+// ⚡ PERFORMANCE: Cache control for static assets
+app.use((req, res, next) => {
+  if (/\.(jpg|jpeg|png|gif|css|js|json|ico|webp|woff|woff2)$/i.test(req.path)) {
+    res.set('Cache-Control', 'public, max-age=86400'); // 24 hours for assets
+  } else if (/\.(html)$/i.test(req.path)) {
+    res.set('Cache-Control', 'public, max-age=3600'); // 1 hour for HTML
+  }
+  next();
+});
 
 // Routes
 ensureCatalogTables().catch((error) => {
