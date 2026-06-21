@@ -341,41 +341,37 @@ router.post('/confirm-and-save', async (req, res) => {
       await query('UPDATE admin_coupons SET usage_count = usage_count + 1 WHERE id = ?', [validCoupon.id]);
     }
 
-    // ✅ CHANGED: Send EMAIL notification to admin
-    try {
-      await notifyNewOrder({
-        id: internalDbOrderId,
-        customer_name: customerInfo.name,
-        phone: customerInfo.phone,
-        address: `${customerInfo.address}, ${customerInfo.city}`,
-        items: items,
-        total_price: safeParseFloat(total),
-        delivery_type: deliveryType
-      });
-      console.log("✅ Admin notification email sent.");
-    } catch (emailErr) {
+    // ✅ Send notifications in background (non-blocking) - don't wait for them
+    // Email notification
+    notifyNewOrder({
+      id: internalDbOrderId,
+      customer_name: customerInfo.name,
+      phone: customerInfo.phone,
+      address: `${customerInfo.address}, ${customerInfo.city}`,
+      items: items,
+      total_price: safeParseFloat(total),
+      delivery_type: deliveryType
+    }).catch(emailErr => {
       console.error("❌ Email notification failed:", emailErr.message);
-    }
+    });
 
-    // Send WhatsApp notification to admin numbers (non-blocking)
-    try {
-      await sendWhatsAppNotification({
-        id: internalDbOrderId,
-        customer_name: customerInfo.name,
-        phone: customerInfo.phone,
-        address: `${customerInfo.address}, ${customerInfo.city}`,
-        items: items,
-        total_price: safeParseFloat(total),
-        delivery_type: deliveryType
-      });
-      console.log("✅ WhatsApp notification sent to admin.");
-    } catch (whatsappErr) {
+    // WhatsApp notification
+    sendWhatsAppNotification({
+      id: internalDbOrderId,
+      customer_name: customerInfo.name,
+      phone: customerInfo.phone,
+      address: `${customerInfo.address}, ${customerInfo.city}`,
+      items: items,
+      total_price: safeParseFloat(total),
+      delivery_type: deliveryType
+    }).catch(whatsappErr => {
       console.error("❌ WhatsApp notification failed:", whatsappErr.message);
-    }
+    });
 
+    // Return response immediately without waiting for notifications
     return res.status(201).json({
       success: true,
-      message: 'Order saved and email sent.',
+      message: 'Order saved successfully.',
       internalOrderId: internalDbOrderId
     });
 
