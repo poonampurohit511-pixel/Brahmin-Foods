@@ -11,7 +11,7 @@ const mailConfig = {
 
 const transporter = nodemailer.createTransport({
   host: mailConfig.host,
-  port: 2525, // Use port 2525 for better Render compatibility
+  port: mailConfig.port, // Use configured port (587 for Mailtrap production)
   secure: false, // STARTTLS instead of SSL
   auth: mailConfig.user && mailConfig.pass ? {
     user: mailConfig.user,
@@ -42,9 +42,14 @@ const sendMailSafe = async (message) => {
     return false;
   }
   try {
-    console.log(`📧 Attempting to send email to ${message.to}...`);
-    await transporter.sendMail({ from: mailConfig.from, ...message });
-    console.log(`✅ Email sent successfully to ${message.to}`);
+    // Split comma-separated emails into array if needed
+    const recipientEmails = typeof message.to === 'string' 
+      ? message.to.split(',').map(e => e.trim())
+      : message.to;
+    
+    console.log(`📧 Attempting to send email to ${JSON.stringify(recipientEmails)}...`);
+    await transporter.sendMail({ from: mailConfig.from, ...message, to: recipientEmails });
+    console.log(`✅ Email sent successfully to ${JSON.stringify(recipientEmails)}`);
     return true;
   } catch (err) {
     console.error(`❌ EMAIL SEND FAILED: ${err.message}`);
