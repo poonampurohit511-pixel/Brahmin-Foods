@@ -1,6 +1,9 @@
 {
   "name": "brahminfoods",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "cd backend && node index.js"
   },
