@@ -25,14 +25,35 @@ console.log(`   User: ${mailConfig.user}`);
 console.log(`   From: ${mailConfig.from}`);
 console.log(`   Admin Email: ${mailConfig.adminTo}`);
 
-// Verify transporter connection on startup
+// Verify transporter connection on startup with detailed logging
+console.log(`🔍 Testing Mailtrap connection...`);
 transporter.verify((error, success) => {
   if (error) {
-    console.error(`❌ Mailtrap connection failed:`, error.message);
+    console.error(`❌ Mailtrap connection failed:`, error);
+    console.error(`   Host: ${mailConfig.host}`);
+    console.error(`   Port: ${mailConfig.port}`);
+    console.error(`   User: ${mailConfig.user}`);
   } else {
     console.log(`✅ Mailtrap connection verified successfully`);
   }
 });
+
+// Also test a direct send to catch any initialization issues
+setTimeout(() => {
+  console.log(`🧪 Running diagnostic transporter test...`);
+  transporter.sendMail({
+    from: mailConfig.from,
+    to: 'test@example.com',
+    subject: 'Diagnostic Test',
+    text: 'This is a diagnostic test to verify transporter is working'
+  }, (err, info) => {
+    if (err) {
+      console.log(`📋 Diagnostic test error (expected):`, err.message);
+    } else {
+      console.log(`📋 Diagnostic test succeeded:`, info.messageId);
+    }
+  });
+}, 1000);
 
 const isMissingValue = (value) => !value || /^your_/i.test(String(value).trim());
 
