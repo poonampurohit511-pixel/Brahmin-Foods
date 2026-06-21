@@ -527,12 +527,14 @@ const ordersTable = (orders, editable = true) => `
     <table class="data-table">
       <thead>
         <tr>
+          ${editable ? '<th style="width:50px;"><input type="checkbox" id="select-all-orders" aria-label="Select all orders"></th>' : ''}
           <th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th>${editable ? '<th>Actions</th>' : ''}
         </tr>
       </thead>
       <tbody>
         ${orders.map((order) => `
-          <tr>
+          <tr data-order-id="${order.id}" class="order-row">
+            ${editable ? `<td style="width:50px;"><input type="checkbox" class="order-checkbox" data-id="${order.id}" aria-label="Select order ${order.id}"></td>` : ''}
             <td><p class="font-black">#${order.id}</p><p class="text-xs text-stone-500">${escapeHtml(order.delivery_type || 'Delivery')}</p></td>
             <td><p class="font-bold">${escapeHtml(order.customer_name || 'N/A')}</p><p class="text-xs text-stone-500">${escapeHtml(order.phone || '')}</p></td>
             <td>${orderItemsSummary(order)}</td>
@@ -542,7 +544,7 @@ const ordersTable = (orders, editable = true) => `
             <td>${formatDate(order.created_at)}</td>
             ${editable ? `<td><button class="icon-button view-order" data-id="${order.id}" aria-label="View order">${icon('eye')}</button></td>` : ''}
           </tr>
-        `).join('') || `<tr><td colspan="${editable ? 8 : 7}" class="text-center text-stone-500">No orders found.</td></tr>`}
+        `).join('') || `<tr><td colspan="${editable ? 9 : 8}" class="text-center text-stone-500">No orders found.</td></tr>`}
       </tbody>
     </table>
   </div>
@@ -558,6 +560,11 @@ const renderOrders = async () => {
           <input id="order-search" class="field" placeholder="Search orders by ID, customer, phone, status, or item">
           <span class="badge justify-center">${state.orders.length} orders</span>
         </div>
+      </div>
+      <div id="bulk-actions" class="glass-card rounded-2xl p-4 hidden space-x-3" style="display:none;">
+        <button id="bulk-delete-btn" class="btn-danger">${icon('trash-2')} Delete Selected</button>
+        <button id="bulk-status-btn" class="btn-secondary">${icon('check')} Update Status</button>
+        <span id="selected-count" class="text-stone-600 font-bold">0 selected</span>
       </div>
       <div id="orders-table">${ordersTable(state.orders)}</div>
     </section>
@@ -580,6 +587,113 @@ const bindOrderActions = () => {
     toast('Order status updated.');
   }));
   qsa('.view-order').forEach((button) => button.addEventListener('click', () => openOrderDetails(button.dataset.id)));
+  
+  // Bulk selection handlers
+  const selectAllCheckbox = qs('#select-all-orders');
+  const orderCheckboxes = qsa('.order-checkbox');
+  const bulkActionsPanel = qs('#bulk-actions');
+  const selectedCountSpan = qs('#selected-count');
+  
+  const updateBulkUIState = () => {
+    const selectedCount = qsa('.order-checkbox:checked').length;
+    const totalCount = qsa('.order-checkbox').length;
+    
+    if (selectedCount > 0) {
+      bulkActionsPanel.style.display = 'flex';
+      selectedCountSpan.textContent = `${selectedCount}/${totalCount} selected`;
+      selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < totalCount;
+      selectAllCheckbox.checked = selectedCount === totalCount;
+    } else {
+      bulkActionsPanel.style.display = 'none';
+      selectAllCheckbox.checked = false;
+      selectAllCheckbox.indeterminate = false;
+    }
+  };
+  
+  if (selectAllCheckbox) {
+    selectAllCheckbox.addEventListener('change', () => {
+      orderCheckboxes.forEach((checkbox) => {
+        checkbox.checked = selectAllCheckbox.checked;
+      });
+      updateBulkUIState();
+    });
+  }
+  
+  orderCheckboxes.forEach((checkbox) => {
+    checkbox.addEventListener('change', updateBulkUIState);
+  });
+  
+  // Bulk delete
+  const bulkDeleteBtn = qs('#bulk-delete-btn');
+  if (bulkDeleteBtn) {
+    bulkDeleteBtn.addEventListener('click', async () => {
+      const selectedIds = qsa('.order-checkbox:checked').map((cb) => cb.dataset.id);
+      if (!selectedIds.length) return;
+      if (!await confirmDialog(`Delete ${selectedIds.length} order(s)? This action cannot be undone.`, 'Delete Orders')) return;
+      
+      try {
+        for (const id of selectedIds) {
+          await api(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        }
+        toast(`${selectedIds.length} order(s) deleted successfully.`);
+        renderOrders();
+      } catch (error) {
+        toast(`Failed to delete orders: ${error.message}`, 'error');
+      }
+    });
+  }
+  
+  // Bulk status update
+  const bulkStatusBtn = qs('#bulk-status-btn');
+  if (bulkStatusBtn) {
+    bulkStatusBtn.addEventListener('click', async () => {
+      const selectedIds = qsa('.order-checkbox:checked').map((cb) => cb.dataset.id);
+      if (!selectedIds.length) return;
+      
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
+      modal.innerHTML = `
+        <div class="glass-card rounded-2xl p-5 w-full max-w-sm">
+          <h2 class="text-xl font-black mb-4">Update Status for ${selectedIds.length} Order(s)</h2>
+          <select id="bulk-status-select" class="select-field w-full mb-4">
+            <option value="">Select new status...</option>
+            ${statusOptions.map((status) => `<option value="${status}">${status}</option>`).join('')}
+          </select>
+          <div class="flex gap-3 justify-end">
+            <button class="btn-secondary cancel-bulk-status">Cancel</button>
+            <button class="btn-primary confirm-bulk-status">${icon('check')} Update</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      
+      qs('.cancel-bulk-status', modal).addEventListener('click', () => modal.remove());
+      qs('.confirm-bulk-status', modal).addEventListener('click', async () => {
+        const newStatus = qs('#bulk-status-select', modal).value;
+        if (!newStatus) {
+          toast('Please select a status', 'error');
+          return;
+        }
+        
+        try {
+          for (const id of selectedIds) {
+            await api(`/api/admin/orders/${encodeURIComponent(id)}`, {
+              method: 'PUT',
+              body: JSON.stringify({ status: newStatus })
+            });
+          }
+          toast(`${selectedIds.length} order(s) status updated to ${newStatus}.`);
+          modal.remove();
+          renderOrders();
+        } catch (error) {
+          toast(`Failed to update status: ${error.message}`, 'error');
+        }
+      });
+      
+      if (window.lucide) window.lucide.createIcons();
+    });
+  }
+  
   if (window.lucide) window.lucide.createIcons();
 };
 

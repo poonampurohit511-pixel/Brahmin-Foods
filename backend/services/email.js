@@ -19,6 +19,12 @@ const transporter = nodemailer.createTransport({
   } : undefined
 });
 
+console.log(`📧 Email Service Initialized:`);
+console.log(`   Host: ${mailConfig.host}:${mailConfig.port}`);
+console.log(`   User: ${mailConfig.user}`);
+console.log(`   From: ${mailConfig.from}`);
+console.log(`   Admin Email: ${mailConfig.adminTo}`);
+
 const isMissingValue = (value) => !value || /^your_/i.test(String(value).trim());
 
 const missingMailKeys = () => [
@@ -39,20 +45,38 @@ const sendMailSafe = async (message) => {
   const missing = missingMailKeys();
   if (missing.length) {
     console.error(`❌ EMAIL SKIPPED: Missing config: ${missing.join(', ')}`);
+    console.error(`   MAILTRAP_HOST: ${mailConfig.host}`);
+    console.error(`   MAILTRAP_USER: ${mailConfig.user}`);
+    console.error(`   MAILTRAP_PASS: ${mailConfig.pass ? '***' : 'MISSING'}`);
+    console.error(`   ADMIN_EMAIL: ${mailConfig.adminTo}`);
     return false;
   }
   try {
     // Split comma-separated emails into array if needed
     const recipientEmails = typeof message.to === 'string' 
-      ? message.to.split(',').map(e => e.trim())
-      : message.to;
+      ? message.to.split(',').map(e => e.trim()).filter(e => e)
+      : Array.isArray(message.to) ? message.to : [message.to];
     
-    console.log(`📧 Attempting to send email to ${JSON.stringify(recipientEmails)}...`);
-    await transporter.sendMail({ from: mailConfig.from, ...message, to: recipientEmails });
-    console.log(`✅ Email sent successfully to ${JSON.stringify(recipientEmails)}`);
+    console.log(`📧 Attempting to send email...`);
+    console.log(`   To: ${JSON.stringify(recipientEmails)}`);
+    console.log(`   Subject: ${message.subject}`);
+    console.log(`   From: ${mailConfig.from}`);
+    console.log(`   Via: ${mailConfig.host}:${mailConfig.port}`);
+    
+    const result = await transporter.sendMail({ 
+      from: mailConfig.from, 
+      ...message, 
+      to: recipientEmails.join(',') 
+    });
+    
+    console.log(`✅ Email sent successfully!`);
+    console.log(`   Message ID: ${result.messageId}`);
+    console.log(`   Recipients: ${JSON.stringify(recipientEmails)}`);
     return true;
   } catch (err) {
     console.error(`❌ EMAIL SEND FAILED: ${err.message}`);
+    console.error(`   Error Code: ${err.code}`);
+    console.error(`   Error Details:`, err);
     console.error(err.stack);
     throw err; // Re-throw so caller knows it failed
   }
@@ -115,6 +139,10 @@ const sendOrderStatusEmail = async (order) => {
 };
 
 const notifyNewOrder = async (order) => {
+  console.log(`📧 notifyNewOrder called for order #${order.id}`);
+  console.log(`   Customer: ${order.customer_name}`);
+  console.log(`   Items: ${order.items?.length || 0}`);
+  console.log(`   Total: Rs.${order.total_price}`);
   await sendOrderEmail(order);
 };
 

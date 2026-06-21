@@ -342,6 +342,8 @@ router.post('/confirm-and-save', async (req, res) => {
     }
 
     // ✅ Send notifications in background (non-blocking) - don't wait for them
+    console.log(`📧 Triggering email notification for order #${internalDbOrderId}...`);
+    
     // Email notification
     notifyNewOrder({
       id: internalDbOrderId,
@@ -351,11 +353,15 @@ router.post('/confirm-and-save', async (req, res) => {
       items: items,
       total_price: safeParseFloat(total),
       delivery_type: deliveryType
+    }).then(() => {
+      console.log(`✅ Email notification queued for order #${internalDbOrderId}`);
     }).catch(emailErr => {
-      console.error("❌ Email notification failed:", emailErr.message);
+      console.error(`❌ Email notification error for order #${internalDbOrderId}:`, emailErr.message);
+      console.error(emailErr.stack);
     });
 
     // WhatsApp notification
+    console.log(`📱 Triggering WhatsApp notification for order #${internalDbOrderId}...`);
     sendWhatsAppNotification({
       id: internalDbOrderId,
       customer_name: customerInfo.name,
@@ -364,8 +370,11 @@ router.post('/confirm-and-save', async (req, res) => {
       items: items,
       total_price: safeParseFloat(total),
       delivery_type: deliveryType
+    }).then(() => {
+      console.log(`✅ WhatsApp notification queued for order #${internalDbOrderId}`);
     }).catch(whatsappErr => {
-      console.error("❌ WhatsApp notification failed:", whatsappErr.message);
+      console.error(`❌ WhatsApp notification error for order #${internalDbOrderId}:`, whatsappErr.message);
+      console.error(whatsappErr.stack);
     });
 
     // Return response immediately without waiting for notifications
