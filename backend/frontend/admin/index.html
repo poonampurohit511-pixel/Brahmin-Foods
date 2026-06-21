@@ -72,7 +72,12 @@
           </label>
           <label class="block">
             <span class="field-label">Password</span>
-            <input id="login-password" class="field" type="password" autocomplete="current-password" required>
+            <div class="relative">
+              <input id="login-password" class="field pr-10" type="password" autocomplete="current-password" required>
+              <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-brahmin-green hover:opacity-70">
+                <i data-lucide="eye" class="h-4 w-4"></i>
+              </button>
+            </div>
           </label>
           <button id="login-submit" class="btn-primary w-full" type="submit">
             <i data-lucide="log-in" class="h-4 w-4"></i>

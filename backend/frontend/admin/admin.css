@@ -265,6 +265,25 @@ button:disabled {
   box-shadow: 0 0 0 4px rgba(47, 125, 50, 0.12);
 }
 
+#toggle-password {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 140ms ease, color 140ms ease;
+  padding: 0;
+}
+
+#toggle-password:hover {
+  opacity: 0.8;
+}
+
+#toggle-password:active {
+  opacity: 0.6;
+}
+
 .toolbar {
   display: grid;
   gap: 0.85rem;

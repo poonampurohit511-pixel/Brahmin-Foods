@@ -1065,6 +1065,30 @@ qs('#login-form').addEventListener('submit', async (event) => {
   }
 });
 
+const togglePasswordVisibility = () => {
+  const passwordInput = qs('#login-password');
+  const toggleBtn = qs('#toggle-password');
+  if (!passwordInput || !toggleBtn) return;
+  
+  if (passwordInput.type === 'password') {
+    passwordInput.type = 'text';
+    toggleBtn.innerHTML = '<i data-lucide="eye-off" class="h-4 w-4"></i>';
+  } else {
+    passwordInput.type = 'password';
+    toggleBtn.innerHTML = '<i data-lucide="eye" class="h-4 w-4"></i>';
+  }
+  
+  if (window.lucide) window.lucide.createIcons();
+};
+
+const toggleBtn = qs('#toggle-password');
+if (toggleBtn) {
+  toggleBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    togglePasswordVisibility();
+  });
+}
+
 qs('#sidebar-toggle').addEventListener('click', openSidebar);
 qs('#sidebar-backdrop').addEventListener('click', closeSidebar);
 qs('#logout-button').addEventListener('click', () => logout());
