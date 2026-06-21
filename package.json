@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "start": "cd backend && node index.js"
+  },
   "dependencies": {
     "nodemailer": "^7.0.12"
   }
