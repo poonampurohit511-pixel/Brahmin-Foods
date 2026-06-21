@@ -1,66 +1,27 @@
-const nodemailer = require('nodemailer');
+const https = require('https');
 
 const mailConfig = {
-  host: process.env.MAILTRAP_HOST,
-  port: Number(process.env.MAILTRAP_PORT || 2525),
-  user: process.env.MAILTRAP_USER,
-  pass: process.env.MAILTRAP_PASS,
+  // Mailtrap HTTP API configuration
+  apiHost: 'send.api.mailtrap.io',
+  apiKey: process.env.MAILTRAP_PASS, // Using API key approach
   from: process.env.MAIL_FROM || 'Brahmin Foods <no-reply@brahminfoods.in>',
-  adminTo: process.env.ADMIN_EMAIL
+  adminTo: process.env.ADMIN_EMAIL,
+  // Legacy SMTP config (for reference)
+  smtpHost: process.env.MAILTRAP_HOST,
+  smtpPort: Number(process.env.MAILTRAP_PORT || 2525),
+  smtpUser: process.env.MAILTRAP_USER
 };
 
-const transporter = nodemailer.createTransport({
-  host: mailConfig.host,
-  port: mailConfig.port, // Use configured port (587 for Mailtrap production)
-  secure: false, // STARTTLS instead of SSL
-  auth: mailConfig.user && mailConfig.pass ? {
-    user: mailConfig.user,
-    pass: mailConfig.pass
-  } : undefined
-});
-
-console.log(`📧 Email Service Initialized:`);
-console.log(`   Host: ${mailConfig.host}:${mailConfig.port}`);
-console.log(`   User: ${mailConfig.user}`);
+console.log(`📧 Email Service Initialized (HTTP API Mode):`);
+console.log(`   API Host: ${mailConfig.apiHost}`);
+console.log(`   API Key: ${mailConfig.apiKey ? '***' : 'MISSING'}`);
 console.log(`   From: ${mailConfig.from}`);
 console.log(`   Admin Email: ${mailConfig.adminTo}`);
-
-// Verify transporter connection on startup with detailed logging
-console.log(`🔍 Testing Mailtrap connection...`);
-transporter.verify((error, success) => {
-  if (error) {
-    console.error(`❌ Mailtrap connection failed:`, error);
-    console.error(`   Host: ${mailConfig.host}`);
-    console.error(`   Port: ${mailConfig.port}`);
-    console.error(`   User: ${mailConfig.user}`);
-  } else {
-    console.log(`✅ Mailtrap connection verified successfully`);
-  }
-});
-
-// Also test a direct send to catch any initialization issues
-setTimeout(() => {
-  console.log(`🧪 Running diagnostic transporter test...`);
-  transporter.sendMail({
-    from: mailConfig.from,
-    to: 'test@example.com',
-    subject: 'Diagnostic Test',
-    text: 'This is a diagnostic test to verify transporter is working'
-  }, (err, info) => {
-    if (err) {
-      console.log(`📋 Diagnostic test error (expected):`, err.message);
-    } else {
-      console.log(`📋 Diagnostic test succeeded:`, info.messageId);
-    }
-  });
-}, 1000);
 
 const isMissingValue = (value) => !value || /^your_/i.test(String(value).trim());
 
 const missingMailKeys = () => [
-  ['MAILTRAP_HOST', mailConfig.host],
-  ['MAILTRAP_USER', mailConfig.user],
-  ['MAILTRAP_PASS', mailConfig.pass],
+  ['MAILTRAP_API_KEY', mailConfig.apiKey],
   ['ADMIN_EMAIL', mailConfig.adminTo]
 ].filter(([, value]) => isMissingValue(value)).map(([key]) => key);
 
@@ -71,13 +32,59 @@ const escapeHtml = (value) => String(value ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#039;');
 
+// HTTP API request helper for Mailtrap
+const sendViaMailtrapAPI = async (emailData) => {
+  return new Promise((resolve, reject) => {
+    const postData = JSON.stringify(emailData);
+    
+    const options = {
+      hostname: mailConfig.apiHost,
+      path: '/api/send',
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${mailConfig.apiKey}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(postData)
+      }
+    };
+    
+    const req = https.request(options, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        try {
+          const parsed = JSON.parse(data);
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve(parsed);
+          } else {
+            reject(new Error(`HTTP ${res.statusCode}: ${data}`));
+          }
+        } catch (e) {
+          reject(new Error(`API Error: ${data}`));
+        }
+      });
+    });
+    
+    req.on('error', (err) => {
+      reject(new Error(`Network error: ${err.message}`));
+    });
+    
+    req.on('timeout', () => {
+      req.abort();
+      reject(new Error('API request timeout (30s)'));
+    });
+    
+    req.setTimeout(30000); // 30 second timeout
+    req.write(postData);
+    req.end();
+  });
+};
+
 const sendMailSafe = async (message) => {
   const missing = missingMailKeys();
   if (missing.length) {
     console.error(`❌ EMAIL SKIPPED: Missing config: ${missing.join(', ')}`);
-    console.error(`   MAILTRAP_HOST: ${mailConfig.host}`);
-    console.error(`   MAILTRAP_USER: ${mailConfig.user}`);
-    console.error(`   MAILTRAP_PASS: ${mailConfig.pass ? '***' : 'MISSING'}`);
+    console.error(`   MAILTRAP_API_KEY: ${mailConfig.apiKey ? '***' : 'MISSING'}`);
     console.error(`   ADMIN_EMAIL: ${mailConfig.adminTo}`);
     return false;
   }
@@ -87,34 +94,29 @@ const sendMailSafe = async (message) => {
       ? message.to.split(',').map(e => e.trim()).filter(e => e)
       : Array.isArray(message.to) ? message.to : [message.to];
     
-    console.log(`📧 Attempting to send email...`);
+    console.log(`📧 Attempting to send email via HTTP API...`);
     console.log(`   To: ${JSON.stringify(recipientEmails)}`);
     console.log(`   Subject: ${message.subject}`);
     console.log(`   From: ${mailConfig.from}`);
-    console.log(`   Via: ${mailConfig.host}:${mailConfig.port}`);
     
-    // Add timeout to prevent hanging
-    const emailPromise = transporter.sendMail({ 
-      from: mailConfig.from, 
-      ...message, 
-      to: recipientEmails.join(',') 
-    });
+    // Build Mailtrap API request
+    const emailPayload = {
+      from: mailConfig.from,
+      to: recipientEmails.map(email => ({ email })),
+      subject: message.subject,
+      html: message.html || message.text,
+      text: message.text || ''
+    };
     
-    const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Email send timeout (30s)')), 30000)
-    );
+    const result = await sendViaMailtrapAPI(emailPayload);
     
-    const result = await Promise.race([emailPromise, timeoutPromise]);
-    
-    console.log(`✅ Email sent successfully!`);
-    console.log(`   Message ID: ${result.messageId}`);
+    console.log(`✅ Email sent successfully via HTTP API!`);
+    console.log(`   Message ID: ${result.id || 'ok'}`);
     console.log(`   Recipients: ${JSON.stringify(recipientEmails)}`);
     return true;
   } catch (err) {
     console.error(`❌ EMAIL SEND FAILED: ${err.message}`);
-    console.error(`   Error Code: ${err.code}`);
     console.error(`   Error Details:`, err);
-    console.error(err.stack);
     throw err; // Re-throw so caller knows it failed
   }
 };
