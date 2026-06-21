@@ -342,23 +342,34 @@ router.post('/confirm-and-save', async (req, res) => {
     }
 
     // ✅ Send notifications in background (non-blocking) - don't wait for them
-    console.log(`📧 Triggering email notification for order #${internalDbOrderId}...`);
+    console.log(`\n${'='.repeat(60)}`);
+    console.log(`📧 ATTEMPTING TO SEND EMAIL FOR ORDER #${internalDbOrderId}`);
+    console.log(`${'='.repeat(60)}`);
+    console.log(`   Customer: ${customerInfo.name}`);
+    console.log(`   Email Addresses: ${process.env.ADMIN_EMAIL}`);
+    console.log(`   Mailtrap Host: ${process.env.MAILTRAP_HOST}`);
     
-    // Email notification
-    notifyNewOrder({
-      id: internalDbOrderId,
-      customer_name: customerInfo.name,
-      phone: customerInfo.phone,
-      address: `${customerInfo.address}, ${customerInfo.city}`,
-      items: items,
-      total_price: safeParseFloat(total),
-      delivery_type: deliveryType
-    }).then(() => {
-      console.log(`✅ Email notification queued for order #${internalDbOrderId}`);
-    }).catch(emailErr => {
-      console.error(`❌ Email notification error for order #${internalDbOrderId}:`, emailErr.message);
-      console.error(emailErr.stack);
-    });
+    // Email notification - INLINE CALL WITH ERROR HANDLING
+    (async () => {
+      try {
+        console.log(`📧 Calling notifyNewOrder...`);
+        await notifyNewOrder({
+          id: internalDbOrderId,
+          customer_name: customerInfo.name,
+          phone: customerInfo.phone,
+          address: `${customerInfo.address}, ${customerInfo.city}`,
+          items: items,
+          total_price: safeParseFloat(total),
+          delivery_type: deliveryType
+        });
+        console.log(`✅ EMAIL NOTIFICATION SENT FOR ORDER #${internalDbOrderId}`);
+      } catch (emailErr) {
+        console.error(`❌ EMAIL FAILED FOR ORDER #${internalDbOrderId}:`);
+        console.error(`   Message: ${emailErr.message}`);
+        console.error(`   Code: ${emailErr.code}`);
+        console.error(emailErr);
+      }
+    })();
 
     // WhatsApp notification
     console.log(`📱 Triggering WhatsApp notification for order #${internalDbOrderId}...`);

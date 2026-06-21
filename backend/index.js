@@ -15,6 +15,11 @@ const ordersRouter = require('./routes/orders');
 const catalogRouter = require('./routes/catalog');
 const { ensureCatalogTables } = require('./services/catalog');
 
+// Initialize email service on startup
+console.log('\n🚀 Loading Email Service at Startup...');
+const emailService = require('./services/email');
+console.log('✅ Email Service loaded\n');
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
