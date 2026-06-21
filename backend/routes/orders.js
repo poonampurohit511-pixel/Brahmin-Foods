@@ -341,38 +341,32 @@ router.post('/confirm-and-save', async (req, res) => {
       await query('UPDATE admin_coupons SET usage_count = usage_count + 1 WHERE id = ?', [validCoupon.id]);
     }
 
-    // ✅ Send notifications in background (non-blocking) - don't wait for them
-    console.log(`\n${'='.repeat(60)}`);
-    console.log(`📧 ATTEMPTING TO SEND EMAIL FOR ORDER #${internalDbOrderId}`);
-    console.log(`${'='.repeat(60)}`);
-    console.log(`   Customer: ${customerInfo.name}`);
-    console.log(`   Email Addresses: ${process.env.ADMIN_EMAIL}`);
-    console.log(`   Mailtrap Host: ${process.env.MAILTRAP_HOST}`);
+    // ✅ Send notifications in background (non-blocking)
+    console.log('\n' + '='.repeat(70));
+    console.log('📧 EMAIL NOTIFICATION TRIGGER');
+    console.log('='.repeat(70));
+    console.log('Order ID: ' + internalDbOrderId);
+    console.log('Customer: ' + customerInfo.name);
+    console.log('To: ' + process.env.ADMIN_EMAIL);
+    console.log('='.repeat(70) + '\n');
     
-    // Email notification - INLINE CALL WITH ERROR HANDLING
-    (async () => {
-      try {
-        console.log(`📧 Calling notifyNewOrder...`);
-        await notifyNewOrder({
-          id: internalDbOrderId,
-          customer_name: customerInfo.name,
-          phone: customerInfo.phone,
-          address: `${customerInfo.address}, ${customerInfo.city}`,
-          items: items,
-          total_price: safeParseFloat(total),
-          delivery_type: deliveryType
-        });
-        console.log(`✅ EMAIL NOTIFICATION SENT FOR ORDER #${internalDbOrderId}`);
-      } catch (emailErr) {
-        console.error(`❌ EMAIL FAILED FOR ORDER #${internalDbOrderId}:`);
-        console.error(`   Message: ${emailErr.message}`);
-        console.error(`   Code: ${emailErr.code}`);
-        console.error(emailErr);
-      }
-    })();
+    // Fire and forget - don't wait
+    setTimeout(() => {
+      notifyNewOrder({
+        id: internalDbOrderId,
+        customer_name: customerInfo.name,
+        phone: customerInfo.phone,
+        address: `${customerInfo.address}, ${customerInfo.city}`,
+        items: items,
+        total_price: safeParseFloat(total),
+        delivery_type: deliveryType
+      }).catch(err => {
+        console.error('❌ EMAIL ERROR:', err.message);
+      });
+    }, 0);
 
     // WhatsApp notification
-    console.log(`📱 Triggering WhatsApp notification for order #${internalDbOrderId}...`);
+    console.log('📱 Sending WhatsApp notification...');
     sendWhatsAppNotification({
       id: internalDbOrderId,
       customer_name: customerInfo.name,

@@ -139,11 +139,21 @@ const sendOrderStatusEmail = async (order) => {
 };
 
 const notifyNewOrder = async (order) => {
-  console.log(`📧 notifyNewOrder called for order #${order.id}`);
-  console.log(`   Customer: ${order.customer_name}`);
-  console.log(`   Items: ${order.items?.length || 0}`);
-  console.log(`   Total: Rs.${order.total_price}`);
-  await sendOrderEmail(order);
+  console.log('\n' + '='.repeat(70));
+  console.log('🔔 NOTIFYNEWORDER FUNCTION CALLED');
+  console.log('='.repeat(70));
+  console.log('Order ID: ' + order.id);
+  console.log('Customer: ' + order.customer_name);
+  console.log('Admin Email Config: ' + (mailConfig.adminTo || 'NOT SET'));
+  console.log('='.repeat(70) + '\n');
+  
+  try {
+    await sendOrderEmail(order);
+    console.log('✅ sendOrderEmail completed');
+  } catch (err) {
+    console.error('❌ sendOrderEmail threw error:', err.message);
+    throw err;
+  }
 };
 
 const notifyOrderStatus = async (order) => {
