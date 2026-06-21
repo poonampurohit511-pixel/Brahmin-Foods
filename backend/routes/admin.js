@@ -217,7 +217,8 @@ router.get('/orders', async (req, res) => {
               payment_method, payment_status, razorpay_order_id, razorpay_payment_id,
               delivery_type, created_at, updated_at
        FROM orders
-       ORDER BY created_at DESC`
+       ORDER BY created_at DESC
+       LIMIT 500`
     );
     res.setHeader('Cache-Control', 'no-store');
     res.json(rows.map(formatOrder));

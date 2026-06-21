@@ -213,13 +213,6 @@
             <span>Online Payment (Cards, UPI, NetBanking via Razorpay)</span>
           </label>
         </div>
-        <div class="payment-method">
-          <input type="radio" id="cod-payment" name="payment-method" value="cod">
-          <label for="cod-payment" class="payment-method-label">
-            <span class="payment-icon"><i class="fas fa-money-bill-wave"></i></span>
-            <span>Cash on Delivery (COD)</span>
-          </label>
-        </div>
       </div>
       <button type="button" id="place-order-btn" class="place-order-btn">
         <span id="btn-spinner" class="loading-spinner hidden"></span>
@@ -784,12 +777,6 @@
       console.log("Temporary Order Data (pre-payment):", JSON.stringify(completeOrderDataForDB, null, 2));
 
       try {
-        // Check if COD or Online payment
-        if (paymentMethod === 'cod') {
-          // COD - Direct order save (no Razorpay)
-          return handleCODPayment(completeOrderDataForDB);
-        }
-        
         // Step 1: Create Razorpay Order via Backend
         setOrderButtonState(true, "Initiating Secure Payment...", "fas fa-lock");
         const razorpayOrderRes = await fetch(`${API_BASE_URL}/api/orders/create-razorpay-order`, {
