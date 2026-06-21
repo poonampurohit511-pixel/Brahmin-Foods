@@ -11,8 +11,8 @@ const mailConfig = {
 
 const transporter = nodemailer.createTransport({
   host: mailConfig.host,
-  port: mailConfig.port,
-  secure: mailConfig.port === 465,
+  port: 2525, // Use port 2525 for better Render compatibility
+  secure: false, // STARTTLS instead of SSL
   auth: mailConfig.user && mailConfig.pass ? {
     user: mailConfig.user,
     pass: mailConfig.pass

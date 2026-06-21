@@ -5,7 +5,6 @@ const db = require('../db'); // Ensure this path is correct and db.js exports a 
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const { notifyNewOrder } = require("../services/email");
-const { sendSmsNotification } = require("../services/sms");
 const { sendWhatsAppNotification } = require("../services/whatsapp");
 
 
@@ -342,26 +341,6 @@ router.post('/confirm-and-save', async (req, res) => {
       console.log("✅ Admin notification email sent.");
     } catch (emailErr) {
       console.error("❌ Email notification failed:", emailErr.message);
-    }
-
-    // Send Fast2SMS notification to admin numbers (non-blocking)
-    try {
-      const smsSent = await sendSmsNotification({
-        id: internalDbOrderId,
-        customer_name: customerInfo.name,
-        phone: customerInfo.phone,
-        address: `${customerInfo.address}, ${customerInfo.city}`,
-        items: items,
-        total_price: safeParseFloat(total),
-        delivery_type: deliveryType
-      });
-      if (smsSent) {
-        console.log("Fast2SMS notification sent to admin.");
-      } else {
-        console.warn("Fast2SMS notification was not sent. Check API key, route, balance, and sender/template settings.");
-      }
-    } catch (smsErr) {
-      console.error("Fast2SMS notification failed:", smsErr.message);
     }
 
     // Send WhatsApp notification to admin numbers (non-blocking)

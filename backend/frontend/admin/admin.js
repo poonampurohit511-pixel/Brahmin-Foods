@@ -527,14 +527,12 @@ const ordersTable = (orders, editable = true) => `
     <table class="data-table">
       <thead>
         <tr>
-          ${editable ? '<th style="width: 40px;"><input type="checkbox" id="select-all-orders" style="cursor: pointer;"></th>' : ''}
           <th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th>${editable ? '<th>Actions</th>' : ''}
         </tr>
       </thead>
       <tbody>
         ${orders.map((order) => `
           <tr>
-            ${editable ? `<td style="width: 40px; text-align: center;"><input type="checkbox" class="order-checkbox" data-id="${order.id}" style="cursor: pointer;"></td>` : ''}
             <td><p class="font-black">#${order.id}</p><p class="text-xs text-stone-500">${escapeHtml(order.delivery_type || 'Delivery')}</p></td>
             <td><p class="font-bold">${escapeHtml(order.customer_name || 'N/A')}</p><p class="text-xs text-stone-500">${escapeHtml(order.phone || '')}</p></td>
             <td>${orderItemsSummary(order)}</td>
@@ -544,7 +542,7 @@ const ordersTable = (orders, editable = true) => `
             <td>${formatDate(order.created_at)}</td>
             ${editable ? `<td><button class="icon-button view-order" data-id="${order.id}" aria-label="View order">${icon('eye')}</button></td>` : ''}
           </tr>
-        `).join('') || `<tr><td colspan="${editable ? 9 : 8}" class="text-center text-stone-500">No orders found.</td></tr>`}
+        `).join('') || `<tr><td colspan="${editable ? 8 : 7}" class="text-center text-stone-500">No orders found.</td></tr>`}
       </tbody>
     </table>
   </div>
@@ -561,12 +559,6 @@ const renderOrders = async () => {
           <span class="badge justify-center">${state.orders.length} orders</span>
         </div>
       </div>
-      <div id="batch-actions" class="glass-card rounded-2xl p-4 hidden flex gap-2 items-center">
-        <span id="selected-count" class="text-sm font-bold">0 selected</span>
-        <button id="download-selected-btn" class="btn-secondary" title="Download selected orders as PDFs">${icon('download')} Download PDFs</button>
-        <button id="delete-selected-btn" class="btn-danger" title="Delete selected orders">${icon('trash-2')} Delete Selected</button>
-        <button id="clear-selection-btn" class="btn-soft">Clear</button>
-      </div>
       <div id="orders-table">${ordersTable(state.orders)}</div>
     </section>
   `);
@@ -577,247 +569,6 @@ const renderOrders = async () => {
     bindOrderActions();
   });
   bindOrderActions();
-  setupBatchActions();
-};
-
-const downloadOrderPDF = async (order, modal) => {
-  try {
-    const element = document.createElement('div');
-    element.innerHTML = `
-      <div style="padding: 20px; font-family: Arial, sans-serif;">
-        <h1 style="text-align: center; color: #155724; margin-bottom: 20px;">Order Invoice #${order.id}</h1>
-        <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd;">
-          <h3 style="margin: 0 0 10px 0;">Customer Information</h3>
-          <p style="margin: 5px 0;"><strong>Name:</strong> ${escapeHtml(order.customer_name)}</p>
-          <p style="margin: 5px 0;"><strong>Phone:</strong> ${escapeHtml(order.phone)}</p>
-          <p style="margin: 5px 0;"><strong>Address:</strong> ${escapeHtml([order.address, order.city, order.state, order.pincode].filter(Boolean).join(', '))}</p>
-        </div>
-        <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd;">
-          <h3 style="margin: 0 0 10px 0;">Order Details</h3>
-          <p style="margin: 5px 0;"><strong>Order ID:</strong> #${order.id}</p>
-          <p style="margin: 5px 0;"><strong>Status:</strong> ${escapeHtml(order.status)}</p>
-          <p style="margin: 5px 0;"><strong>Payment Status:</strong> ${escapeHtml(order.payment_status || order.payment_method || '-')}</p>
-          <p style="margin: 5px 0;"><strong>Delivery Type:</strong> ${escapeHtml(order.delivery_type || 'Delivery')}</p>
-          <p style="margin: 5px 0;"><strong>Date:</strong> ${formatDate(order.created_at)}</p>
-        </div>
-        <div style="margin-bottom: 20px;">
-          <h3 style="margin: 0 0 10px 0;">Items Ordered</h3>
-          <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-              <tr style="background-color: #f0f0f0;">
-                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Item</th>
-                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Qty</th>
-                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Price</th>
-                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(order.items || []).map((item) => {
-                const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
-                const total = Number(item.price || 0) * Number(item.quantity || 1);
-                return `<tr>
-                  <td style="border: 1px solid #ddd; padding: 8px;">${escapeHtml(name || 'Item')} ${item.weight ? `<span style="color: #666;">(${escapeHtml(item.weight)})</span>` : ''}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.quantity || 1}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatMoney(item.price || 0)}</td>
-                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;"><strong>${formatMoney(total)}</strong></td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-        <div style="padding: 10px; border: 1px solid #ddd; text-align: right;">
-          <p style="margin: 5px 0;"><strong>Subtotal:</strong> ${formatMoney(order.subtotal)}</p>
-          <p style="margin: 5px 0;"><strong>Shipping:</strong> ${formatMoney(order.shipping)}</p>
-          <h2 style="margin: 10px 0 0 0; color: #155724;">Total: ${formatMoney(order.total_price)}</h2>
-        </div>
-      </div>
-    `;
-    
-    const opt = {
-      margin: 10,
-      filename: `order-${order.id}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
-    };
-    
-    html2pdf().set(opt).from(element).save();
-    toast('✓ PDF downloaded');
-  } catch (error) {
-    toast('Failed to generate PDF: ' + error.message, 'error');
-  }
-};
-
-const deleteOrder = async (id, modal) => {
-  if (!await confirmDialog('Delete this order permanently? This action cannot be undone.', 'Delete Order')) return;
-  try {
-    await api(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    toast('✓ Order deleted');
-    modal.remove();
-    renderOrders();
-  } catch (error) {
-    toast('Failed to delete order: ' + error.message, 'error');
-  }
-};
-
-const getSelectedOrderIds = () => {
-  return Array.from(qsa('.order-checkbox:checked')).map((cb) => cb.dataset.id);
-};
-
-const updateBatchActionsDisplay = () => {
-  const selected = getSelectedOrderIds();
-  const batchDiv = qs('#batch-actions');
-  if (selected.length === 0) {
-    batchDiv.classList.add('hidden');
-    batchDiv.classList.remove('flex');
-  } else {
-    batchDiv.classList.remove('hidden');
-    batchDiv.classList.add('flex');
-    qs('#selected-count').textContent = `${selected.length} selected`;
-  }
-};
-
-const downloadSelectedOrders = async () => {
-  const ids = getSelectedOrderIds();
-  if (!ids.length) {
-    toast('No orders selected', 'error');
-    return;
-  }
-
-  try {
-    const zip = new JSZip();
-    let count = 0;
-
-    for (const id of ids) {
-      const order = await api(`/api/admin/orders/${encodeURIComponent(id)}`);
-      const element = document.createElement('div');
-      element.innerHTML = `
-        <div style="padding: 20px; font-family: Arial, sans-serif;">
-          <h1 style="text-align: center; color: #155724; margin-bottom: 20px;">Order Invoice #${order.id}</h1>
-          <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd;">
-            <h3 style="margin: 0 0 10px 0;">Customer Information</h3>
-            <p style="margin: 5px 0;"><strong>Name:</strong> ${escapeHtml(order.customer_name)}</p>
-            <p style="margin: 5px 0;"><strong>Phone:</strong> ${escapeHtml(order.phone)}</p>
-            <p style="margin: 5px 0;"><strong>Address:</strong> ${escapeHtml([order.address, order.city, order.state, order.pincode].filter(Boolean).join(', '))}</p>
-          </div>
-          <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd;">
-            <h3 style="margin: 0 0 10px 0;">Order Details</h3>
-            <p style="margin: 5px 0;"><strong>Order ID:</strong> #${order.id}</p>
-            <p style="margin: 5px 0;"><strong>Status:</strong> ${escapeHtml(order.status)}</p>
-            <p style="margin: 5px 0;"><strong>Payment Status:</strong> ${escapeHtml(order.payment_status || order.payment_method || '-')}</p>
-            <p style="margin: 5px 0;"><strong>Delivery Type:</strong> ${escapeHtml(order.delivery_type || 'Delivery')}</p>
-            <p style="margin: 5px 0;"><strong>Date:</strong> ${formatDate(order.created_at)}</p>
-          </div>
-          <div style="margin-bottom: 20px;">
-            <h3 style="margin: 0 0 10px 0;">Items Ordered</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-              <thead>
-                <tr style="background-color: #f0f0f0;">
-                  <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Item</th>
-                  <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Qty</th>
-                  <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Price</th>
-                  <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(order.items || []).map((item) => {
-                  const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
-                  const total = Number(item.price || 0) * Number(item.quantity || 1);
-                  return `<tr>
-                    <td style="border: 1px solid #ddd; padding: 8px;">${escapeHtml(name || 'Item')} ${item.weight ? `<span style="color: #666;">(${escapeHtml(item.weight)})</span>` : ''}</td>
-                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.quantity || 1}</td>
-                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatMoney(item.price || 0)}</td>
-                    <td style="border: 1px solid #ddd; padding: 8px; text-align: right;"><strong>${formatMoney(total)}</strong></td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div style="padding: 10px; border: 1px solid #ddd; text-align: right;">
-            <p style="margin: 5px 0;"><strong>Subtotal:</strong> ${formatMoney(order.subtotal)}</p>
-            <p style="margin: 5px 0;"><strong>Shipping:</strong> ${formatMoney(order.shipping)}</p>
-            <h2 style="margin: 10px 0 0 0; color: #155724;">Total: ${formatMoney(order.total_price)}</h2>
-          </div>
-        </div>
-      `;
-
-      try {
-        const pdf = await html2pdf().set({
-          margin: 10,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2 },
-          jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
-        }).from(element).outputPdf('arraybuffer');
-        
-        zip.file(`order-${order.id}.pdf`, pdf);
-        count++;
-      } catch (e) {
-        console.error(`Failed to generate PDF for order ${order.id}`, e);
-      }
-    }
-
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    saveAs(zipBlob, `orders-${Date.now()}.zip`);
-    toast(`✓ Downloaded ${count} order PDFs`);
-  } catch (error) {
-    toast('Failed to download orders: ' + error.message, 'error');
-  }
-};
-
-const deleteSelectedOrders = async () => {
-  const ids = getSelectedOrderIds();
-  if (!ids.length) {
-    toast('No orders selected', 'error');
-    return;
-  }
-
-  if (!await confirmDialog(`Delete ${ids.length} order(s)? This action cannot be undone.`, 'Delete Orders')) return;
-
-  try {
-    let deleted = 0;
-    for (const id of ids) {
-      try {
-        await api(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        deleted++;
-      } catch (e) {
-        console.error(`Failed to delete order ${id}`, e);
-      }
-    }
-    toast(`✓ Deleted ${deleted} order(s)`);
-    renderOrders();
-  } catch (error) {
-    toast('Failed to delete orders: ' + error.message, 'error');
-  }
-};
-
-const setupBatchActions = () => {
-  const selectAllCheckbox = qs('#select-all-orders');
-  if (!selectAllCheckbox) return;
-
-  selectAllCheckbox.addEventListener('change', (e) => {
-    qsa('.order-checkbox').forEach((cb) => cb.checked = e.target.checked);
-    updateBatchActionsDisplay();
-  });
-
-  qsa('.order-checkbox').forEach((checkbox) => {
-    checkbox.addEventListener('change', () => {
-      const allChecked = qsa('.order-checkbox').length === qsa('.order-checkbox:checked').length;
-      selectAllCheckbox.checked = allChecked;
-      updateBatchActionsDisplay();
-    });
-  });
-
-  const downloadBtn = qs('#download-selected-btn');
-  const deleteBtn = qs('#delete-selected-btn');
-  const clearBtn = qs('#clear-selection-btn');
-
-  if (downloadBtn) downloadBtn.addEventListener('click', downloadSelectedOrders);
-  if (deleteBtn) deleteBtn.addEventListener('click', deleteSelectedOrders);
-  if (clearBtn) clearBtn.addEventListener('click', () => {
-    qsa('.order-checkbox').forEach((cb) => cb.checked = false);
-    qs('#select-all-orders').checked = false;
-    updateBatchActionsDisplay();
-  });
 };
 
 const bindOrderActions = () => {
@@ -1064,30 +815,6 @@ qs('#login-form').addEventListener('submit', async (event) => {
     button.style.opacity = '1';
   }
 });
-
-const togglePasswordVisibility = () => {
-  const passwordInput = qs('#login-password');
-  const toggleBtn = qs('#toggle-password');
-  if (!passwordInput || !toggleBtn) return;
-  
-  if (passwordInput.type === 'password') {
-    passwordInput.type = 'text';
-    toggleBtn.innerHTML = '<i data-lucide="eye-off" class="h-4 w-4"></i>';
-  } else {
-    passwordInput.type = 'password';
-    toggleBtn.innerHTML = '<i data-lucide="eye" class="h-4 w-4"></i>';
-  }
-  
-  if (window.lucide) window.lucide.createIcons();
-};
-
-const toggleBtn = qs('#toggle-password');
-if (toggleBtn) {
-  toggleBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    togglePasswordVisibility();
-  });
-}
 
 qs('#sidebar-toggle').addEventListener('click', openSidebar);
 qs('#sidebar-backdrop').addEventListener('click', closeSidebar);

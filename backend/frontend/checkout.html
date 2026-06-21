@@ -788,7 +788,7 @@
               const internalDbOrderId = finalOrderResult.internalOrderId;
 
 
-showToast("Payment successful! Your order is confirmed. Redirecting...", false, 4000);
+showToast("Payment successful! Your order is confirmed. Redirecting...", false, 1000);
 localStorage.removeItem("brahminFoodsCart");
 cart = [];
 updateNavCartCount();
@@ -796,7 +796,7 @@ updateOrderSummary();
 
 setTimeout(() => {
   window.location.href = `order_confirmation.html?orderId=${internalDbOrderId}&paymentId=${response.razorpay_payment_id}`;
-}, 2000);
+}, 500);
 
             
             } catch (err) {
