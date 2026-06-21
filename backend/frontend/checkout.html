@@ -213,6 +213,13 @@
             <span>Online Payment (Cards, UPI, NetBanking via Razorpay)</span>
           </label>
         </div>
+        <div class="payment-method">
+          <input type="radio" id="cod-payment" name="payment-method" value="cod">
+          <label for="cod-payment" class="payment-method-label">
+            <span class="payment-icon"><i class="fas fa-money-bill-wave"></i></span>
+            <span>Cash on Delivery (COD)</span>
+          </label>
+        </div>
       </div>
       <button type="button" id="place-order-btn" class="place-order-btn">
         <span id="btn-spinner" class="loading-spinner hidden"></span>
@@ -669,12 +676,58 @@
       updateOrderSummary(); // Initial call
     });
 
+    async function handleCODPayment(completeOrderDataForDB) {
+      try {
+        setOrderButtonState(true, "Processing COD Order...", "fas fa-hourglass-start");
+        
+        // For COD, we save the order directly without Razorpay
+        const codOrderPayload = {
+          orderDetails: completeOrderDataForDB,
+          razorpay_payment_id: `COD_${Date.now()}`, // Placeholder for COD
+          razorpay_order_id: `COD_${Date.now()}`,
+          razorpay_signature: `COD_${Date.now()}`
+        };
+        
+        const codOrderRes = await fetch(`${API_BASE_URL}/api/orders/confirm-and-save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(codOrderPayload)
+        });
+        
+        const codOrderResult = await codOrderRes.json();
+        if (!codOrderRes.ok || !codOrderResult.success || !codOrderResult.internalOrderId) {
+          const errorDetail = codOrderResult.error || 'Failed to save COD order';
+          throw new Error(errorDetail);
+        }
+        
+        const internalDbOrderId = codOrderResult.internalOrderId;
+        
+        showToast("Order placed successfully! Awaiting confirmation. Redirecting...", false, 1000);
+        localStorage.removeItem("brahminFoodsCart");
+        cart = [];
+        updateNavCartCount();
+        updateOrderSummary();
+        
+        setTimeout(() => {
+          window.location.href = `order_confirmation.html?orderId=${internalDbOrderId}&paymentId=COD_${Date.now()}`;
+        }, 500);
+        
+      } catch (err) {
+        console.error("COD Order Error:", err);
+        showToast(`Error placing COD order: ${err.message}`, true, 5000);
+        setOrderButtonState(true, "Place Order", "fas fa-shield-alt");
+      }
+    }
+
     async function handlePlaceOrder() {
       if (isProcessingOrder) return;
-      if (!razorpayKeyId) {
+      
+      const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+      
+      if (paymentMethod === 'online' && !razorpayKeyId) {
           showToast("Payment system is not ready. Please refresh or try again later.", true, 5000);
-          await fetchRazorpayConfig(); // Attempt to re-fetch
-          if (!razorpayKeyId) return; // Still not available
+          await fetchRazorpayConfig();
+          if (!razorpayKeyId) return;
       }
       if (!validateForm()) {
         showToast("Please correct the errors in the form.", true);
@@ -714,7 +767,7 @@
         totalWeightInKg: currentTotalWeight,
         deliveryType: deliveryTypeSelect.value,
         courierPreference: deliveryTypeSelect.value === 'courier' ? el('courier-preference').value.trim() : null,
-        paymentMethod: el('online-payment').checked ? 'Online - Razorpay' : 'Other', 
+        paymentMethod: paymentMethod === 'online' ? 'Online - Razorpay' : 'Cash on Delivery', 
         customerInfo: {
           name: el('full-name').value.trim(),
           phone: el('phone').value.trim(),
@@ -731,6 +784,12 @@
       console.log("Temporary Order Data (pre-payment):", JSON.stringify(completeOrderDataForDB, null, 2));
 
       try {
+        // Check if COD or Online payment
+        if (paymentMethod === 'cod') {
+          // COD - Direct order save (no Razorpay)
+          return handleCODPayment(completeOrderDataForDB);
+        }
+        
         // Step 1: Create Razorpay Order via Backend
         setOrderButtonState(true, "Initiating Secure Payment...", "fas fa-lock");
         const razorpayOrderRes = await fetch(`${API_BASE_URL}/api/orders/create-razorpay-order`, {

@@ -201,35 +201,49 @@ router.post('/confirm-and-save', async (req, res) => {
 
 
   // --- 1. Basic Validation & Security Checks ---
-  if (!process.env.RAZORPAY_KEY_SECRET) {
-    console.error("FATAL /confirm-and-save: RAZORPAY_KEY_SECRET is not defined!");
-    return res.status(500).json({ success: false, error: "Server configuration error: Payment secret missing." });
-  }
-  if (!razorpay_payment_id || !razorpay_order_id || !razorpay_signature || !orderDetails) {
-    console.error("/confirm-and-save: Validation Error: Missing required RZP details or orderDetails from request.");
-    return res.status(400).json({ success: false, error: 'Missing required payment verification or order details fields.' });
+  if (!razorpay_payment_id || !razorpay_order_id || !orderDetails) {
+    console.error("/confirm-and-save: Validation Error: Missing required payment or order details from request.");
+    return res.status(400).json({ success: false, error: 'Missing required payment or order details fields.' });
   }
 
-  // --- 2. Verify Razorpay Signature ---
-  const bodyToVerify = razorpay_order_id + "|" + razorpay_payment_id;
-  let generated_signature;
-  try {
-    generated_signature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-      .update(bodyToVerify.toString())
-      .digest('hex');
-    console.log("/confirm-and-save: Signature Verification: bodyToVerify='{}', Generated='{}', Received='{}'", bodyToVerify, generated_signature.substring(0,10)+"...", String(razorpay_signature).substring(0,10)+"...");
-  } catch (sigError) {
-     console.error("❌ /confirm-and-save: Error generating signature for verification:", sigError);
-     console.error(sigError.stack);
-     return res.status(500).json({ success: false, error: 'Internal error during payment verification signature generation.' });
-  }
+  // Check if this is a COD order or Online payment
+  const isCODOrder = String(razorpay_payment_id).startsWith('COD_');
+  console.log(`/confirm-and-save: Payment Type: ${isCODOrder ? 'CASH ON DELIVERY (COD)' : 'ONLINE (Razorpay)'}`);
 
-  if (generated_signature !== razorpay_signature) {
-    console.warn("🚫 /confirm-and-save: Payment verification failed: Signature mismatch.");
-    return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment not confirmed.' });
+  // --- 2. Verify Razorpay Signature (skip for COD) ---
+  if (!isCODOrder) {
+    if (!razorpay_signature) {
+      console.error("/confirm-and-save: Razorpay signature missing for online payment.");
+      return res.status(400).json({ success: false, error: 'Razorpay signature is required for online payments.' });
+    }
+    
+    if (!process.env.RAZORPAY_KEY_SECRET) {
+      console.error("FATAL /confirm-and-save: RAZORPAY_KEY_SECRET is not defined!");
+      return res.status(500).json({ success: false, error: "Server configuration error: Payment secret missing." });
+    }
+    
+    const bodyToVerify = razorpay_order_id + "|" + razorpay_payment_id;
+    let generated_signature;
+    try {
+      generated_signature = crypto
+        .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+        .update(bodyToVerify.toString())
+        .digest('hex');
+      console.log("/confirm-and-save: Signature Verification: bodyToVerify='{}', Generated='{}', Received='{}'", bodyToVerify, generated_signature.substring(0,10)+"...", String(razorpay_signature).substring(0,10)+"...");
+    } catch (sigError) {
+       console.error("❌ /confirm-and-save: Error generating signature for verification:", sigError);
+       console.error(sigError.stack);
+       return res.status(500).json({ success: false, error: 'Internal error during payment verification signature generation.' });
+    }
+
+    if (generated_signature !== razorpay_signature) {
+      console.warn("🚫 /confirm-and-save: Payment verification failed: Signature mismatch.");
+      return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment not confirmed.' });
+    }
+    console.log("✅ /confirm-and-save: Razorpay signature verified successfully.");
+  } else {
+    console.log("✅ /confirm-and-save: COD order - skipping Razorpay signature verification.");
   }
-  console.log("✅ /confirm-and-save: Razorpay signature verified successfully.");
 
   // --- 3. Validate Order Data from Client ---
   console.log("/confirm-and-save: Validating orderDetails structure received from client...");
@@ -296,15 +310,15 @@ router.post('/confirm-and-save', async (req, res) => {
       safeParseFloat(subtotal),
       safeParseFloat(shipping),
       safeParseFloat(total),
-      safeParseFloat(totalWeightInKg, 0.5), // Default to 0.5 if undefined/NaN
+      safeParseFloat(totalWeightInKg, 0.5),
       deliveryType,
       courierPreference || null,
       paymentMethod || 'Online - Razorpay',
-      'completed',
+      isCODOrder ? 'pending' : 'completed', // COD orders start as pending, Online orders are completed
       'Processing',
       razorpay_payment_id,
       razorpay_order_id,
-      razorpay_signature
+      razorpay_signature || 'N/A'
     ];
 
     console.log("📦 /confirm-and-save: Attempting to insert confirmed order into DB.");

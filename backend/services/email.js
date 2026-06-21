@@ -38,11 +38,19 @@ const escapeHtml = (value) => String(value ?? '')
 const sendMailSafe = async (message) => {
   const missing = missingMailKeys();
   if (missing.length) {
-    console.warn(`Mailtrap production email skipped: configure ${missing.join(', ')}.`);
+    console.error(`❌ EMAIL SKIPPED: Missing config: ${missing.join(', ')}`);
     return false;
   }
-  await transporter.sendMail({ from: mailConfig.from, ...message });
-  return true;
+  try {
+    console.log(`📧 Attempting to send email to ${message.to}...`);
+    await transporter.sendMail({ from: mailConfig.from, ...message });
+    console.log(`✅ Email sent successfully to ${message.to}`);
+    return true;
+  } catch (err) {
+    console.error(`❌ EMAIL SEND FAILED: ${err.message}`);
+    console.error(err.stack);
+    throw err; // Re-throw so caller knows it failed
+  }
 };
 
 const orderItemsHtml = (items = []) => items.map((item) => {
