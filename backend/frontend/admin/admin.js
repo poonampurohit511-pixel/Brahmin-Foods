@@ -633,6 +633,97 @@ const openOrderDetails = async (id) => {
   if (window.lucide) window.lucide.createIcons();
 };
 
+const deleteOrder = async (id, modal) => {
+  if (!await confirmDialog('Are you sure you want to delete this order? This action cannot be undone.', 'Delete Order')) return;
+  try {
+    await api(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    toast('Order deleted successfully.');
+    modal.remove();
+    renderOrders();
+  } catch (error) {
+    toast(`Failed to delete order: ${error.message}`, 'error');
+  }
+};
+
+const downloadOrderPDF = async (order, modal) => {
+  // Generate HTML content for the order
+  const orderHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Order #${order.id}</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        h1 { color: #1A5D1A; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .section-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .detail-row { display: flex; justify-content: space-between; margin: 8px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f5f5f5; font-weight: bold; }
+        .total { font-weight: bold; font-size: 18px; }
+      </style>
+    </head>
+    <body>
+      <h1>Brahmin Foods - Order #${order.id}</h1>
+      
+      <div class="section">
+        <div class="section-title">Customer Information</div>
+        <div class="detail-row"><span>Name:</span> <strong>${escapeHtml(order.customer_name)}</strong></div>
+        <div class="detail-row"><span>Phone:</span> <strong>${escapeHtml(order.phone)}</strong></div>
+        <div class="detail-row"><span>Address:</span> <strong>${escapeHtml(order.address)}</strong></div>
+        <div class="detail-row"><span>City:</span> <strong>${escapeHtml(order.city)}</strong></div>
+        <div class="detail-row"><span>State:</span> <strong>${escapeHtml(order.state)}</strong></div>
+        <div class="detail-row"><span>Pincode:</span> <strong>${escapeHtml(order.pincode)}</strong></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Order Details</div>
+        <div class="detail-row"><span>Order Date:</span> <strong>${formatDate(order.created_at)}</strong></div>
+        <div class="detail-row"><span>Status:</span> <strong>${escapeHtml(order.status || 'Pending')}</strong></div>
+        <div class="detail-row"><span>Payment Method:</span> <strong>${escapeHtml(order.payment_method || order.payment_status || '-')}</strong></div>
+        <div class="detail-row"><span>Delivery Type:</span> <strong>${escapeHtml(order.delivery_type || '-')}</strong></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Items</div>
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            ${(order.items || []).map((item) => {
+              const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
+              const qty = Number(item.quantity || 1);
+              const price = Number(item.price || 0);
+              const total = price * qty;
+              return `<tr><td>${escapeHtml(name || 'Item')} ${item.weight ? `(${escapeHtml(item.weight)})` : ''}</td><td>${qty}</td><td>Rs.${price}</td><td>Rs.${total}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <div class="detail-row"><span>Subtotal:</span> <strong>Rs.${Number(order.subtotal || 0)}</strong></div>
+        <div class="detail-row"><span>Shipping:</span> <strong>Rs.${Number(order.shipping || 0)}</strong></div>
+        <div class="detail-row total"><span>Total Amount:</span> <strong>Rs.${Number(order.total_price || 0)}</strong></div>
+      </div>
+
+      <script>
+        window.addEventListener('load', () => {
+          window.print();
+        });
+      </script>
+    </body>
+    </html>
+  `;
+  
+  const newWindow = window.open('', '', 'width=800,height=600');
+  newWindow.document.write(orderHTML);
+  newWindow.document.close();
+};
+
 const isCouponExpired = (coupon) => {
   if (!coupon.expires_at) return false;
   const expiresAt = new Date(coupon.expires_at).getTime();
