@@ -32,6 +32,15 @@ const escapeHtml = (value) => String(value ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#039;');
 
+// Parse "Name <email@example.com>" format into object
+const parseFromAddress = (fromString) => {
+  const match = fromString.match(/^(.+?)\s*<(.+?)>$/);
+  if (match) {
+    return { name: match[1].trim(), email: match[2].trim() };
+  }
+  return { email: fromString.trim() };
+};
+
 // HTTP API request helper for Mailtrap
 const sendViaMailtrapAPI = async (emailData) => {
   return new Promise((resolve, reject) => {
@@ -101,7 +110,7 @@ const sendMailSafe = async (message) => {
     
     // Build Mailtrap API request
     const emailPayload = {
-      from: mailConfig.from,
+      from: parseFromAddress(mailConfig.from),
       to: recipientEmails.map(email => ({ email })),
       subject: message.subject,
       html: message.html || message.text,
