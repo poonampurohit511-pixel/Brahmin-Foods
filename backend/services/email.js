@@ -25,6 +25,15 @@ console.log(`   User: ${mailConfig.user}`);
 console.log(`   From: ${mailConfig.from}`);
 console.log(`   Admin Email: ${mailConfig.adminTo}`);
 
+// Verify transporter connection on startup
+transporter.verify((error, success) => {
+  if (error) {
+    console.error(`❌ Mailtrap connection failed:`, error.message);
+  } else {
+    console.log(`✅ Mailtrap connection verified successfully`);
+  }
+});
+
 const isMissingValue = (value) => !value || /^your_/i.test(String(value).trim());
 
 const missingMailKeys = () => [
@@ -63,11 +72,18 @@ const sendMailSafe = async (message) => {
     console.log(`   From: ${mailConfig.from}`);
     console.log(`   Via: ${mailConfig.host}:${mailConfig.port}`);
     
-    const result = await transporter.sendMail({ 
+    // Add timeout to prevent hanging
+    const emailPromise = transporter.sendMail({ 
       from: mailConfig.from, 
       ...message, 
       to: recipientEmails.join(',') 
     });
+    
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Email send timeout (30s)')), 30000)
+    );
+    
+    const result = await Promise.race([emailPromise, timeoutPromise]);
     
     console.log(`✅ Email sent successfully!`);
     console.log(`   Message ID: ${result.messageId}`);
