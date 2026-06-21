@@ -571,6 +571,86 @@ const renderOrders = async () => {
   bindOrderActions();
 };
 
+const downloadOrderPDF = async (order, modal) => {
+  try {
+    const element = document.createElement('div');
+    element.innerHTML = `
+      <div style="padding: 20px; font-family: Arial, sans-serif;">
+        <h1 style="text-align: center; color: #155724; margin-bottom: 20px;">Order Invoice #${order.id}</h1>
+        <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd;">
+          <h3 style="margin: 0 0 10px 0;">Customer Information</h3>
+          <p style="margin: 5px 0;"><strong>Name:</strong> ${escapeHtml(order.customer_name)}</p>
+          <p style="margin: 5px 0;"><strong>Phone:</strong> ${escapeHtml(order.phone)}</p>
+          <p style="margin: 5px 0;"><strong>Address:</strong> ${escapeHtml([order.address, order.city, order.state, order.pincode].filter(Boolean).join(', '))}</p>
+        </div>
+        <div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ddd;">
+          <h3 style="margin: 0 0 10px 0;">Order Details</h3>
+          <p style="margin: 5px 0;"><strong>Order ID:</strong> #${order.id}</p>
+          <p style="margin: 5px 0;"><strong>Status:</strong> ${escapeHtml(order.status)}</p>
+          <p style="margin: 5px 0;"><strong>Payment Status:</strong> ${escapeHtml(order.payment_status || order.payment_method || '-')}</p>
+          <p style="margin: 5px 0;"><strong>Delivery Type:</strong> ${escapeHtml(order.delivery_type || 'Delivery')}</p>
+          <p style="margin: 5px 0;"><strong>Date:</strong> ${formatDate(order.created_at)}</p>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <h3 style="margin: 0 0 10px 0;">Items Ordered</h3>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background-color: #f0f0f0;">
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Item</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Qty</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Price</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(order.items || []).map((item) => {
+                const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
+                const total = Number(item.price || 0) * Number(item.quantity || 1);
+                return `<tr>
+                  <td style="border: 1px solid #ddd; padding: 8px;">${escapeHtml(name || 'Item')} ${item.weight ? `<span style="color: #666;">(${escapeHtml(item.weight)})</span>` : ''}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${item.quantity || 1}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatMoney(item.price || 0)}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;"><strong>${formatMoney(total)}</strong></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div style="padding: 10px; border: 1px solid #ddd; text-align: right;">
+          <p style="margin: 5px 0;"><strong>Subtotal:</strong> ${formatMoney(order.subtotal)}</p>
+          <p style="margin: 5px 0;"><strong>Shipping:</strong> ${formatMoney(order.shipping)}</p>
+          <h2 style="margin: 10px 0 0 0; color: #155724;">Total: ${formatMoney(order.total_price)}</h2>
+        </div>
+      </div>
+    `;
+    
+    const opt = {
+      margin: 10,
+      filename: `order-${order.id}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+    };
+    
+    html2pdf().set(opt).from(element).save();
+    toast('✓ PDF downloaded');
+  } catch (error) {
+    toast('Failed to generate PDF: ' + error.message, 'error');
+  }
+};
+
+const deleteOrder = async (id, modal) => {
+  if (!await confirmDialog('Delete this order permanently? This action cannot be undone.', 'Delete Order')) return;
+  try {
+    await api(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    toast('✓ Order deleted');
+    modal.remove();
+    renderOrders();
+  } catch (error) {
+    toast('Failed to delete order: ' + error.message, 'error');
+  }
+};
+
 const bindOrderActions = () => {
   qsa('.order-status').forEach((select) => select.addEventListener('change', async () => {
     await api(`/api/admin/orders/${encodeURIComponent(select.dataset.id)}`, {
@@ -594,7 +674,11 @@ const openOrderDetails = async (id) => {
           <p class="text-sm text-stone-500">Order Details</p>
           <h2 class="text-2xl font-black">#${order.id}</h2>
         </div>
-        <button class="icon-button close-details">${icon('x')}</button>
+        <div class="flex items-center gap-2">
+          <button class="icon-button download-order-pdf" data-id="${order.id}" aria-label="Download as PDF" title="Download PDF">${icon('download')}</button>
+          <button class="icon-button delete-order" data-id="${order.id}" aria-label="Delete order" title="Delete Order">${icon('trash-2')}</button>
+          <button class="icon-button close-details">${icon('x')}</button>
+        </div>
       </div>
       <div class="space-y-4">
         <div class="surface-card p-4">
@@ -624,7 +708,20 @@ const openOrderDetails = async (id) => {
   `;
   document.body.appendChild(modal);
   qs('.close-details', modal).addEventListener('click', () => modal.remove());
+  qs('.download-order-pdf', modal).addEventListener('click', () => downloadOrderPDF(order, modal));
+  qs('.delete-order', modal).addEventListener('click', () => deleteOrder(order.id, modal));
   if (window.lucide) window.lucide.createIcons();
+};
+
+const isCouponExpired = (coupon) => {
+  if (!coupon.expires_at) return false;
+  const expiresAt = new Date(coupon.expires_at).getTime();
+  return Number.isFinite(expiresAt) && expiresAt < Date.now();
+};
+
+const couponStatus = (coupon) => {
+  if (isCouponExpired(coupon)) return 'Expired';
+  return Number(coupon.enabled) === 1 ? 'Enabled' : 'Disabled';
 };
 
 const couponRows = (coupons) => `
@@ -638,7 +735,7 @@ const couponRows = (coupons) => `
             <td>${coupon.discount_type === 'flat' ? formatMoney(coupon.discount_value) : `${Number(coupon.discount_value)}%`}</td>
             <td>${Number(coupon.usage_count || 0)}${coupon.usage_limit ? ` / ${coupon.usage_limit}` : ''}</td>
             <td>${coupon.expires_at ? formatDate(coupon.expires_at) : 'No expiry'}</td>
-            <td>${statusBadge(Number(coupon.enabled) === 1 ? 'Enabled' : 'Disabled')}</td>
+            <td>${statusBadge(couponStatus(coupon))}</td>
             <td>
               <div class="flex gap-2">
                 <button class="icon-button edit-coupon" data-id="${coupon.id}" aria-label="Edit coupon">${icon('pencil')}</button>
@@ -657,12 +754,13 @@ const renderCoupons = async () => {
   setContent(skeleton(4));
   const data = await api('/api/admin/coupons?limit=100');
   state.coupons = data.data || [];
+  const activeCouponCount = state.coupons.filter((coupon) => couponStatus(coupon) === 'Enabled').length;
   setContent(`
     <section class="space-y-5">
       <div class="glass-card rounded-2xl p-4">
         <div class="grid gap-3 md:grid-cols-[1fr_180px_auto]">
           <input id="coupon-search" class="field" placeholder="Search coupons">
-          <span class="badge justify-center">${state.coupons.length} coupons</span>
+          <span class="badge justify-center">${activeCouponCount} active coupons</span>
           <button id="add-coupon" class="btn-primary">${icon('plus')} Add Coupon</button>
         </div>
       </div>

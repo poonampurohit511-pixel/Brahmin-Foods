@@ -4,27 +4,28 @@ const https = require('https');
 const http = require('http');
 const crypto = require('crypto');
 
-// Demo order data
+// Demo order data with realistic customer information
 const demoOrder = {
-  razorpay_payment_id: 'pay_demo_12345',
-  razorpay_order_id: 'order_demo_12345',
+  razorpay_payment_id: 'pay_test_' + Math.random().toString(36).substr(2, 9),
+  razorpay_order_id: 'order_test_' + Math.random().toString(36).substr(2, 9),
   razorpay_signature: 'demo_signature_12345',
   orderDetails: {
     items: [
-      { name: 'Biryani Rice', quantity: 2, price: 250 },
-      { name: 'Paneer Tikka', quantity: 1, price: 350 }
+      { name: 'Biryani Rice - Basmati', quantity: 2, price: 250 },
+      { name: 'Paneer Tikka Masala', quantity: 1, price: 350 },
+      { name: 'Garlic Naan', quantity: 3, price: 80 }
     ],
-    subtotal: 850,
-    shipping: 50,
-    total: 900,
-    totalWeightInKg: 2.5,
+    subtotal: 1190,
+    shipping: 80,
+    total: 1270,
+    totalWeightInKg: 3.5,
     customerInfo: {
-      name: 'Demo Customer',
+      name: 'Rajesh Kumar',
       phone: '9876543210',
-      address: '123 Test Street',
+      address: '45 MG Road, Indiranagar',
       city: 'Bangalore',
       state: 'Karnataka',
-      pincode: '560001'
+      pincode: '560038'
     },
     deliveryType: 'Home Delivery',
     courierPreference: 'Standard',

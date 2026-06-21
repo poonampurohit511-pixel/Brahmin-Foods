@@ -3,9 +3,14 @@ const { getSeedCategories, getSeedProducts, normalizeProduct, query } = require(
 
 const router = express.Router();
 
+const getIndiaMysqlNow = () => {
+  const indiaOffsetMs = 5.5 * 60 * 60 * 1000;
+  return new Date(Date.now() + indiaOffsetMs).toISOString().slice(0, 19).replace('T', ' ');
+};
+
 const activeCouponWhere = `
   enabled = 1
-  AND (expires_at IS NULL OR expires_at >= NOW())
+  AND (expires_at IS NULL OR expires_at >= ?)
   AND (usage_limit IS NULL OR usage_count < usage_limit)
 `;
 
@@ -68,7 +73,8 @@ router.get('/coupons', async (req, res) => {
       `SELECT id, code, description, discount_type, discount_value, expires_at
        FROM admin_coupons
        WHERE ${activeCouponWhere}
-       ORDER BY created_at DESC`
+       ORDER BY created_at DESC`,
+      [getIndiaMysqlNow()]
     );
     res.setHeader('Cache-Control', 'no-store');
     res.json({ success: true, coupons: rows });
@@ -88,7 +94,7 @@ router.post('/coupons/validate', async (req, res) => {
 
     const rows = await query(
       `SELECT * FROM admin_coupons WHERE UPPER(code) = ? AND ${activeCouponWhere} LIMIT 1`,
-      [code]
+      [code, getIndiaMysqlNow()]
     );
     if (!rows.length) {
       return res.status(404).json({ success: false, error: 'Coupon is invalid, expired, disabled, or fully used.' });
@@ -114,3 +120,4 @@ router.post('/coupons/validate', async (req, res) => {
 });
 
 module.exports = router;
+

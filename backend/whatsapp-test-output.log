@@ -1,0 +1,8 @@
+﻿≡ƒôñ Sending demo order to localhost:3000/api/orders/confirm-and-save...
+
+Γ£à Response Status: 201
+Response Body: {
+  success: true,
+  message: 'Order saved and email sent.',
+  internalOrderId: 77
+}

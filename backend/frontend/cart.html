@@ -532,7 +532,8 @@ Summary box POP
 .bottom-nav a span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bottom-nav a.active { color: var(--primary); background: rgba(26,93,26,.08); }
 .bottom-nav .cart-count,
-.bottom-nav .nav-cart-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-coupon-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: none; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
 </style>
 
 </head>
@@ -586,7 +587,7 @@ Summary box POP
     <a href="menu.html"><i class="fas fa-home"></i><span>Home</span></a>
     <a href="cart.html" class="active cart-link"><i class="fas fa-shopping-cart"></i><span class="nav-cart-count">0</span><span>Cart</span></a>
     <a href="checkout.html"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
-    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span>Coupons</span></a>
+    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span class="nav-coupon-count">0</span><span>Coupons</span></a>
   </nav>
 
   <script>
@@ -599,6 +600,21 @@ Summary box POP
         total = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
       }
       badge.textContent = total;
+      badge.style.display = total > 0 ? 'flex' : 'none';
+    }
+
+    async function updateCouponCount() {
+      const badge = document.querySelector('.nav-coupon-count');
+      if (!badge) return;
+      try {
+        const response = await fetch('/api/coupons?ts=' + Date.now(), { cache: 'no-store' });
+        const data = await response.json();
+        const total = response.ok && data.success && Array.isArray(data.coupons) ? data.coupons.length : 0;
+        badge.textContent = total;
+        badge.style.display = total > 0 ? 'flex' : 'none';
+      } catch (error) {
+        badge.style.display = 'none';
+      }
     }
     // Function to combine duplicate items in cart
     function combineDuplicateItems(cart) {
@@ -723,6 +739,7 @@ Summary box POP
       localStorage.setItem('brahminFoodsCart', JSON.stringify(cart));
       
       renderCart();
+      updateCouponCount();
       if (cart.length === 0) {
         setTimeout(() => window.location.href = 'menu.html', 3000);
       }

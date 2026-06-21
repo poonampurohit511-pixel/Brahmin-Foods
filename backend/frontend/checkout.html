@@ -57,7 +57,8 @@
 .bottom-nav a span:last-child { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bottom-nav a.active { color: var(--primary); background: rgba(26,93,26,.08); }
 .bottom-nav .cart-count,
-.bottom-nav .nav-cart-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-coupon-count { position: absolute; top: 8px; left: 50%; transform: translateX(8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--secondary); color: var(--text); display: none; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
     .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(to right, var(--primary), var(--primary-light)); color: white; padding: 1rem 2rem; border-radius: 0.5rem; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); pointer-events: none;}
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto;}
     .toast.error { background: linear-gradient(to right, #e53e3e, #c53030); }
@@ -232,7 +233,7 @@
     <a href="menu.html"><i class="fas fa-home"></i><span>Home</span></a>
     <a href="cart.html" class="cart-link"><i class="fas fa-shopping-cart"></i><span class="nav-cart-count">0</span><span>Cart</span></a>
     <a href="checkout.html" class="active"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
-    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span>Coupons</span></a>
+    <a href="coupons.html"><i class="fas fa-ticket-alt"></i><span class="nav-coupon-count">0</span><span>Coupons</span></a>
   </nav>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -326,6 +327,21 @@
       if (!badge) return;
       const total = (cart || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
       badge.textContent = total;
+      badge.style.display = total > 0 ? 'flex' : 'none';
+    }
+
+    async function updateCouponCount() {
+      const badge = document.querySelector('.nav-coupon-count');
+      if (!badge) return;
+      try {
+        const response = await fetch('/api/coupons?ts=' + Date.now(), { cache: 'no-store' });
+        const data = await response.json();
+        const total = response.ok && data.success && Array.isArray(data.coupons) ? data.coupons.length : 0;
+        badge.textContent = total;
+        badge.style.display = total > 0 ? 'flex' : 'none';
+      } catch (error) {
+        badge.style.display = 'none';
+      }
     }
     function calculateShippingCost(state, city, deliveryType) {
         const weightInKg = Math.ceil(currentTotalWeight); // Round up weight for shipping calculation as per common courier practices
@@ -582,6 +598,7 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       await fetchRazorpayConfig(); 
+      updateCouponCount();
 
       try {
         const cartData = localStorage.getItem("brahminFoodsCart");
