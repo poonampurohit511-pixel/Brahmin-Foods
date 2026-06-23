@@ -56,15 +56,6 @@ async function sendWhatsAppNotification(order) {
     const address = order.address || 'N/A';
     const delivery = order.delivery_type || 'Standard';
     const total = order.total_price || 'N/A';
-    const templateVariables = [
-      orderId,
-      customer,
-      phone,
-      items,
-      address,
-      delivery,
-      total
-    ].map(value => String(value).replace(/\|/g, '/'));
 
     console.log('Sending WhatsApp notification to admin phones...');
     console.log(`   Order ID: ${orderId}`);
@@ -89,7 +80,6 @@ async function sendWhatsAppNotification(order) {
           numbers: adminNumber,
           template_id: templateId,
           message_id: messageId,
-          variables_values: templateVariables.join('|'),
           var1: String(orderId),
           var2: String(customer),
           var3: String(phone),
