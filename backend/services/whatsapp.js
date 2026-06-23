@@ -78,18 +78,22 @@ async function sendWhatsAppNotification(order) {
         console.log(`Attempting WhatsApp send to: ${maskPhone(adminNumber)}`);
 
         const url = 'https://www.fast2sms.com/dev/whatsapp';
+        const templateVariables = [
+          orderId,
+          customer,
+          phone,
+          items,
+          address,
+          delivery,
+          total
+        ].map(value => String(value).replace(/\|/g, '/'));
+
         const requestData = {
           route: 'whatsapp',
           numbers: adminNumber,
           template_id: templateId,
           message_id: messageId,
-          var1: String(orderId),
-          var2: String(customer),
-          var3: String(phone),
-          var4: String(items),
-          var5: String(address),
-          var6: String(delivery),
-          var7: String(total)
+          variables_values: templateVariables.join('|')
         };
 
         console.log('Request URL:', url);

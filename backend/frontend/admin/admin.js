@@ -760,51 +760,42 @@ const deleteOrder = async (id, modal) => {
 };
 
 const downloadOrderPDF = async (order, modal) => {
-  // Generate HTML content for the order
-  const orderHTML = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="UTF-8">
-      <title>Order #${order.id}</title>
-      <style>
-        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
-        h1 { color: #1A5D1A; }
-        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
-        .section-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
-        .detail-row { display: flex; justify-content: space-between; margin: 8px 0; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        th { background-color: #f5f5f5; font-weight: bold; }
-        .total { font-weight: bold; font-size: 18px; }
-      </style>
-    </head>
-    <body>
-      <h1>Brahmin Foods - Order #${order.id}</h1>
-      
-      <div class="section">
-        <div class="section-title">Customer Information</div>
-        <div class="detail-row"><span>Name:</span> <strong>${escapeHtml(order.customer_name)}</strong></div>
-        <div class="detail-row"><span>Phone:</span> <strong>${escapeHtml(order.phone)}</strong></div>
-        <div class="detail-row"><span>Address:</span> <strong>${escapeHtml(order.address)}</strong></div>
-        <div class="detail-row"><span>City:</span> <strong>${escapeHtml(order.city)}</strong></div>
-        <div class="detail-row"><span>State:</span> <strong>${escapeHtml(order.state)}</strong></div>
-        <div class="detail-row"><span>Pincode:</span> <strong>${escapeHtml(order.pincode)}</strong></div>
+  const exportContainer = document.createElement('div');
+  exportContainer.style.position = 'fixed';
+  exportContainer.style.left = '-9999px';
+  exportContainer.style.top = '0';
+  exportContainer.style.width = '210mm';
+  exportContainer.style.padding = '20px';
+  exportContainer.style.background = '#fff';
+  exportContainer.innerHTML = `
+    <div style="font-family: Arial, sans-serif; color: #333;">
+      <h1 style="color: #1A5D1A; margin-bottom: 20px;">Brahmin Foods - Order #${order.id}</h1>
+      <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+        <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">Customer Information</div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Name:</span> <strong>${escapeHtml(order.customer_name)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Phone:</span> <strong>${escapeHtml(order.phone)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Address:</span> <strong>${escapeHtml(order.address)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>City:</span> <strong>${escapeHtml(order.city)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>State:</span> <strong>${escapeHtml(order.state)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Pincode:</span> <strong>${escapeHtml(order.pincode)}</strong></div>
       </div>
-
-      <div class="section">
-        <div class="section-title">Order Details</div>
-        <div class="detail-row"><span>Order Date:</span> <strong>${formatDate(order.created_at)}</strong></div>
-        <div class="detail-row"><span>Status:</span> <strong>${escapeHtml(order.status || 'Pending')}</strong></div>
-        <div class="detail-row"><span>Payment Method:</span> <strong>${escapeHtml(order.payment_method || order.payment_status || '-')}</strong></div>
-        <div class="detail-row"><span>Delivery Type:</span> <strong>${escapeHtml(order.delivery_type || '-')}</strong></div>
+      <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+        <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">Order Details</div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Order Date:</span> <strong>${formatDate(order.created_at)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Status:</span> <strong>${escapeHtml(order.status || 'Pending')}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Payment Method:</span> <strong>${escapeHtml(order.payment_method || order.payment_status || '-')}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Delivery Type:</span> <strong>${escapeHtml(order.delivery_type || '-')}</strong></div>
       </div>
-
-      <div class="section">
-        <div class="section-title">Items</div>
-        <table>
+      <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+        <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">Items</div>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
           <thead>
-            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+            <tr>
+              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Item</th>
+              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Qty</th>
+              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Price</th>
+              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Total</th>
+            </tr>
           </thead>
           <tbody>
             ${(order.items || []).map((item) => {
@@ -812,30 +803,43 @@ const downloadOrderPDF = async (order, modal) => {
               const qty = Number(item.quantity || 1);
               const price = Number(item.price || 0);
               const total = price * qty;
-              return `<tr><td>${escapeHtml(name || 'Item')} ${item.weight ? `(${escapeHtml(item.weight)})` : ''}</td><td>${qty}</td><td>Rs.${price}</td><td>Rs.${total}</td></tr>`;
+              return `<tr>
+                <td style="border: 1px solid #ddd; padding: 10px;">${escapeHtml(name || 'Item')} ${item.weight ? `(${escapeHtml(item.weight)})` : ''}</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">${qty}</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Rs.${price}</td>
+                <td style="border: 1px solid #ddd; padding: 10px;">Rs.${total}</td>
+              </tr>`;
             }).join('')}
           </tbody>
         </table>
       </div>
-
-      <div class="section">
-        <div class="detail-row"><span>Subtotal:</span> <strong>Rs.${Number(order.subtotal || 0)}</strong></div>
-        <div class="detail-row"><span>Shipping:</span> <strong>Rs.${Number(order.shipping || 0)}</strong></div>
-        <div class="detail-row total"><span>Total Amount:</span> <strong>Rs.${Number(order.total_price || 0)}</strong></div>
+      <div style="padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Subtotal:</span> <strong>Rs.${Number(order.subtotal || 0)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Shipping:</span> <strong>Rs.${Number(order.shipping || 0)}</strong></div>
+        <div style="display: flex; justify-content: space-between; margin: 12px 0 0; font-weight: bold; font-size: 18px;"><span>Total Amount:</span> <strong>Rs.${Number(order.total_price || 0)}</strong></div>
       </div>
-
-      <script>
-        window.addEventListener('load', () => {
-          window.print();
-        });
-      </script>
-    </body>
-    </html>
+    </div>
   `;
-  
-  const newWindow = window.open('', '', 'width=800,height=600');
-  newWindow.document.write(orderHTML);
-  newWindow.document.close();
+
+  document.body.appendChild(exportContainer);
+
+  try {
+    if (window.html2pdf) {
+      await html2pdf().set({
+        margin: [10, 10, 10, 10],
+        filename: `Order-${order.id}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).from(exportContainer).save();
+    } else {
+      throw new Error('PDF export library not loaded');
+    }
+  } catch (error) {
+    toast(`Unable to download PDF: ${error.message}`, 'error');
+  } finally {
+    exportContainer.remove();
+  }
 };
 
 const isCouponExpired = (coupon) => {
