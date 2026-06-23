@@ -762,14 +762,15 @@ const deleteOrder = async (id, modal) => {
 const downloadOrderPDF = async (order, modal) => {
   const exportContainer = document.createElement('div');
   exportContainer.style.position = 'absolute';
-  exportContainer.style.left = '0';
+  exportContainer.style.left = '-10000px';
   exportContainer.style.top = '0';
   exportContainer.style.width = '794px';
   exportContainer.style.padding = '20px';
   exportContainer.style.background = '#fff';
-  exportContainer.style.opacity = '0';
+  exportContainer.style.visibility = 'hidden';
+  exportContainer.style.opacity = '1';
   exportContainer.style.pointerEvents = 'none';
-  exportContainer.style.zIndex = '-9999';
+  exportContainer.style.zIndex = '0';
   exportContainer.innerHTML = `
     <div style="font-family: Arial, sans-serif; color: #333;">
       <h1 style="color: #1A5D1A; margin-bottom: 20px;">Brahmin Foods - Order #${order.id}</h1>
@@ -828,6 +829,8 @@ const downloadOrderPDF = async (order, modal) => {
 
   try {
     if (window.html2pdf) {
+      document.body.appendChild(exportContainer);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       await html2pdf().set({
         margin: [10, 10, 10, 10],
         filename: `Order-${order.id}.pdf`,
