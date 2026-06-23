@@ -761,12 +761,15 @@ const deleteOrder = async (id, modal) => {
 
 const downloadOrderPDF = async (order, modal) => {
   const exportContainer = document.createElement('div');
-  exportContainer.style.position = 'fixed';
-  exportContainer.style.left = '-9999px';
+  exportContainer.style.position = 'absolute';
+  exportContainer.style.left = '0';
   exportContainer.style.top = '0';
-  exportContainer.style.width = '210mm';
+  exportContainer.style.width = '794px';
   exportContainer.style.padding = '20px';
   exportContainer.style.background = '#fff';
+  exportContainer.style.opacity = '0';
+  exportContainer.style.pointerEvents = 'none';
+  exportContainer.style.zIndex = '-9999';
   exportContainer.innerHTML = `
     <div style="font-family: Arial, sans-serif; color: #333;">
       <h1 style="color: #1A5D1A; margin-bottom: 20px;">Brahmin Foods - Order #${order.id}</h1>
@@ -829,7 +832,7 @@ const downloadOrderPDF = async (order, modal) => {
         margin: [10, 10, 10, 10],
         filename: `Order-${order.id}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       }).from(exportContainer).save();
     } else {
