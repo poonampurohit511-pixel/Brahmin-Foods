@@ -760,91 +760,103 @@ const deleteOrder = async (id, modal) => {
 };
 
 const downloadOrderPDF = async (order, modal) => {
-  const exportContainer = document.createElement('div');
-  exportContainer.style.position = 'absolute';
-  exportContainer.style.left = '-10000px';
-  exportContainer.style.top = '0';
-  exportContainer.style.width = '794px';
-  exportContainer.style.padding = '20px';
-  exportContainer.style.background = '#fff';
-  exportContainer.style.visibility = 'hidden';
-  exportContainer.style.opacity = '1';
-  exportContainer.style.pointerEvents = 'none';
-  exportContainer.style.zIndex = '0';
-  exportContainer.innerHTML = `
-    <div style="font-family: Arial, sans-serif; color: #333;">
-      <h1 style="color: #1A5D1A; margin-bottom: 20px;">Brahmin Foods - Order #${order.id}</h1>
-      <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-        <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">Customer Information</div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Name:</span> <strong>${escapeHtml(order.customer_name)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Phone:</span> <strong>${escapeHtml(order.phone)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Address:</span> <strong>${escapeHtml(order.address)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>City:</span> <strong>${escapeHtml(order.city)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>State:</span> <strong>${escapeHtml(order.state)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Pincode:</span> <strong>${escapeHtml(order.pincode)}</strong></div>
-      </div>
-      <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-        <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">Order Details</div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Order Date:</span> <strong>${formatDate(order.created_at)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Status:</span> <strong>${escapeHtml(order.status || 'Pending')}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Payment Method:</span> <strong>${escapeHtml(order.payment_method || order.payment_status || '-')}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Delivery Type:</span> <strong>${escapeHtml(order.delivery_type || '-')}</strong></div>
-      </div>
-      <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-        <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">Items</div>
-        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-          <thead>
-            <tr>
-              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Item</th>
-              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Qty</th>
-              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Price</th>
-              <th style="border: 1px solid #ddd; padding: 10px; background: #f5f5f5; text-align: left;">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${(order.items || []).map((item) => {
-              const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
-              const qty = Number(item.quantity || 1);
-              const price = Number(item.price || 0);
-              const total = price * qty;
-              return `<tr>
-                <td style="border: 1px solid #ddd; padding: 10px;">${escapeHtml(name || 'Item')} ${item.weight ? `(${escapeHtml(item.weight)})` : ''}</td>
-                <td style="border: 1px solid #ddd; padding: 10px;">${qty}</td>
-                <td style="border: 1px solid #ddd; padding: 10px;">Rs.${price}</td>
-                <td style="border: 1px solid #ddd; padding: 10px;">Rs.${total}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-      <div style="padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Subtotal:</span> <strong>Rs.${Number(order.subtotal || 0)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 8px 0;"><span>Shipping:</span> <strong>Rs.${Number(order.shipping || 0)}</strong></div>
-        <div style="display: flex; justify-content: space-between; margin: 12px 0 0; font-weight: bold; font-size: 18px;"><span>Total Amount:</span> <strong>Rs.${Number(order.total_price || 0)}</strong></div>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(exportContainer);
-
   try {
-    if (window.html2pdf) {
-      document.body.appendChild(exportContainer);
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      await html2pdf().set({
-        margin: [10, 10, 10, 10],
-        filename: `Order-${order.id}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(exportContainer).save();
-    } else {
-      throw new Error('PDF export library not loaded');
+    if (typeof jsPDF !== 'function' && typeof window.jspdf === 'undefined' && typeof window.jsPDF === 'undefined') {
+      throw new Error('jsPDF library is not available');
     }
+
+    const doc = new (window.jsPDF || window.jspdf || jsPDF)({
+      unit: 'mm',
+      format: 'a4',
+      orientation: 'portrait'
+    });
+
+    const title = `Order #${order.id}`;
+    let y = 20;
+
+    doc.setFontSize(16);
+    doc.text('Brahmin Foods', 20, y);
+    y += 8;
+    doc.setFontSize(12);
+    doc.text(title, 20, y);
+
+    y += 12;
+    doc.setFontSize(11);
+    doc.text('Customer Information', 20, y);
+    y += 8;
+    const customerLines = [
+      `Name: ${order.customer_name || '-'}`,
+      `Phone: ${order.phone || '-'}`,
+      `Address: ${order.address || '-'}`,
+      `City: ${order.city || '-'}`,
+      `State: ${order.state || '-'}`,
+      `Pincode: ${order.pincode || '-'}`
+    ];
+    customerLines.forEach((line) => {
+      doc.text(line, 20, y);
+      y += 6;
+    });
+
+    y += 4;
+    doc.setFontSize(11);
+    doc.text('Order Details', 20, y);
+    y += 8;
+    const detailsLines = [
+      `Order Date: ${formatDate(order.created_at)}`,
+      `Status: ${order.status || 'Pending'}`,
+      `Payment Method: ${order.payment_method || order.payment_status || '-'}`,
+      `Delivery Type: ${order.delivery_type || '-'}`
+    ];
+    detailsLines.forEach((line) => {
+      doc.text(line, 20, y);
+      y += 6;
+    });
+
+    y += 4;
+    doc.setFontSize(11);
+    doc.text('Items', 20, y);
+    y += 8;
+    doc.setFontSize(10);
+    doc.text('Item', 20, y);
+    doc.text('Qty', 110, y);
+    doc.text('Price', 130, y);
+    doc.text('Total', 160, y);
+    y += 6;
+
+    (order.items || []).forEach((item) => {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
+      const label = `${name || 'Item'}${item.weight ? ` (${item.weight})` : ''}`;
+      const qty = String(Number(item.quantity || 1));
+      const price = `Rs.${Number(item.price || 0)}`;
+      const total = `Rs.${Number(item.price || 0) * Number(item.quantity || 1)}`;
+      doc.text(label, 20, y);
+      doc.text(qty, 110, y);
+      doc.text(price, 130, y);
+      doc.text(total, 160, y);
+      y += 6;
+    });
+
+    y += 10;
+    if (y > 270) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.setFontSize(11);
+    doc.text(`Subtotal: Rs.${Number(order.subtotal || 0)}`, 20, y);
+    y += 6;
+    doc.text(`Shipping: Rs.${Number(order.shipping || 0)}`, 20, y);
+    y += 6;
+    doc.setFontSize(12);
+    doc.text(`Total Amount: Rs.${Number(order.total_price || 0)}`, 20, y);
+
+    doc.save(`Order-${order.id}.pdf`);
   } catch (error) {
     toast(`Unable to download PDF: ${error.message}`, 'error');
-  } finally {
-    exportContainer.remove();
   }
 };
 
