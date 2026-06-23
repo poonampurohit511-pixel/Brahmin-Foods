@@ -761,11 +761,17 @@ const deleteOrder = async (id, modal) => {
 
 const downloadOrderPDF = async (order, modal) => {
   try {
-    if (typeof jsPDF !== 'function' && typeof window.jspdf === 'undefined' && typeof window.jsPDF === 'undefined') {
+    const jsPDFCtor =
+      typeof window.jsPDF === 'function' ? window.jsPDF :
+      window.jspdf && typeof window.jspdf.jsPDF === 'function' ? window.jspdf.jsPDF :
+      typeof jsPDF === 'function' ? jsPDF :
+      null;
+
+    if (!jsPDFCtor) {
       throw new Error('jsPDF library is not available');
     }
 
-    const doc = new (window.jsPDF || window.jspdf || jsPDF)({
+    const doc = new jsPDFCtor({
       unit: 'mm',
       format: 'a4',
       orientation: 'portrait'
