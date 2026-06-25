@@ -62,12 +62,16 @@ async function sendWhatsAppNotification(order) {
       ['FAST2SMS_WHATSAPP_API_KEY', apiKey],
       ['FAST2SMS_WHATSAPP_TEMPLATE_ID', templateId],
       ['FAST2SMS_WHATSAPP_MESSAGE_ID', messageId],
-      ['FAST2SMS_WHATSAPP_SENDER_NUMBER', senderNumber],
-      ['FAST2SMS_WHATSAPP_ADMIN_1', adminPhone1]
+      ['FAST2SMS_WHATSAPP_SENDER_NUMBER', senderNumber]
     ].filter(([, value]) => !value).map(([key]) => key);
 
     if (missing.length) {
       console.warn(`WhatsApp notification skipped. Missing env: ${missing.join(', ')}`);
+      return [];
+    }
+
+    if (!adminNumbers.length) {
+      console.warn('WhatsApp notification skipped. No admin numbers configured. Set FAST2SMS_WHATSAPP_ADMIN_1/2/3 or FAST2SMS_WHATSAPP_ADMIN_NUMBERS.');
       return [];
     }
 
