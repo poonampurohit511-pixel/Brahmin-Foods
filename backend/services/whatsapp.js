@@ -35,6 +35,22 @@ const normalizeAdminNumbers = (env = process.env) => {
   return Array.from(seen);
 };
 
+const formatOrderItemForWhatsApp = (item) => {
+  const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
+  const quantity = Number(item.quantity || 1);
+  const weight = item.weight ? String(item.weight).trim() : '';
+
+  if (name && weight) {
+    return `${name} - ${weight}x${quantity}`;
+  }
+
+  if (name) {
+    return `${name} x${quantity}`;
+  }
+
+  return `Item x${quantity}`;
+};
+
 /**
  * Send WhatsApp notification to admin about new order.
  * @param {Object} order - Order details
@@ -76,7 +92,7 @@ async function sendWhatsAppNotification(order) {
     }
 
     const itemsList = (order.items || [])
-      .map(item => `${item.name} x${item.quantity}`)
+      .map(formatOrderItemForWhatsApp)
       .join(', ');
 
     const orderId = order.id || 'N/A';
@@ -86,6 +102,7 @@ async function sendWhatsAppNotification(order) {
     const address = order.address || 'N/A';
     const delivery = order.delivery_type || 'Standard';
     const total = order.total_price || 'N/A';
+    const amountWithAdminLink = `Rs.${total}\nAdmin: www.brahminfoods.in/admin`;
 
     console.log('Sending WhatsApp notification to admin phones...');
     console.log(`   Order ID: ${orderId}`);
@@ -111,7 +128,7 @@ async function sendWhatsAppNotification(order) {
           items,
           address,
           delivery,
-          total
+          amountWithAdminLink
         ].map(value => String(value).replace(/\|/g, '/'));
 
         const requestData = {

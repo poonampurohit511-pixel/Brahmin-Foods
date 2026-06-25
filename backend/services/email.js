@@ -135,8 +135,11 @@ const orderItemsHtml = (items = []) => items.map((item) => {
   const quantity = Number(item.quantity || 1);
   const price = Number(item.price || 0);
   const total = price * quantity;
-  const weight = item.weight ? ` (${escapeHtml(item.weight)})` : '';
-  return `<li>${escapeHtml(name || 'Item')}${weight} x ${quantity} - Rs.${total}</li>`;
+  const weight = item.weight ? String(item.weight).trim() : '';
+  const label = weight
+    ? `${escapeHtml(name || 'Item')} - ${escapeHtml(weight)}x${quantity}`
+    : `${escapeHtml(name || 'Item')} x${quantity}`;
+  return `<li>${label} - Rs.${total}</li>`;
 }).join('');
 
 const sendOrderEmail = async (order) => {
@@ -156,6 +159,7 @@ const sendOrderEmail = async (order) => {
           <h3 style="margin:0 0 10px;">Items</h3>
           <ul>${orderItemsHtml(order.items)}</ul>
           <p style="font-size:18px;"><strong>Total:</strong> Rs.${Number(order.total_price || 0)}</p>
+          <p><strong>Admin Panel:</strong> <a href="https://www.brahminfoods.in/admin" style="color:#1A5D1A;text-decoration:none;">www.brahminfoods.in/admin</a></p>
         </div>
       `
     });
