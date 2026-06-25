@@ -12,6 +12,29 @@ const readFast2SmsMessage = (data) => {
   return data.message || data.description || data.reason || data.error || JSON.stringify(data);
 };
 
+const normalizeAdminNumbers = (env = process.env) => {
+  const seen = new Set();
+  const addNumber = (value) => {
+    const normalized = String(value || '').trim();
+    if (normalized) seen.add(normalized);
+  };
+
+  Object.keys(env)
+    .filter((key) => /^FAST2SMS_WHATSAPP_ADMIN_(\d+)$/.test(key))
+    .sort((left, right) => Number(left.match(/(\d+)$/)[0]) - Number(right.match(/(\d+)$/)[0]))
+    .forEach((key) => addNumber(env[key]));
+
+  ['FAST2SMS_WHATSAPP_ADMIN_NUMBERS', 'FAST2SMS_WHATSAPP_ADMIN_LIST']
+    .forEach((key) => {
+      const value = env[key];
+      if (!value) return;
+      value.split(/[\s,;]+/).filter(Boolean).forEach(addNumber);
+    });
+
+  addNumber(env.FAST2SMS_WHATSAPP_ADMIN_1);
+  return Array.from(seen);
+};
+
 /**
  * Send WhatsApp notification to admin about new order.
  * @param {Object} order - Order details
@@ -24,11 +47,7 @@ async function sendWhatsAppNotification(order) {
     const templateId = process.env.FAST2SMS_WHATSAPP_TEMPLATE_ID;
     const messageId = process.env.FAST2SMS_WHATSAPP_MESSAGE_ID;
     const senderNumber = process.env.FAST2SMS_WHATSAPP_SENDER_NUMBER;
-    const adminNumbers = Object.keys(process.env)
-      .filter(key => /^FAST2SMS_WHATSAPP_ADMIN_\d+$/.test(key))
-      .sort((left, right) => Number(left.match(/\d+$/)[0]) - Number(right.match(/\d+$/)[0]))
-      .map(key => process.env[key])
-      .filter(Boolean);
+    const adminNumbers = normalizeAdminNumbers(process.env);
     const adminPhone1 = process.env.FAST2SMS_WHATSAPP_ADMIN_1;
 
     console.log('WhatsApp service config:');
