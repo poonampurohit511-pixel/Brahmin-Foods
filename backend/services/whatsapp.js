@@ -23,6 +23,7 @@ async function sendWhatsAppNotification(order) {
     const apiKey = process.env.FAST2SMS_WHATSAPP_API_KEY;
     const templateId = process.env.FAST2SMS_WHATSAPP_TEMPLATE_ID;
     const messageId = process.env.FAST2SMS_WHATSAPP_MESSAGE_ID;
+    const senderNumber = process.env.FAST2SMS_WHATSAPP_SENDER_NUMBER;
     const adminNumbers = Object.keys(process.env)
       .filter(key => /^FAST2SMS_WHATSAPP_ADMIN_\d+$/.test(key))
       .sort((left, right) => Number(left.match(/\d+$/)[0]) - Number(right.match(/\d+$/)[0]))
@@ -34,6 +35,7 @@ async function sendWhatsAppNotification(order) {
     console.log('   API Key configured:', Boolean(apiKey));
     console.log('   Template ID:', templateId);
     console.log('   Message ID:', messageId);
+    console.log('   Sender number:', senderNumber || 'not configured');
     console.log('   Admin 1:', maskPhone(adminPhone1));
     console.log('   Admin numbers:', adminNumbers.length ? adminNumbers.map(maskPhone).join(', ') : 'none configured');
 
@@ -41,6 +43,7 @@ async function sendWhatsAppNotification(order) {
       ['FAST2SMS_WHATSAPP_API_KEY', apiKey],
       ['FAST2SMS_WHATSAPP_TEMPLATE_ID', templateId],
       ['FAST2SMS_WHATSAPP_MESSAGE_ID', messageId],
+      ['FAST2SMS_WHATSAPP_SENDER_NUMBER', senderNumber],
       ['FAST2SMS_WHATSAPP_ADMIN_1', adminPhone1]
     ].filter(([, value]) => !value).map(([key]) => key);
 
@@ -91,6 +94,8 @@ async function sendWhatsAppNotification(order) {
         const requestData = {
           route: 'whatsapp',
           numbers: adminNumber,
+          sender_id: senderNumber,
+          sender: senderNumber,
           template_id: templateId,
           message_id: messageId,
           variables_values: templateVariables.join('|')
