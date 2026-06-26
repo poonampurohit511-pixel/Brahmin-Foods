@@ -12,10 +12,28 @@ const readFast2SmsMessage = (data) => {
   return data.message || data.description || data.reason || data.error || JSON.stringify(data);
 };
 
+const normalizePhoneNumber = (value) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return '';
+
+  if (digits.length === 10) {
+    return `91${digits}`;
+  }
+
+  if (digits.length > 10 && !digits.startsWith('91')) {
+    return digits;
+  }
+
+  return digits;
+};
+
 const normalizeAdminNumbers = (env = process.env) => {
   const seen = new Set();
   const addNumber = (value) => {
-    const normalized = String(value || '').trim();
+    const normalized = normalizePhoneNumber(value);
     if (normalized) seen.add(normalized);
   };
 
@@ -33,22 +51,6 @@ const normalizeAdminNumbers = (env = process.env) => {
 
   addNumber(env.FAST2SMS_WHATSAPP_ADMIN_1);
   return Array.from(seen);
-};
-
-const formatOrderItemForWhatsApp = (item) => {
-  const name = typeof item.name === 'object' ? item.name.en || item.name.name : item.name;
-  const quantity = Number(item.quantity || 1);
-  const weight = item.weight ? String(item.weight).trim() : '';
-
-  if (name && weight) {
-    return `${name} - ${weight}x${quantity}`;
-  }
-
-  if (name) {
-    return `${name} x${quantity}`;
-  }
-
-  return `Item x${quantity}`;
 };
 
 /**
@@ -92,7 +94,7 @@ async function sendWhatsAppNotification(order) {
     }
 
     const itemsList = (order.items || [])
-      .map(formatOrderItemForWhatsApp)
+      .map(item => `${item.name} x${item.quantity}`)
       .join(', ');
 
     const orderId = order.id || 'N/A';
@@ -102,7 +104,6 @@ async function sendWhatsAppNotification(order) {
     const address = order.address || 'N/A';
     const delivery = order.delivery_type || 'Standard';
     const total = order.total_price || 'N/A';
-    const amountWithAdminLink = `Rs.${total}\nAdmin: www.brahminfoods.in/admin`;
 
     console.log('Sending WhatsApp notification to admin phones...');
     console.log(`   Order ID: ${orderId}`);
@@ -128,7 +129,7 @@ async function sendWhatsAppNotification(order) {
           items,
           address,
           delivery,
-          amountWithAdminLink
+          total
         ].map(value => String(value).replace(/\|/g, '/'));
 
         const requestData = {
