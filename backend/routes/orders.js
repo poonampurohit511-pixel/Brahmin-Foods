@@ -5,6 +5,7 @@ const db = require('../db'); // Ensure this path is correct and db.js exports a 
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const { notifyNewOrder } = require("../services/email");
+const { sendSmsNotification } = require("../services/sms");
 const { sendWhatsAppNotification } = require("../services/whatsapp");
 
 
@@ -201,49 +202,35 @@ router.post('/confirm-and-save', async (req, res) => {
 
 
   // --- 1. Basic Validation & Security Checks ---
-  if (!razorpay_payment_id || !razorpay_order_id || !orderDetails) {
-    console.error("/confirm-and-save: Validation Error: Missing required payment or order details from request.");
-    return res.status(400).json({ success: false, error: 'Missing required payment or order details fields.' });
+  if (!process.env.RAZORPAY_KEY_SECRET) {
+    console.error("FATAL /confirm-and-save: RAZORPAY_KEY_SECRET is not defined!");
+    return res.status(500).json({ success: false, error: "Server configuration error: Payment secret missing." });
+  }
+  if (!razorpay_payment_id || !razorpay_order_id || !razorpay_signature || !orderDetails) {
+    console.error("/confirm-and-save: Validation Error: Missing required RZP details or orderDetails from request.");
+    return res.status(400).json({ success: false, error: 'Missing required payment verification or order details fields.' });
   }
 
-  // Check if this is a COD order or Online payment
-  const isCODOrder = String(razorpay_payment_id).startsWith('COD_');
-  console.log(`/confirm-and-save: Payment Type: ${isCODOrder ? 'CASH ON DELIVERY (COD)' : 'ONLINE (Razorpay)'}`);
-
-  // --- 2. Verify Razorpay Signature (skip for COD) ---
-  if (!isCODOrder) {
-    if (!razorpay_signature) {
-      console.error("/confirm-and-save: Razorpay signature missing for online payment.");
-      return res.status(400).json({ success: false, error: 'Razorpay signature is required for online payments.' });
-    }
-    
-    if (!process.env.RAZORPAY_KEY_SECRET) {
-      console.error("FATAL /confirm-and-save: RAZORPAY_KEY_SECRET is not defined!");
-      return res.status(500).json({ success: false, error: "Server configuration error: Payment secret missing." });
-    }
-    
-    const bodyToVerify = razorpay_order_id + "|" + razorpay_payment_id;
-    let generated_signature;
-    try {
-      generated_signature = crypto
-        .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-        .update(bodyToVerify.toString())
-        .digest('hex');
-      console.log("/confirm-and-save: Signature Verification: bodyToVerify='{}', Generated='{}', Received='{}'", bodyToVerify, generated_signature.substring(0,10)+"...", String(razorpay_signature).substring(0,10)+"...");
-    } catch (sigError) {
-       console.error("❌ /confirm-and-save: Error generating signature for verification:", sigError);
-       console.error(sigError.stack);
-       return res.status(500).json({ success: false, error: 'Internal error during payment verification signature generation.' });
-    }
-
-    if (generated_signature !== razorpay_signature) {
-      console.warn("🚫 /confirm-and-save: Payment verification failed: Signature mismatch.");
-      return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment not confirmed.' });
-    }
-    console.log("✅ /confirm-and-save: Razorpay signature verified successfully.");
-  } else {
-    console.log("✅ /confirm-and-save: COD order - skipping Razorpay signature verification.");
+  // --- 2. Verify Razorpay Signature ---
+  const bodyToVerify = razorpay_order_id + "|" + razorpay_payment_id;
+  let generated_signature;
+  try {
+    generated_signature = crypto
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .update(bodyToVerify.toString())
+      .digest('hex');
+    console.log("/confirm-and-save: Signature Verification: bodyToVerify='{}', Generated='{}', Received='{}'", bodyToVerify, generated_signature.substring(0,10)+"...", String(razorpay_signature).substring(0,10)+"...");
+  } catch (sigError) {
+     console.error("❌ /confirm-and-save: Error generating signature for verification:", sigError);
+     console.error(sigError.stack);
+     return res.status(500).json({ success: false, error: 'Internal error during payment verification signature generation.' });
   }
+
+  if (generated_signature !== razorpay_signature) {
+    console.warn("🚫 /confirm-and-save: Payment verification failed: Signature mismatch.");
+    return res.status(400).json({ success: false, error: 'Invalid payment signature. Payment not confirmed.' });
+  }
+  console.log("✅ /confirm-and-save: Razorpay signature verified successfully.");
 
   // --- 3. Validate Order Data from Client ---
   console.log("/confirm-and-save: Validating orderDetails structure received from client...");
@@ -310,15 +297,15 @@ router.post('/confirm-and-save', async (req, res) => {
       safeParseFloat(subtotal),
       safeParseFloat(shipping),
       safeParseFloat(total),
-      safeParseFloat(totalWeightInKg, 0.5),
+      safeParseFloat(totalWeightInKg, 0.5), // Default to 0.5 if undefined/NaN
       deliveryType,
       courierPreference || null,
       paymentMethod || 'Online - Razorpay',
-      isCODOrder ? 'pending' : 'completed', // COD orders start as pending, Online orders are completed
+      'completed',
       'Processing',
       razorpay_payment_id,
       razorpay_order_id,
-      razorpay_signature || 'N/A'
+      razorpay_signature
     ];
 
     console.log("📦 /confirm-and-save: Attempting to insert confirmed order into DB.");
@@ -341,51 +328,55 @@ router.post('/confirm-and-save', async (req, res) => {
       await query('UPDATE admin_coupons SET usage_count = usage_count + 1 WHERE id = ?', [validCoupon.id]);
     }
 
-    // ✅ Send notifications in background (non-blocking)
-    console.log('\n' + '='.repeat(70));
-    console.log('📧 EMAIL NOTIFICATION TRIGGER');
-    console.log('='.repeat(70));
-    console.log('Order ID: ' + internalDbOrderId);
-    console.log('Customer: ' + customerInfo.name);
-    console.log('To: ' + process.env.ADMIN_EMAIL);
-    console.log('='.repeat(70) + '\n');
-    
-    // Fire and forget - don't wait
-    setTimeout(() => {
-      notifyNewOrder({
-        id: internalDbOrderId,
-        customer_name: customerInfo.name,
-        phone: customerInfo.phone,
-        address: `${customerInfo.address}, ${customerInfo.city}`,
-        items: items,
-        total_price: safeParseFloat(total),
-        delivery_type: deliveryType
-      }).catch(err => {
-        console.error('❌ EMAIL ERROR:', err.message);
-      });
-    }, 0);
-
-    // WhatsApp notification
-    console.log('📱 Sending WhatsApp notification...');
-    sendWhatsAppNotification({
+    const notificationOrder = {
       id: internalDbOrderId,
       customer_name: customerInfo.name,
       phone: customerInfo.phone,
-      address: `${customerInfo.address}, ${customerInfo.city}`,
-      items: items,
+      address: [customerInfo.address, customerInfo.city, customerInfo.state, customerInfo.pincode]
+        .filter(Boolean)
+        .map((part) => String(part).trim())
+        .filter(Boolean)
+        .join(', '),
+      items,
       total_price: safeParseFloat(total),
       delivery_type: deliveryType
-    }).then(() => {
-      console.log(`✅ WhatsApp notification queued for order #${internalDbOrderId}`);
-    }).catch(whatsappErr => {
-      console.error(`❌ WhatsApp notification error for order #${internalDbOrderId}:`, whatsappErr.message);
-      console.error(whatsappErr.stack);
-    });
+    };
 
-    // Return response immediately without waiting for notifications
+    // ✅ CHANGED: Send EMAIL notification to admin
+    try {
+      await notifyNewOrder(notificationOrder);
+      console.log("✅ Admin notification email sent.");
+    } catch (emailErr) {
+      console.error("❌ Email notification failed:", emailErr.message);
+    }
+
+    // Send Fast2SMS notification to admin numbers (non-blocking)
+    try {
+      const smsSent = await sendSmsNotification(notificationOrder);
+      if (smsSent) {
+        console.log("Fast2SMS notification sent to admin.");
+      } else {
+        console.warn("Fast2SMS notification was not sent. Check API key, route, balance, and sender/template settings.");
+      }
+    } catch (smsErr) {
+      console.error("Fast2SMS notification failed:", smsErr.message);
+    }
+
+    // Send WhatsApp notification to admin numbers (non-blocking)
+    try {
+      const whatsappSent = await sendWhatsAppNotification(notificationOrder);
+      if (whatsappSent) {
+        console.log("✅ WhatsApp notification sent to admin.");
+      } else {
+        console.warn("⚠️ WhatsApp notification was skipped or failed. Check Fast2SMS WhatsApp config and API response.");
+      }
+    } catch (whatsappErr) {
+      console.error("❌ WhatsApp notification failed:", whatsappErr.message);
+    }
+
     return res.status(201).json({
       success: true,
-      message: 'Order saved successfully.',
+      message: 'Order saved and email sent.',
       internalOrderId: internalDbOrderId
     });
 
